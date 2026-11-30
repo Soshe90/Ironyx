@@ -84,18 +84,33 @@ the Progress tab was read from the query to the text on the card.
   `progress_week_start_test.dart` and `progress_analytics_dao_test.dart`.
 - **Phone, 2026-11-30 (owner approved; SM-N970F, debug copy, English,
   dark):** the debug copy had no data, so one test workout was logged in
-  it through the app (pull-up 0 kg x 8, bench 60 kg x 5) and **is still
-  there**. Seen: the strength row has its chevron, and tapping it
+  it through the app (pull-up 0 kg x 8, bench 60 kg x 5). It is gone
+  again: the owner then signed in and the restore replaced it (the
+  Workouts list ends at 29 Nov). Seen: the strength row has its chevron, and tapping it
   scrolled the lift chart to the top, switched it back from Volume to
   Est. 1RM and lit the Strength tab; the balance card reads push/pull
   1.00, "balanced · 1 set / 1 set" (the bodyweight set counts), and
   upper/lower "Insufficient data · 2 sets / 0 sets" with its 1.00–2.00
   band. Evidence:
   `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`.
-- **Not checked:** tapping an insight on the phone (one workout gives no
-  insights, so that is covered by widget tests only); Arabic and light
-  mode on the device; a screen reader on the device; the "kg/month"
-  caption on real data. The golden review pictures were not refreshed.
+- **Phone, second pass on the owner's real data (signed in; 17 workouts
+  in the last 90 days; owner approved):** the insight ("Barbell Bench
+  Press is up 485%") has its chevron and tapping it went to the
+  Strength chapter. Tapping the Deadlift row put Deadlift in the chart:
+  2 sessions in the period, so the caption reads "From 108 kg over 2
+  sessions in this period" with a flat badge and no rate. The bench
+  chart, 8 sessions from 2 Sep to 29 Nov, reads "+17.2 kg/month" with
+  an up arrow, which fits its rise from about 28 kg to 78 kg. Balance:
+  push/pull 1.42 (139 sets / 98 sets), outside its band; upper/lower
+  1.84 (237 sets / 129 sets), balanced; both divisions checked by hand.
+  The balance explainer shows the new English text.
+- **Seen and left alone:** "up 485%" is the bench's best in the range
+  (78 kg) against its best before it (about 13 kg, one early light
+  session). The figure is what the rule gives, but it reads oddly; a cap
+  or a different comparison is the owner's call.
+- **Not checked:** Arabic and light mode on the device; a screen reader
+  on the device; a balance insight on the device (none fired on this
+  data). The golden review pictures were not refreshed.
   The widget tests for the caption were not run against the old code;
   the unit tests under them were, and failed.
 - **Bundle:** not in a release. The last bundle is still 1.0.8+9.
