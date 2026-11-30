@@ -7,11 +7,11 @@ Arabic (RTL).
 ## Status
 
 **In a Play closed test, not public yet.** The v1 feature set is built, the
-policy pages are hosted, and the closed test reached day 10 of 14 on
-2026-11-14 (owner-reported). A new personal Play account must keep 12 testers
-opted in for 14 days before it can apply for production, so the earliest
-application is about 2026-11-18, and public availability follows Google's
-review after that. What is still open is tracked in `TODO.md`.
+policy pages are hosted, and version 1.0.8 (9) is on the closed track. The
+first application for production access was refused on 2026-11-22 ("more
+testing required"): Google asks for 14 more days of closed testing with at
+least 12 testers from that date, so the earliest new application is about
+2026-12-06, and public availability follows Google's review after that. What is still open is tracked in `TODO.md`.
 The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
 Latest check, 2026-11-15, on branch `brand/liftanium-icon-2026-11-15` (the

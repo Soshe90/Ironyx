@@ -10,6 +10,12 @@ closed test is running (day 10 of 14, owner-reported). Which parts of this
 file have been entered into Play Console, and whether the screenshots and
 feature graphic were made, is not recorded here: compare the console with
 this file before applying for production. Nothing is in App Store Connect.
+
+**Status, 2026-11-22:** Google refused the first production application
+("more testing required") and asks for 14 more days of closed testing from
+that date, so the next application is about 2026-12-06. Version 1.0.8 (9)
+is on the closed track. Whether the listing name and texts were changed to
+Liftanium is still not recorded here. Detail in `TODO.md`.
 The 2026-09-21 status below is kept as history.
 
 **Status, 2026-09-21:** nothing here has been entered into Play Console or
