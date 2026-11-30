@@ -90,8 +90,10 @@ coverage/
 # OS
 .DS_Store
 
-# Local IDE/agent settings
-.claude/
+# Local IDE/agent settings. The project skills are shared and versioned;
+# everything else under .claude/ (settings.local.json, worktrees) stays local.
+.claude/*
+!.claude/skills/
 
 # Supabase credentials for --dart-define-from-file (ADR-8).
 # The anon key is public by design, but the project URL still stays out of git.

@@ -64,6 +64,14 @@ create policy "Users manage their own backup"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- Defence in depth, added 2026-11-30 after a security review. Supabase grants
+-- the `anon` role (a signed-out client, which anyone with the APK can be)
+-- table privileges on `public` by default. The policy above is only for
+-- `authenticated`, so RLS already refuses every anon request; revoking the
+-- grant means a future policy written too broadly ("to public") still could
+-- not expose backups to signed-out clients.
+revoke all on table public.backups from anon;
+
 -- Account deletion is intentionally server-side. The mobile app only holds the
 -- public anon key, which must never be granted permission to delete rows from
 -- auth.users directly. The function runs as its owner, but remains scoped to
@@ -93,7 +101,7 @@ grant execute on function public.delete_my_account() to authenticated;
 -- "Success. No rows returned". That is what you want, but it looks
 -- identical to a no-op — run this to actually confirm the table exists and
 -- RLS is switched on. Expect one row showing rowsecurity = true, and one
--- policy row.
+-- policy row. The third query should return no rows (anon has no grant).
 --
 --   select tablename, rowsecurity
 --     from pg_tables
@@ -102,6 +110,11 @@ grant execute on function public.delete_my_account() to authenticated;
 --   select policyname, cmd, roles
 --     from pg_policies
 --    where schemaname = 'public' and tablename = 'backups';
+--
+--   select privilege_type
+--     from information_schema.role_table_grants
+--    where table_schema = 'public' and table_name = 'backups'
+--      and grantee = 'anon';
 --
 -- Once testers start backing up, this lists what is stored. Run it as the
 -- dashboard owner; a signed-in user would only ever see their own row.
