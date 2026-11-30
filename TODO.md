@@ -56,6 +56,19 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
   older 304 exercises, which have the same patterns ("هذه هي وضعية
   البداية" 91 times, "نصيحة:" 151, "يجب أن" 185); that is a separate
   pass if the owner wants it.
+- **Second pass, the same day, after the owner pointed to the humanizer
+  skill (github.com/blader/humanizer).** It is written for English; its
+  one rule stated for every language is the "not X but Y" formula, and
+  the rest were mapped to Arabic. Changed: the stock last step "كرّر
+  للعدد المطلوب" (15 exercises, a repeated closer) became a cue proper
+  to each exercise (a safety note on the guillotine press, "if you have
+  to swing, lighten the weight" on the curls, and so on), because the
+  tests need the step count to match the English; breathing kept once
+  per exercise instead of on 37 steps; "تمامًا" 10 -> 3; the "(شرَغ)"
+  gloss removed; in the balance explainer, the "X, not Y" sentence and
+  the staged "المهم أن" line rewritten as plain statements. **The new
+  last-step cues are mine, not in the English source.** Still not read
+  by a native speaker.
 - **Known upstream gaps, left as they are:** the Hang Clean's three
   steps skip the catch; the Speed Box Squat's steps assume bands on the
   bar.
