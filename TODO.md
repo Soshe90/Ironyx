@@ -10,6 +10,70 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Arabic exercise catalogue rewritten as plain coaching Arabic,
+2026-11-30.** Branch `l10n/arabic-catalogue-2026-11-30` (on top of PR
+#16). The owner approved the style of the 34 new exercises on the phone
+and asked for the older 304 to be done the same way.
+
+- **What:** every instruction step of the older catalogue (files
+  `exercise_instructions_ar_1` to `_10`, 304 exercises, 1,382 steps)
+  rewritten in the style of `_ar_11`: short imperative steps, the words
+  lifters use, breathing mentioned once per exercise. Across all eleven
+  files the stock phrases of the old version went: "هذه هي وضعية
+  البداية" 91 -> 0, "وضعية البداية" 401 -> 0, "نصيحة:" 152 -> 0, "يجب
+  أن" 186 -> 0, "اعصر" 31 -> 0, "مع/أثناء الزفير والشهيق" 192 -> 0,
+  "بالعدد الموصى به / المحدد" 58 -> 0, "العضلة ذات الرأسين / ثلاثية
+  الرؤوس" 25 -> 0 (now البايسبس / الترايسبس), "قدر الإمكان" 20 -> 0. (The
+  one or two left are in the files' doc comments, which quote them.)
+  Imperial units are metric now (inches, feet, pounds, mph).
+- **Forced last steps:** where the English ends with "repeat for the
+  recommended reps" the step must stay (the tests match step counts to
+  the English), so each now carries a short form cue for that exercise,
+  or "switch sides, same reps" on one-sided ones. **These cues are not
+  in the English source**; they are conservative (no swinging, lighten
+  the weight, keep the back on the pad, re-rack before stepping out).
+- **Knees past the toes, softened (owner's decision, 2026-11-30):** the
+  English's "knees must not pass the toes" was in eleven squat and lunge
+  steps. Each now says to point the knees the same way as the toes, and
+  that going a little past them is fine while the heels stay down and
+  nothing hurts; the lunge says to take a step long enough to keep the
+  front heel down.
+- **Source oddities kept as the English has them:** a 90 cm hand spacing on two push-ups; an
+  inhale while lifting on the reverse crunch; the cross-body crunch's
+  left knee to left shoulder. A few contradictions in the English were
+  resolved by reading the move (Russian twist starts seated; the Cuban
+  press's 180 degrees became a half circle; the narrow-stance squat's
+  note pointing to a missing "stances section" was dropped, elsewhere it
+  became "you can choose a narrower or wider stance").
+- **17 older names fixed** in `exercise_catalogue_ar.dart` (literal or
+  inconsistent): trap bar deadlift "بار شبه المنحرف" -> "البار السداسي",
+  weighted pull-up "سحب عالٍ" -> "العقلة", jackknife sit-up, good morning
+  off pins, two deficit/stiff-leg deadlifts, six squats "قرفصاء" ->
+  "سكوات", wide-grip bench press, dumbbell floor press, two dips, incline
+  bench pull. Terms aligned: dips are "المتوازي" (not "الغطس"), the
+  preacher bench "مقعد البايسبس" (not "مقعد الواعظ").
+- **How:** seven agents in parallel, one or two files each, from one
+  written brief, glossary and checker (keys, order, step counts, blank
+  steps, stock-phrase counts); file 10 and the names by me; then my own
+  read of samples from every file and the term fixes above. One test
+  pins the lean-in raise's "أمِل جسمك بعيدًا عنه" (a past bug said to
+  lean toward the post); the rewrite keeps that phrase.
+- **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped.
+- **Phone walk (owner approved; debug copy, signed in, Arabic, light):**
+  Home, Workouts (list and a workout's detail), Library (338 exercises),
+  Timer and Progress all read correctly, and the owner's data is intact.
+  The bench press sheet (opened from inside a workout) and the back
+  squat sheet show the new text, the squat with the softened knees line.
+  Found and fixed: Home's Est. 1RM tile title was cut off in Arabic
+  ("الوزن التقديري لأقصى تكرار…"); it is now "أقصى تكرار تقديري" and
+  fits (seen). Evidence:
+  `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`
+  (90 to 107).
+- **Not checked:** read by a native speaker (beyond the owner's look at
+  the first 34); every exercise one by one on the phone; Settings and
+  the active-workout screen on this pass.
+- **Bundle:** not in a release.
+
 **34 barbell exercises added, 2026-11-30.** Same branch
 (`progress/review-2026-11-30`), owner's choice of a curated set from the
 115 barbell exercises in free-exercise-db that the app did not ship.
@@ -42,6 +106,33 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
   two-arm long-bar row's step 3 drops upstream's "put your other hand
   on your knee" (both hands hold the bar), and its plate sizes are given
   in kilograms.
+- **Arabic rewritten the same day, at the owner's request ("looks like
+  an AI translator").** The first version followed the English line by
+  line. The rewrite uses short imperative steps and the words lifters
+  use, and drops the stock phrases of a literal translation: in the 34
+  exercises "هذه هي وضعية البداية" went from 27 to 0, "نصيحة:" from 18
+  to 0, "يجب أن" from 33 to 0, "مع الزفير / الشهيق" from 27 to 0, and
+  "كرّر ... بالعدد الموصى به من التكرارات" became "كرّر للعدد المطلوب".
+  Names now use the Arabic weightlifting terms: الخطف for the snatch,
+  النتر for the clean and jerk ("النتر (كلين وجيرك)"), الجيرك for the
+  jerk. Today's balance explainer was rewritten in the same style.
+  **Still not reviewed by a native speaker.** **Not changed:** the
+  older 304 exercises, which have the same patterns ("هذه هي وضعية
+  البداية" 91 times, "نصيحة:" 151, "يجب أن" 185); that is a separate
+  pass if the owner wants it.
+- **Second pass, the same day, after the owner pointed to the humanizer
+  skill (github.com/blader/humanizer).** It is written for English; its
+  one rule stated for every language is the "not X but Y" formula, and
+  the rest were mapped to Arabic. Changed: the stock last step "كرّر
+  للعدد المطلوب" (15 exercises, a repeated closer) became a cue proper
+  to each exercise (a safety note on the guillotine press, "if you have
+  to swing, lighten the weight" on the curls, and so on), because the
+  tests need the step count to match the English; breathing kept once
+  per exercise instead of on 37 steps; "تمامًا" 10 -> 3; the "(شرَغ)"
+  gloss removed; in the balance explainer, the "X, not Y" sentence and
+  the staged "المهم أن" line rewritten as plain statements. **The new
+  last-step cues are mine, not in the English source.** Still not read
+  by a native speaker.
 - **Known upstream gaps, left as they are:** the Hang Clean's three
   steps skip the catch; the Speed Box Squat's steps assume bands on the
   bar.
