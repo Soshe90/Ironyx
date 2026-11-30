@@ -96,7 +96,8 @@ Stream<List<SessionVolumeLoad>> sessionVolumeLoad(
 // week chosen in Settings and the device's UTC offset, so that Progress,
 // the dashboard and the history calendar all mean the same seven days, in
 // the user's own time. The offset is read off [todayProvider], which also
-// re-runs these when the day changes.
+// re-runs these when the day changes. It is also where each series ends
+// (`now`): the app's clock, as for the lower bound, not the device's.
 
 /// Whether training began before [range] (see `trainedBeforeRange`), so
 /// a range with nothing in it is a break, drawn as zero weeks, rather than
@@ -113,6 +114,7 @@ Stream<List<WeeklyVolume>> weeklyVolumeSeries(Ref ref, ProgressRange range) =>
           weekStart: ref.watch(weekStartControllerProvider),
           utcOffset: ref.watch(todayProvider).timeZoneOffset,
           fillEmptyRange: _trainedBefore(ref, range),
+          now: ref.watch(localNowProvider),
         );
 
 @riverpod
@@ -125,6 +127,7 @@ Stream<List<WorkoutFrequency>> workoutFrequencySeries(
           weekStart: ref.watch(weekStartControllerProvider),
           utcOffset: ref.watch(todayProvider).timeZoneOffset,
           fillEmptyRange: _trainedBefore(ref, range),
+          now: ref.watch(localNowProvider),
         );
 
 /// Every week from the first workout to now, for the streaks on Home and
@@ -136,6 +139,8 @@ Stream<List<WorkoutFrequency>> allTimeWorkoutFrequency(Ref ref) =>
     ref.watch(workoutDaoProvider).watchWorkoutFrequency(
           weekStart: ref.watch(weekStartControllerProvider),
           utcOffset: ref.watch(todayProvider).timeZoneOffset,
+          // The day is enough for a week, and changes once a day.
+          now: ref.watch(todayProvider),
         );
 
 @riverpod

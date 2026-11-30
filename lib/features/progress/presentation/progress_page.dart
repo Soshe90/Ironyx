@@ -10,6 +10,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/segmented_pills.dart';
+import '../domain/progress_insights.dart';
 import '../domain/progress_providers.dart';
 import 'progress_explainers.dart';
 import 'sections/body_section.dart';
@@ -47,6 +48,15 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
     for (final _Chapter chapter in _Chapter.values) chapter: GlobalKey(),
   };
 
+  /// The lift chart's header and the balance card's, which a tapped
+  /// strength row and a tapped balance insight scroll to: both sit well
+  /// below the top of their chapter.
+  final GlobalKey _liftChartKey = GlobalKey();
+  final GlobalKey _balanceKey = GlobalKey();
+
+  /// Carries a tapped strength row's lift to the lift chart.
+  final LiftSelection _liftSelection = LiftSelection();
+
   /// The chapter being read, or null above the first one.
   ///
   /// This and [_scrolled] are notifiers rather than `setState` fields: they
@@ -71,6 +81,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
   void dispose() {
     _active.dispose();
     _scrolled.dispose();
+    _liftSelection.dispose();
     super.dispose();
   }
 
@@ -111,19 +122,45 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
     return false;
   }
 
-  Future<void> _jumpTo(_Chapter chapter) async {
-    final BuildContext? heading = _chapterKeys[chapter]!.currentContext;
-    if (heading == null) return;
+  Future<void> _jumpTo(_Chapter chapter) =>
+      _scrollTo(_chapterKeys[chapter]!, chapter);
+
+  /// Scrolls the widget under [key] to the top of the view and marks
+  /// [chapter], the one it belongs to, as the chapter being read.
+  Future<void> _scrollTo(GlobalKey key, _Chapter chapter) async {
+    final BuildContext? target = key.currentContext;
+    if (target == null) return;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final int jump = ++_jump;
     _active.value = chapter;
     _jumping = true;
     await Scrollable.ensureVisible(
-      heading,
+      target,
       duration: reduceMotion ? Duration.zero : AppDuration.slow,
       curve: Curves.easeOutCubic,
     );
     if (mounted && jump == _jump) _jumping = false;
+  }
+
+  /// A tapped insight: to the section its conclusion came from.
+  void _openInsight(InsightTarget target) {
+    switch (target) {
+      case InsightTarget.strength:
+        _jumpTo(_Chapter.strength);
+      case InsightTarget.volume:
+        _jumpTo(_Chapter.volume);
+      case InsightTarget.consistency:
+        _jumpTo(_Chapter.habits);
+      case InsightTarget.balance:
+        _scrollTo(_balanceKey, _Chapter.volume);
+    }
+  }
+
+  /// A tapped strength row: that lift in the chart below, and the chart
+  /// in view.
+  void _openLift(String exerciseId) {
+    _liftSelection.select(exerciseId);
+    _scrollTo(_liftChartKey, _Chapter.strength);
   }
 
   @override
@@ -229,7 +266,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                     children: [
                       ProgressOverviewHero(range: range),
                       const SizedBox(height: AppSpacing.md),
-                      InsightsSection(range: range),
+                      InsightsSection(range: range, onOpen: _openInsight),
 
                       // ---- Strength: "am I getting stronger?" ----
                       ProgressChapter(
@@ -242,15 +279,22 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                         subtitle: l10n.progressStrengthSubtitle(range.name),
                         explainer: ProgressExplainers.strengthChange(l10n),
                       ),
-                      StrengthChangeSection(range: range),
+                      StrengthChangeSection(
+                        range: range,
+                        onLiftSelected: _openLift,
+                      ),
                       RelativeStrengthSection(range: range),
                       const SizedBox(height: AppSpacing.xl),
                       SectionHeader(
+                        key: _liftChartKey,
                         title: l10n.progressEstimatedOneRmTitle,
                         subtitle: l10n.progressEstimatedOneRmSubtitle,
                         explainer: ProgressExplainers.oneRm(l10n),
                       ),
-                      LiftChartSection(range: range),
+                      LiftChartSection(
+                        range: range,
+                        selection: _liftSelection,
+                      ),
 
                       // ---- Volume: "how much work, and where did it go?" ----
                       const SizedBox(height: ProgressChapter.gapBefore),
@@ -270,6 +314,7 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                       MuscleGroupSection(range: range),
                       const SizedBox(height: AppSpacing.xl),
                       SectionHeader(
+                        key: _balanceKey,
                         title: l10n.progressTrainingBalanceTitle,
                         explainer: ProgressExplainers.balance(l10n),
                       ),

@@ -10,6 +10,168 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Progress tab: figures re-checked, taps added, balance by sets,
+2026-11-30.** Branch `progress/review-2026-11-30`, one commit after the
+Play-refusal docs (`35fa586`), pull request to `main`. Every figure on
+the Progress tab was read from the query to the text on the card.
+
+- **Four things were wrong and are fixed, each with a test that failed
+  first:**
+  - *Volume trend insight.* It compared the sum of the earlier half of
+    the weeks with the sum of the later half. With an odd number of
+    weeks the later half has one more, so 100 a week falling to 70 a
+    week over five weeks (200 against 210) was no drop at all. It now
+    compares averages per week (`buildProgressInsights`).
+  - *Neglected muscle insight.* With nothing trained in the range every
+    group is under a tenth of what it was, and the largest was named: a
+    month off read "Legs has been neglected". It now needs something
+    trained in the range; a break is the consistency and volume rules'
+    to report.
+  - *"kg/month" on the lift chart.* It was quoted from any two sessions,
+    so 2.5 kg more three days later read as about +25 kg/month, and the
+    arrow beside it came from the first and latest session alone, so it
+    could point down next to a rising rate. The rate now needs 4
+    sessions over 14 days (`LinearTrend.isReliable`, `minTrendSessions`,
+    `minTrendSpanDays`; reasoned, not measured), otherwise the caption
+    says where the estimate started; the arrow follows the rate as
+    printed.
+  - *Where a weekly series ends.* `WorkoutDao._fillWeekGaps` read the
+    device clock while every figure built on the series read the app's
+    clock. On a phone the two agree, so no user saw a wrong number, but
+    `progress_live_providers_test.dart` ("adherence after a break") has
+    a fixed clock of 2026-11-10 and **has been failing on every run
+    since the week of 2026-11-16** (4 weeks expected, 7 counted today).
+    `watchWeeklyVolume` and `watchWorkoutFrequency` now take `now` from
+    the caller (Progress and Home pass the app's clock).
+- **Checked and found right (read, and the existing tests pass):**
+  strength change, PR dots and the PR count, weekly volume and the hero
+  total (stored totals and the per-set sums use the same
+  `setVolumeKg` rule), muscle shares (all 304 seeded exercises have
+  exactly one primary muscle, so nothing is counted twice), rep ranges,
+  training days, streaks and adherence, sessions per week, effort and
+  rest averages, relative strength, BMI.
+- **Balance now counts working sets, not kilograms (owner's decision,
+  2026-11-30).** As kilograms a set without external load weighed
+  nothing, so pull-ups, dips and assisted work added nothing to their
+  side. `watchBalanceRatios` counts completed working sets with reps;
+  `BalanceRatios` holds `pushSets`, `pullSets`, `lowerSets` (upper is
+  push plus pull). Each line shows the sets it divides ("12 sets / 9
+  sets") and its own reference band. Push/pull keeps 0.75 to 1.33.
+  **Upper/lower has a new band, 1.00 to 2.00, which I chose:** the upper
+  body is two kinds of movement against one, so an upper/lower split
+  gives 1.0 and push/pull/legs gives 2.0, and under the old band the
+  most common split would have read "outside reference band". Reasoned
+  from how those splits divide their sets, not measured; the owner has
+  not confirmed it. The explainer says all this in English and Arabic
+  (the Arabic is mine and has not been read by a native speaker).
+- **Known limits, left as they are (owner's call if they matter):** the
+  63 seeded exercises with pattern "other" (mostly core, plus some
+  isolation work), rotation and carries are on neither side of the
+  balance; "PRs" in the hero counts workouts that set a record, and a
+  lift's first session is a record; the strength insight picks the
+  biggest mover, which is usually a "since your first session"
+  comparison.
+- **Taps:** an insight is now a button that scrolls to the section it is
+  about (its caption already said "See Strength"; a neglected group goes
+  to the balance card). A strength-change row is a button that shows
+  that lift in the chart below and scrolls to it. Both carry a chevron
+  and reach a screen reader as buttons. No new strings for the taps.
+- **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed (was 1,229
+  on 2026-11-15); `dart format`, `flutter analyze --fatal-infos
+  --fatal-warnings` and the asset-licence check clean. New:
+  `test/widget/progress_interaction_test.dart` (9), and cases in
+  `progress_insights_test.dart`, `strength_analytics_test.dart`,
+  `progress_week_start_test.dart` and `progress_analytics_dao_test.dart`.
+- **Phone, 2026-11-30 (owner approved; SM-N970F, debug copy, English,
+  dark):** the debug copy had no data, so one test workout was logged in
+  it through the app (pull-up 0 kg x 8, bench 60 kg x 5). It is gone
+  again: the owner then signed in and the restore replaced it (the
+  Workouts list ends at 29 Nov). Seen: the strength row has its chevron, and tapping it
+  scrolled the lift chart to the top, switched it back from Volume to
+  Est. 1RM and lit the Strength tab; the balance card reads push/pull
+  1.00, "balanced · 1 set / 1 set" (the bodyweight set counts), and
+  upper/lower "Insufficient data · 2 sets / 0 sets" with its 1.00–2.00
+  band. Evidence:
+  `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`.
+- **Phone, second pass on the owner's real data (signed in; 17 workouts
+  in the last 90 days; owner approved):** the insight ("Barbell Bench
+  Press is up 485%") has its chevron and tapping it went to the
+  Strength chapter. Tapping the Deadlift row put Deadlift in the chart:
+  2 sessions in the period, so the caption reads "From 108 kg over 2
+  sessions in this period" with a flat badge and no rate. The bench
+  chart, 8 sessions from 2 Sep to 29 Nov, reads "+17.2 kg/month" with
+  an up arrow, which fits its rise from about 28 kg to 78 kg. Balance:
+  push/pull 1.42 (139 sets / 98 sets), outside its band; upper/lower
+  1.84 (237 sets / 129 sets), balanced; both divisions checked by hand.
+  The balance explainer shows the new English text.
+- **Seen and left alone:** "up 485%" is the bench's best in the range
+  (78 kg) against its best before it (about 13 kg, one early light
+  session). The figure is what the rule gives, but it reads oddly; a cap
+  or a different comparison is the owner's call.
+- **Not checked:** Arabic and light mode on the device; a screen reader
+  on the device; a balance insight on the device (none fired on this
+  data). The golden review pictures were not refreshed.
+  The widget tests for the caption were not run against the old code;
+  the unit tests under them were, and failed.
+- **Bundle:** not in a release. The last bundle is still 1.0.8+9.
+
+**Production access refused, 2026-11-22.** Docs only, no code changed;
+branch `docs/play-refusal-2026-11-22`. Everything here is from the
+owner's Play Console message and three screenshots of today; I cannot
+see Play Console myself.
+
+- **What happened:** the owner applied for production access after the
+  first 14 days. Google reviewed it today at 18:21 and answered "More
+  testing required to access Google Play production". The reasons it
+  lists are generic: testers were not engaged with the app during the
+  closed test, or testing best practices were not followed (gathering
+  feedback and acting on it through updates).
+- **What Google now requires:** "Run your closed test with at least 12
+  testers for 14 more days starting from the review date." The steps
+  "Publish a closed testing release" and "Have at least 12 testers
+  opted-in" stay ticked, so no new test or new invitations are needed.
+  **The earliest re-application is about 2026-12-06** (reasoned: 14 days
+  from 2026-11-22; the console will show the exact day when the button
+  unlocks).
+- **1.0.8 (9) is on the closed track** ("Closed testing - Alpha", full
+  roll-out, 178 of 178 countries, last updated 2026-11-18 14:54). So
+  the upload of 1.0.8+9 left open on 2026-11-15 is done. The internal
+  track still holds 1 (1.0.0) from 2026-10-01. **Not known:** which
+  versions were on the closed track before 2026-11-18 and when (the
+  owner's phone had 1.0.5 from Play on 2026-11-13), and whether the
+  Play listing name, descriptions and feature graphic were changed to
+  Liftanium.
+- **Likely cause (reasoned, not stated by Google):** too few testers
+  installed and used the app. The release's install base is 55.56%,
+  which is the share of active installs on version 9 and fits 5 of 9
+  devices (or 10 of 18). The installed-audience change chart shows Iraq
+  +5 (100%) and the United States about +1 over the selected period,
+  which puts the installed audience at roughly 6 to 11. Both readings
+  are under 12. The update also reached testers only on about the last
+  day of the first run, so Google saw little acting on feedback.
+  **Not checked:** what the owner answered on the application form.
+- **Installed audience, from the Statistics time series (daily, 25 Oct
+  to 20 Nov; fourth screenshot):** 5 to 7 devices until 2 Nov, then 7
+  to 11 from 3 Nov to 19 Nov (10 on 19 Nov: Iraq 9, United States 1),
+  and 12 for the first time on 20 Nov (Iraq 10, United States 2). The
+  first 14 days ran from about 5 Nov (day 10 was 14 Nov), so the app
+  was on fewer than 12 devices for the whole of that run. This
+  replaces the "roughly 6 to 11" estimate above with read figures and
+  supports the likely cause; it is still not Google's stated reason.
+  The count also moves down as well as up from day to day, so 12 is
+  not a safe margin.
+- **Owner, for the 14 days to 2026-12-06:** (1) get at least 12 testers,
+  better 15 or more, to install the app and open it several times a
+  week, not only opt in; (2) collect what they report in writing; (3)
+  upload at least one update mid-window that fixes something a tester
+  reported, with release notes saying so; (4) read "Preview questions"
+  on the production-access page and answer with numbers and real
+  feedback when re-applying.
+- **Bundle:** nothing was built for this. The last release bundle is
+  still 1.0.8+9.
+- **Not run:** the CI gates (only Markdown changed), so the "latest
+  check" lines in `README.md` and `SETUP.md` are unchanged.
+
 **New icon, 2026-11-15, branch `brand/liftanium-icon-2026-11-15`.** The
 owner chose concept C of three (a faceted teal hexagon, for titanium,
 with an L cut through it, on the existing navy) over an L-with-arrow and
@@ -63,7 +225,9 @@ an L-with-barbell. Commits `75a196a` (icon) and `04ec7da` (1.0.8+9).
     was opened once by a mistaken tap and closed. Evidence:
     `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-15-icon`.
 - **Owner:** upload 1.0.8+9 instead of 1.0.7+8, and set the Play listing
-  icon to `assets/branding/liftanium-icon-512-opaque.png`.
+  icon to `assets/branding/liftanium-icon-512-opaque.png`. (The upload
+  was done 2026-11-18, per Play Console; entry of 2026-11-22 above.
+  The listing icon is not confirmed.)
 
 **Rename to Liftanium, 2026-11-15, branch `rename/liftanium-2026-11-15`.**
 The owner chose the name "Liftanium" (lift + titanium). Their own check on
@@ -182,6 +346,8 @@ entries below.
   provided at least 12 testers have stayed opted in for the whole time.
   **Not recorded here:** the tester count, and which version the testers
   have (the owner's phone had 1.0.5 from Play on 2026-11-13).
+  (Superseded 2026-11-22: the owner applied and Google refused, asking
+  for 14 more days from 2026-11-22; entry at the top.)
 - **PR #10 is merged** (`6008061`, 2026-11-14): assisted sets, the timer
   alert fix and version 1.0.6+7 are on `main`. CI passed on the pull
   request before the merge. **Run today on the merged `main`, this
@@ -1868,6 +2034,11 @@ Day 2 exit: build in closed testing, 12+ testers invited, policy pages live.
   1.0.x to the same track (versionCode must increase).
 - **About Oct 6:** apply for production access; Play asks about the testing
   you did, so answer with real feedback.
+  *2026-11-22: applied and refused ("more testing required"). Google
+  asks for 14 more days of closed testing with 12+ testers from the
+  review date, so the next application is about 2026-12-06. Opt-ins
+  alone were not enough: testers must install and use the app, and
+  updates should answer their feedback (entry at the top).*
 - **Then:** Google's first-release review (can take several days). Only after
   it is live: announce it, following each community's self-promotion rules.
 

@@ -78,10 +78,26 @@ class VolumeSection extends ConsumerWidget {
   }
 }
 
-/// Healthy range for both balance ratios; shaded on each gauge and named in
-/// the card's footnote (`progressReferenceBand`).
-const double _balanceBandLow = 0.75;
-const double _balanceBandHigh = 1.33;
+/// Reference band for push against pull, in sets: within a third of
+/// each other either way (0.75 is three sets to four, 1.33 four to three).
+const double _pushPullBandLow = 0.75;
+const double _pushPullBandHigh = 1.33;
+
+/// Reference band for upper against lower, in sets.
+///
+/// Not the push/pull band: the upper body is two kinds of movement
+/// (pushing and pulling) against one. At 1.0 the legs get as many sets as
+/// the whole upper body, which is an upper/lower split; at 2.0 they get as
+/// many as pushing or pulling alone, which is push/pull/legs. Both are
+/// ordinary programmes, so the band runs between them. Below it the upper
+/// body is behind, above it the legs are. Reasoned from how those splits
+/// divide their sets, not measured.
+const double _upperLowerBandLow = 1;
+const double _upperLowerBandHigh = 2;
+
+/// Right-hand end of the upper/lower gauge, so its band does not run to
+/// the edge of the track.
+const double _upperLowerScaleMax = 3;
 
 class BalanceSection extends ConsumerWidget {
   const BalanceSection({super.key, required this.range});
@@ -102,16 +118,20 @@ class BalanceSection extends ConsumerWidget {
                   _RatioLine(
                     label: context.l10n.progressPushPull,
                     ratio: b.pushPullRatio,
+                    firstSets: b.pushSets,
+                    secondSets: b.pullSets,
+                    bandLow: _pushPullBandLow,
+                    bandHigh: _pushPullBandHigh,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _RatioLine(
                     label: context.l10n.progressUpperLower,
                     ratio: b.upperLowerRatio,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    context.l10n.progressReferenceBand,
-                    style: AppTypography.caption(Theme.of(context)),
+                    firstSets: b.upperSets,
+                    secondSets: b.lowerSets,
+                    bandLow: _upperLowerBandLow,
+                    bandHigh: _upperLowerBandHigh,
+                    scaleMax: _upperLowerScaleMax,
                   ),
                 ],
               ),
@@ -163,17 +183,31 @@ class RepRangeSection extends ConsumerWidget {
 }
 
 class _RatioLine extends StatelessWidget {
-  const _RatioLine({required this.label, required this.ratio});
+  const _RatioLine({
+    required this.label,
+    required this.ratio,
+    required this.firstSets,
+    required this.secondSets,
+    required this.bandLow,
+    required this.bandHigh,
+    this.scaleMax = 2,
+  });
   final String label;
   final double? ratio;
+
+  /// The sets the ratio divides, in the order [label] names the sides.
+  final int firstSets;
+  final int secondSets;
+  final double bandLow;
+  final double bandHigh;
+  final double scaleMax;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = context.l10n;
     final double? value = ratio;
-    final bool inBand =
-        value != null && value >= _balanceBandLow && value <= _balanceBandHigh;
+    final bool inBand = value != null && value >= bandLow && value <= bandHigh;
     final String status = value == null
         ? l10n.progressRatioInsufficient
         : inBand
@@ -181,10 +215,24 @@ class _RatioLine extends StatelessWidget {
             : l10n.progressRatioOutsideBand;
     final String? formattedRatio =
         value == null ? null : UnitFormatters.ratio(value);
+    // What was divided, in words: a ratio of 1.50 is three sets to two as
+    // much as sixty to forty, and only one of those is a habit.
+    final String sets = <String>[
+      l10n.programTargetSets(firstSets),
+      l10n.programTargetSets(secondSets),
+    ].join(' / ');
+    final String band = l10n.progressReferenceBand(
+      UnitFormatters.ratio(bandLow),
+      UnitFormatters.ratio(bandHigh),
+    );
     return Semantics(
       label: formattedRatio == null
           ? l10n.progressRatioInsufficientSemantic(label)
-          : l10n.progressRatioSemantic(label, formattedRatio, status),
+          : l10n.progressRatioSemantic(
+              label,
+              formattedRatio,
+              <String>[status, sets, band].join(', '),
+            ),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,13 +253,19 @@ class _RatioLine extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xxs),
-            Text(status, style: AppTypography.caption(theme)),
+            Text(
+              firstSets + secondSets == 0 ? status : '$status · $sets',
+              style: AppTypography.caption(theme),
+            ),
             const SizedBox(height: AppSpacing.sm),
             RatioGauge(
               ratio: value,
-              bandLow: _balanceBandLow,
-              bandHigh: _balanceBandHigh,
+              bandLow: bandLow,
+              bandHigh: bandHigh,
+              scaleMax: scaleMax,
             ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(band, style: AppTypography.caption(theme)),
           ],
         ),
       ),

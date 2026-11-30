@@ -196,13 +196,19 @@ List<ProgressInsight> buildProgressInsights({
         : finishedVolume.sublist(firstActiveWeek);
   }
   if (eligibleVolume.length >= 4) {
-    final midpoint = eligibleVolume.length ~/ 2;
-    final earlier = eligibleVolume
-        .take(midpoint)
-        .fold<double>(0, (sum, row) => sum + row.totalVolumeKg);
-    final recent = eligibleVolume
-        .skip(midpoint)
-        .fold<double>(0, (sum, row) => sum + row.totalVolumeKg);
+    // Averages per week, not sums. The halves are only the same length
+    // when the count is even: over five weeks the later half has three
+    // against two, so as sums a steady 100 a week read as a rise, and a
+    // fall from 100 to 70 a week (210 against 200) as no change.
+    final int midpoint = eligibleVolume.length ~/ 2;
+    final double earlier = eligibleVolume
+            .take(midpoint)
+            .fold<double>(0, (sum, row) => sum + row.totalVolumeKg) /
+        midpoint;
+    final double recent = eligibleVolume
+            .skip(midpoint)
+            .fold<double>(0, (sum, row) => sum + row.totalVolumeKg) /
+        (eligibleVolume.length - midpoint);
     if (earlier > 0 && recent < earlier * .8) {
       insights.add(
         ProgressInsight(
@@ -215,13 +221,20 @@ List<ProgressInsight> buildProgressInsights({
     }
   }
 
-  final neglected =
-      previousMuscleVolume.where((old) => old.totalVolumeKg > 0).where((old) {
-    final current = currentMuscleVolume
-        .where((row) => row.muscleId == old.muscleId)
-        .fold<double>(0, (sum, row) => sum + row.totalVolumeKg);
-    return current < old.totalVolumeKg * .1;
-  }).toList();
+  // Only while something was trained in the range. With nothing trained
+  // every group is under a tenth of what it was, and the largest of them
+  // was named as neglected: a month off read "Legs has been neglected".
+  // That is a break, which the consistency and volume rules report.
+  final bool trainedInRange =
+      currentMuscleVolume.any((row) => row.totalVolumeKg > 0);
+  final neglected = !trainedInRange
+      ? const <MuscleGroupVolume>[]
+      : previousMuscleVolume.where((old) => old.totalVolumeKg > 0).where((old) {
+          final current = currentMuscleVolume
+              .where((row) => row.muscleId == old.muscleId)
+              .fold<double>(0, (sum, row) => sum + row.totalVolumeKg);
+          return current < old.totalVolumeKg * .1;
+        }).toList();
   if (neglected.isNotEmpty) {
     final group = neglected.first;
     insights.add(

@@ -236,11 +236,13 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   /// untrained weeks zero-filled — see [_fillWeekGaps].
   /// `since` is null for all-time (no lower bound). [weekStart] and
   /// [utcOffset] decide which week a workout belongs to; see [_weekBucket].
+  /// [now] is where the series ends; see [_fillWeekGaps].
   Stream<List<WeeklyVolume>> watchWeeklyVolume({
     DateTime? since,
     WeekStart weekStart = WeekStart.monday,
     Duration utcOffset = Duration.zero,
     bool fillEmptyRange = false,
+    DateTime? now,
   }) {
     final whereSince = since == null ? '' : 'AND started_at >= ?';
 
@@ -271,6 +273,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
             weekStart: weekStart,
             utcOffset: utcOffset,
             fillEmpty: fillEmptyRange,
+            now: now,
             weekStartOf: (WeeklyVolume w) => w.weekStart,
             zero: (DateTime week) =>
                 WeeklyVolume(weekStart: week, totalVolumeKg: 0),
@@ -282,11 +285,13 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   /// weeks zero-filled (see [_fillWeekGaps]).
   /// `since` is null for all-time (no lower bound). [weekStart] and
   /// [utcOffset] decide which week a workout belongs to; see [_weekBucket].
+  /// [now] is where the series ends; see [_fillWeekGaps].
   Stream<List<WorkoutFrequency>> watchWorkoutFrequency({
     DateTime? since,
     WeekStart weekStart = WeekStart.monday,
     Duration utcOffset = Duration.zero,
     bool fillEmptyRange = false,
+    DateTime? now,
   }) {
     final whereSince = since == null ? '' : 'AND started_at >= ?';
 
@@ -317,6 +322,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
             weekStart: weekStart,
             utcOffset: utcOffset,
             fillEmpty: fillEmptyRange,
+            now: now,
             weekStartOf: (WorkoutFrequency f) => f.weekStart,
             zero: (DateTime week) =>
                 WorkoutFrequency(weekStart: week, workoutCount: 0),
@@ -370,6 +376,13 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   /// A caller that knows training began before [since] says so with
   /// [fillEmpty], and gets every week of the window as zero: a month off
   /// is then "0 of 5 weeks", not the invitation a new user sees.
+  ///
+  /// "The current week" is the week of [now], which the caller takes from
+  /// the app's clock, the one its `since` came from. Read off the device
+  /// clock here instead, the series could end in a different week from
+  /// the one the figures built on it call "this week": the two only agree
+  /// while the clocks do, which a test with a fixed clock showed the week
+  /// after it was written. Null falls back to the device clock.
   List<T> _fillWeekGaps<T>(
     List<T> rows, {
     required DateTime? since,
@@ -378,6 +391,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
     required DateTime Function(T) weekStartOf,
     required T Function(DateTime) zero,
     bool fillEmpty = false,
+    DateTime? now,
   }) {
     if (rows.isEmpty && (!fillEmpty || since == null)) return rows;
 
@@ -399,7 +413,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
     // later of it and the current week keeps a future-dated workout (an
     // import artefact, or a device clock skew) inside the series instead of
     // silently truncating it away.
-    final DateTime currentWeek = bucketOf(DateTime.now());
+    final DateTime currentWeek = bucketOf(now ?? DateTime.now());
     final DateTime end;
     if (rows.isEmpty) {
       end = currentWeek;
@@ -698,31 +712,43 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
             ]);
   }
 
-  /// Push/pull and upper/lower volume totals for the selected window.
+  /// Working sets by movement pattern for the selected window: pushing
+  /// and pulling, and the upper body (both of those) and the lower.
+  ///
+  /// Counted in sets, not kilograms. As volume, a set without external
+  /// load weighed nothing: pull-ups, dips and push-ups (and assisted
+  /// work, logged below zero) added nothing to their side, so someone
+  /// whose pulling is pull-ups read as all push. Kilograms also compare
+  /// badly across patterns, since a leg press moves several times what a
+  /// row does for the same effort. A working set is the same unit of work
+  /// on either side.
+  ///
+  /// Sets with no reps (timed holds) are left out, as in
+  /// [watchRepRangeDistribution]. Patterns outside these six (core,
+  /// rotation, carries, and exercises filed as "other") are on no side.
   Stream<BalanceRatios> watchBalanceRatios({DateTime? since}) {
     final whereSince = since == null ? '' : 'AND w.started_at >= ?';
     return customSelect(
             '''
       SELECT
-        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('horizontalPush','verticalPush') THEN $kSqlSetVolume ELSE 0 END), 0) AS push_volume,
-        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('horizontalPull','verticalPull') THEN $kSqlSetVolume ELSE 0 END), 0) AS pull_volume,
-        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('horizontalPush','verticalPush','horizontalPull','verticalPull') THEN $kSqlSetVolume ELSE 0 END), 0) AS upper_volume,
-        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('kneeDominant','hipDominant') THEN $kSqlSetVolume ELSE 0 END), 0) AS lower_volume
+        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('horizontalPush','verticalPush') THEN 1 ELSE 0 END), 0) AS push_sets,
+        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('horizontalPull','verticalPull') THEN 1 ELSE 0 END), 0) AS pull_sets,
+        COALESCE(SUM(CASE WHEN e.movement_pattern IN ('kneeDominant','hipDominant') THEN 1 ELSE 0 END), 0) AS lower_sets
       FROM workout_sets_table ws
       JOIN workout_exercises_table we ON we.id = ws.workout_exercise_id
       JOIN workouts_table w ON w.id = we.workout_id
       JOIN exercises_table e ON e.id = we.exercise_id
       WHERE w.ended_at IS NOT NULL AND ws.is_completed = 1 AND ws.is_warmup = 0
+        AND ws.reps > 0
       $whereSince
     ''',
             variables: since == null ? [] : [Variable.withDateTime(since)],
             readsFrom: {workoutSetsTable, workoutExercisesTable, workoutsTable, exercisesTable})
         .watchSingle()
         .map((r) => BalanceRatios(
-              pushVolumeKg: r.read<double>('push_volume'),
-              pullVolumeKg: r.read<double>('pull_volume'),
-              upperVolumeKg: r.read<double>('upper_volume'),
-              lowerVolumeKg: r.read<double>('lower_volume'),
+              pushSets: r.read<int>('push_sets'),
+              pullSets: r.read<int>('pull_sets'),
+              lowerSets: r.read<int>('lower_sets'),
             ));
   }
 
@@ -1421,20 +1447,25 @@ class LoggedExercise {
   final int sessionCount;
 }
 
+/// Working sets on each side of the two balance ratios; see
+/// `WorkoutDao.watchBalanceRatios`.
 class BalanceRatios {
   const BalanceRatios(
-      {required this.pushVolumeKg,
-      required this.pullVolumeKg,
-      required this.upperVolumeKg,
-      required this.lowerVolumeKg});
-  final double pushVolumeKg;
-  final double pullVolumeKg;
-  final double upperVolumeKg;
-  final double lowerVolumeKg;
-  double? get pushPullRatio =>
-      pullVolumeKg == 0 ? null : pushVolumeKg / pullVolumeKg;
-  double? get upperLowerRatio =>
-      lowerVolumeKg == 0 ? null : upperVolumeKg / lowerVolumeKg;
+      {required this.pushSets,
+      required this.pullSets,
+      required this.lowerSets});
+  final int pushSets;
+  final int pullSets;
+  final int lowerSets;
+
+  /// The upper body is its pushing and its pulling.
+  int get upperSets => pushSets + pullSets;
+
+  /// Null with no pulling to divide by.
+  double? get pushPullRatio => pullSets == 0 ? null : pushSets / pullSets;
+
+  /// Null with no lower-body work to divide by.
+  double? get upperLowerRatio => lowerSets == 0 ? null : upperSets / lowerSets;
 }
 
 class WeeklyMuscleGroupVolume {
