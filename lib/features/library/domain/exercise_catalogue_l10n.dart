@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n_extension.dart';
 import 'exercise_catalogue_ar.dart';
 import 'exercise_instructions_ar_1.dart';
 import 'exercise_instructions_ar_10.dart';
+import 'exercise_instructions_ar_11.dart';
 import 'exercise_instructions_ar_2.dart';
 import 'exercise_instructions_ar_3.dart';
 import 'exercise_instructions_ar_4.dart';
@@ -103,6 +104,7 @@ const Map<String, List<String>> kExerciseInstructionsAr =
   ...kExerciseInstructionsAr8,
   ...kExerciseInstructionsAr9,
   ...kExerciseInstructionsAr10,
+  ...kExerciseInstructionsAr11,
 };
 
 /// Returns translated instruction steps when the active locale is Arabic.

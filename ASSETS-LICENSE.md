@@ -22,14 +22,15 @@ seed's `/` paths; fixed, and it now passes on both platforms.)
 dedication. No attribution required, no share-alike obligation, cleared
 for commercial redistribution.
 
-**Covers:** 301 of the 304 exercises in `assets/data/exercises_seed.json`
-(seed version 23; every one of them carries a
+**Covers:** 335 of the 338 exercises in `assets/data/exercises_seed.json`
+(seed version 24; every one of them carries a
 `Public domain (Unlicense)` source record; the other three are ours, below) — their names, instructions,
-muscle and equipment classifications — and all 602 images in
+muscle and equipment classifications — and all 670 images in
 `assets/images/exercises/free_exercise_db/` (two per exercise).
 
 **Modifications:** images are resized to 600px wide and re-encoded as
-JPEG at quality 80 to keep the download reasonable. Movement patterns
+JPEG at quality 80 to keep the download reasonable. Instruction steps
+that are blank upstream are dropped (the Clean had one). Movement patterns
 (`horizontalPush`, `hipDominant`, …) are our own classification; upstream
 has no equivalent field.
 

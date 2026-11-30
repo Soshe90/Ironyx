@@ -10,6 +10,51 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**34 barbell exercises added, 2026-11-30.** Same branch
+(`progress/review-2026-11-30`), owner's choice of a curated set from the
+115 barbell exercises in free-exercise-db that the app did not ship.
+
+- **What:** the catalogue is 338 exercises (seed version 23 -> 24, ids
+  `ex_315` to `ex_348`; all 304 existing ids kept). Olympic lifts (power
+  clean, hang clean, clean, clean pull, power snatch, snatch, clean and
+  jerk, clean and press, split jerk), powerlifting accessories (floor,
+  pin and board press, guillotine press, deficit deadlift, seated good
+  morning, speed box squat), barbell hack squat, side split squat,
+  clean-grip front squat, two long-bar rows, bench mid row, bent-arm
+  pullover, behind-the-neck press, front raise, behind-the-back shrug,
+  two curls, reverse preacher curl, three triceps extensions, side bend,
+  rollout from bench. Band and chain variants and near-duplicates were
+  left out. Picks are in `CURATION` in `scripts/build_exercise_seed.py`
+  (run with `--reuse-images`, so only the 68 new images were fetched;
+  2.6 MB). The seed version was set back to 24 by hand after a second
+  run of the builder bumped it to 25.
+- **Movement patterns** follow the nearest exercise already in the
+  catalogue, so the balance card counts them like their relatives. The
+  clean and jerk and the clean and press are "other" (whole body, on
+  neither side); the cleans and snatches are hip-dominant.
+- **Builder fix:** blank upstream instruction steps are dropped (the
+  Clean had an empty step 2, which would show as a blank line).
+- **Arabic:** names in `exercise_catalogue_ar.dart` and instructions in
+  the new `exercise_instructions_ar_11.dart`, written by me and **not
+  reviewed by a native speaker**. Olympic lift names are transliterated
+  ("باور كلين", "الخطف (سناتش)", "الكلين والنتر"), as existing names
+  like "سكوات هاك" are. Two departures from the English, both mine: the
+  two-arm long-bar row's step 3 drops upstream's "put your other hand
+  on your knee" (both hands hold the bar), and its plate sizes are given
+  in kilograms.
+- **Known upstream gaps, left as they are:** the Hang Clean's three
+  steps skip the catch; the Speed Box Squat's steps assume bands on the
+  bar.
+- **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped; the
+  licence check counts 338 exercises and 676 images; the Arabic
+  catalogue tests check every new name and step count.
+- **Not checked:** nothing on the phone (installing this build was not
+  approved), so the new exercises have not been seen in the Library,
+  the reseed on an existing install has not been watched, and the
+  pictures have not been looked at. The existing reseed tests cover a
+  version bump keeping logged workouts.
+- **Bundle:** not in a release.
+
 **Progress tab: figures re-checked, taps added, balance by sets,
 2026-11-30.** Branch `progress/review-2026-11-30`, one commit after the
 Play-refusal docs (`35fa586`), pull request to `main`. Every figure on
