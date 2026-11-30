@@ -189,10 +189,125 @@ void main() {
         reps: 10);
 
     final result = await dao.watchBalanceRatios().first;
-    expect(result.pushVolumeKg, 200);
-    expect(result.pullVolumeKg, 300);
-    expect(result.pushPullRatio, closeTo(2 / 3, 0.0001));
+    // One working set each: two pushing, two pulling, whatever the load.
+    expect(result.pushSets, 2);
+    expect(result.pullSets, 2);
+    expect(result.pushPullRatio, 1);
     expect(result.upperLowerRatio, isNull);
+  });
+
+  group('balance counts sets, not kilograms', () {
+    test('bodyweight and assisted pulling counts as pulling', () async {
+      // As volume these three pulling sets weighed nothing, and someone
+      // whose pulling is pull-ups read as all push ("insufficient data").
+      await insertSets(
+        id: 'press',
+        date: DateTime.utc(2026, 1, 5),
+        exerciseId: 'push',
+        sets: [(60, 5, null), (60, 5, null), (60, 5, null)],
+      );
+      await insertSets(
+        id: 'pullups',
+        date: DateTime.utc(2026, 1, 6),
+        exerciseId: 'pull',
+        sets: [(0, 8, null), (0, 6, null), (-20, 8, null)],
+      );
+
+      final balance = await dao.watchBalanceRatios().first;
+      expect(balance.pushSets, 3);
+      expect(balance.pullSets, 3);
+      expect(balance.pushPullRatio, 1);
+    });
+
+    test('a heavier set is still one set', () async {
+      await insertSets(
+        id: 'press',
+        date: DateTime.utc(2026, 1, 5),
+        exerciseId: 'push',
+        sets: [(200, 5, null)],
+      );
+      await insertSets(
+        id: 'rows',
+        date: DateTime.utc(2026, 1, 6),
+        exerciseId: 'pull',
+        sets: [(20, 5, null), (20, 5, null)],
+      );
+
+      expect((await dao.watchBalanceRatios().first).pushPullRatio, 0.5);
+    });
+
+    test('upper is pushing and pulling together, against the legs', () async {
+      await database.into(database.exercisesTable).insert(
+            ExercisesTableCompanion.insert(
+              id: 'squat',
+              slug: 'squat',
+              name: 'Back Squat',
+              category: 'strength',
+              difficulty: 'beginner',
+              movementPattern: 'kneeDominant',
+              seedVersion: 17,
+            ),
+          );
+      await database.into(database.exercisesTable).insert(
+            ExercisesTableCompanion.insert(
+              id: 'crunch',
+              slug: 'crunch',
+              name: 'Crunches',
+              category: 'strength',
+              difficulty: 'beginner',
+              movementPattern: 'other',
+              seedVersion: 17,
+            ),
+          );
+      await insertSets(
+        id: 'press',
+        date: DateTime.utc(2026, 1, 5),
+        exerciseId: 'push',
+        sets: [(60, 5, null), (60, 5, null)],
+      );
+      await insertSets(
+        id: 'rows',
+        date: DateTime.utc(2026, 1, 6),
+        exerciseId: 'pull',
+        sets: [(60, 5, null), (60, 5, null)],
+      );
+      await insertSets(
+        id: 'legs',
+        date: DateTime.utc(2026, 1, 7),
+        exerciseId: 'squat',
+        sets: [(100, 5, null), (100, 5, null)],
+      );
+      // On neither side.
+      await insertSets(
+        id: 'abs',
+        date: DateTime.utc(2026, 1, 8),
+        exerciseId: 'crunch',
+        sets: [(0, 20, null), (0, 20, null)],
+      );
+
+      final balance = await dao.watchBalanceRatios().first;
+      expect(balance.upperSets, 4);
+      expect(balance.lowerSets, 2);
+      expect(balance.upperLowerRatio, 2);
+    });
+
+    test('a set with no reps is not counted', () async {
+      await insertSets(
+        id: 'press',
+        date: DateTime.utc(2026, 1, 5),
+        exerciseId: 'push',
+        sets: [(60, 5, null), (60, 0, null)],
+      );
+      expect((await dao.watchBalanceRatios().first).pushSets, 1);
+    });
+
+    test('nothing logged is zero on every side, and no ratio', () async {
+      final balance = await dao.watchBalanceRatios().first;
+      expect(balance.pushSets, 0);
+      expect(balance.upperSets, 0);
+      expect(balance.pushPullRatio, isNull);
+      expect(balance.upperLowerRatio, isNull);
+    });
   });
 
   test('weekly muscle volume attributes primary muscle and preserves weeks',
@@ -221,7 +336,8 @@ void main() {
     final balance = await dao.watchBalanceRatios().first;
     final muscles = await dao.watchWeeklyMuscleGroupVolume().first;
 
-    expect(balance.pullVolumeKg, 300);
+    // The assisted set is a set of pulling, though it adds no volume.
+    expect(balance.pullSets, 2);
     expect(muscles.single.totalVolumeKg, 300);
   });
 

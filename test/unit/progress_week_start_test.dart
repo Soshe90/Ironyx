@@ -188,4 +188,65 @@ void main() {
     expect(after.first.weekStart, DateTime(2026, 1, 3));
     expect(after.first.workoutCount, 1);
   });
+
+  group('where a weekly series ends', () {
+    // A week that is long past on any device this runs on, so the series
+    // can only end there if it ends at the clock it is given.
+    final DateTime now = DateTime(2026, 1, 28, 12); // a Wednesday
+
+    test('at the week of the clock it is given, not the device clock',
+        () async {
+      await log('a', DateTime(2026, 1, 7, 18));
+      final WorkoutDao dao = WorkoutDao(database);
+
+      final List<WorkoutFrequency> weeks = await dao
+          .watchWorkoutFrequency(
+            utcOffset: now.timeZoneOffset,
+            now: now,
+          )
+          .first;
+      // Mondays 5, 12, 19 and 26 January.
+      expect(
+        <int>[for (final WorkoutFrequency w in weeks) w.weekStart.day],
+        <int>[5, 12, 19, 26],
+      );
+      expect(
+        <int>[for (final WorkoutFrequency w in weeks) w.workoutCount],
+        <int>[1, 0, 0, 0],
+      );
+
+      final List<WeeklyVolume> volume = await dao
+          .watchWeeklyVolume(utcOffset: now.timeZoneOffset, now: now)
+          .first;
+      expect(volume, hasLength(4));
+      expect(volume.last.weekStart, DateTime(2026, 1, 26));
+    });
+
+    test('a workout dated after that clock still gets its week', () async {
+      await log('a', DateTime(2026, 1, 7, 18));
+      await log('later', DateTime(2026, 2, 11, 18));
+
+      final List<WorkoutFrequency> weeks = await WorkoutDao(database)
+          .watchWorkoutFrequency(utcOffset: now.timeZoneOffset, now: now)
+          .first;
+      expect(weeks.last.weekStart, DateTime(2026, 2, 9));
+      expect(weeks.last.workoutCount, 1);
+    });
+
+    test('an empty range after a break is filled up to that clock', () async {
+      await log('a', DateTime(2025, 11, 5, 18));
+
+      final List<WorkoutFrequency> weeks = await WorkoutDao(database)
+          .watchWorkoutFrequency(
+            since: DateTime(2026, 1, 14, 12),
+            utcOffset: now.timeZoneOffset,
+            fillEmptyRange: true,
+            now: now,
+          )
+          .first;
+      // The weeks of 12, 19 and 26 January, all empty.
+      expect(weeks, hasLength(3));
+      expect(weeks.every((WorkoutFrequency w) => w.workoutCount == 0), isTrue);
+    });
+  });
 }

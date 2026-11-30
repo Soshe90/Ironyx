@@ -1,19 +1,39 @@
 import '../../../core/database/daos/workout_dao.dart';
 
+/// Fewest sessions a monthly rate is quoted from.
+const int minTrendSessions = 4;
+
+/// Shortest stretch of days a monthly rate is quoted from.
+const int minTrendSpanDays = 14;
+
 class LinearTrend {
   const LinearTrend(
       {required this.slopeKgPerMonth,
       required this.interceptKg,
-      required this.pointCount});
+      required this.pointCount,
+      required this.spanDays});
   final double slopeKgPerMonth;
   final double interceptKg;
   final int pointCount;
-  bool get isReliable => pointCount >= 4;
+
+  /// Whole days from the first point to the last.
+  final int spanDays;
+
+  /// Whether the slope may be shown as a rate per month.
+  ///
+  /// A line through two points always fits, and a rate per month taken
+  /// from a few days multiplies whatever happened in them: 2.5 kg more
+  /// three days later is "+25 kg/month". So it needs [minTrendSessions]
+  /// sessions, the fewest that can disagree with a straight line, spread
+  /// over [minTrendSpanDays] days, so that the month is extrapolated from
+  /// at least half of one. Both are reasoned, not measured on logged data.
+  bool get isReliable =>
+      pointCount >= minTrendSessions && spanDays >= minTrendSpanDays;
 }
 
 /// Least-squares trend over elapsed days. Returns null for fewer than two
 /// distinct dates; callers should avoid presenting a confident trend for a
-/// very small sample.
+/// very small sample (see [LinearTrend.isReliable]).
 LinearTrend? linearTrend(List<OneRMSeriesPoint> points) {
   if (points.length < 2) return null;
   final ordered = [...points]..sort((a, b) => a.date.compareTo(b.date));
@@ -35,7 +55,8 @@ LinearTrend? linearTrend(List<OneRMSeriesPoint> points) {
   return LinearTrend(
       slopeKgPerMonth: numerator / denominator,
       interceptKg: yMean - (numerator / denominator) * xMean,
-      pointCount: points.length);
+      pointCount: points.length,
+      spanDays: ordered.last.date.difference(origin).inDays);
 }
 
 class RelativeStrength {

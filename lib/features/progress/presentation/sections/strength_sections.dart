@@ -32,9 +32,17 @@ import '../widgets/progress_charts.dart';
 /// toggle: someone training fifteen exercises had a three-screen list here,
 /// which pushed every other chapter out of reach.
 class StrengthChangeSection extends ConsumerStatefulWidget {
-  const StrengthChangeSection({super.key, required this.range});
+  const StrengthChangeSection({
+    super.key,
+    required this.range,
+    this.onLiftSelected,
+  });
 
   final ProgressRange range;
+
+  /// Makes each row a button that asks for that lift's chart, by exercise
+  /// id. Null leaves the rows plain.
+  final ValueChanged<String>? onLiftSelected;
 
   @override
   ConsumerState<StrengthChangeSection> createState() =>
@@ -91,6 +99,9 @@ class _StrengthChangeSectionState extends ConsumerState<StrengthChangeSection> {
                     shown[i].exerciseId,
                     shown[i].exerciseName,
                   ),
+                  onTap: widget.onLiftSelected == null
+                      ? null
+                      : () => widget.onLiftSelected!(shown[i].exerciseId),
                 ),
               ],
               if (hidden > 0) ...<Widget>[
@@ -190,11 +201,15 @@ class _StrengthRow extends StatelessWidget {
     required this.row,
     required this.unit,
     required this.displayName,
+    this.onTap,
   });
 
   final StrengthChange row;
   final WeightUnit unit;
   final String displayName;
+
+  /// Opens this lift's chart. Null leaves the row plain.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -230,58 +245,107 @@ class _StrengthRow extends StatelessWidget {
               trend.name,
               percent,
             ),
+      // The tap action sits on this node: excluding the InkWell's own
+      // semantics below would otherwise drop it (as on the lift picker).
+      button: onTap != null,
+      onTap: onTap,
       child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      displayName,
-                      style: theme.textTheme.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      row.isNew
-                          ? l10n.progressStrengthNewThisPeriod
-                          : (row.comparedWithFirstSession
-                              ? l10n.progressStrengthFirstSession
-                              : l10n.progressStrengthPreviousBest)(
-                              UnitFormatters.estimate(
-                                row.previousBestKg!,
-                                unit,
-                                context.l10n,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        displayName,
+                        style: theme.textTheme.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        row.isNew
+                            ? l10n.progressStrengthNewThisPeriod
+                            : (row.comparedWithFirstSession
+                                ? l10n.progressStrengthFirstSession
+                                : l10n.progressStrengthPreviousBest)(
+                                UnitFormatters.estimate(
+                                  row.previousBestKg!,
+                                  unit,
+                                  context.l10n,
+                                ),
                               ),
-                            ),
-                      style: AppTypography.caption(theme),
-                    ),
-                  ],
+                        style: AppTypography.caption(theme),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Text(
-                currentEstimate,
-                style: AppTypography.cardMetric(
-                  scheme,
-                  size: AppTypography.metricSizeSm,
+                const SizedBox(width: AppSpacing.md),
+                Text(
+                  currentEstimate,
+                  style: AppTypography.cardMetric(
+                    scheme,
+                    size: AppTypography.metricSizeSm,
+                  ),
                 ),
-              ),
-              if (trend != null) ...<Widget>[
-                const SizedBox(width: AppSpacing.sm),
-                TrendBadge(direction: trend, label: '$percent%'),
+                if (trend != null) ...<Widget>[
+                  const SizedBox(width: AppSpacing.sm),
+                  TrendBadge(direction: trend, label: '$percent%'),
+                ],
+                // Says the row leads somewhere, as list rows do elsewhere.
+                if (onTap != null) ...<Widget>[
+                  const SizedBox(width: AppSpacing.xs),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Asks the lift chart for a lift from elsewhere on the page.
+///
+/// A [ChangeNotifier] rather than a `ValueNotifier`, which stays silent
+/// when the value is the one it already holds: asking for the same lift
+/// twice has to work, because the reader may have picked another in the
+/// chart's own picker in between.
+class LiftSelection extends ChangeNotifier {
+  /// The lift last asked for; null until one is.
+  String? get exerciseId => _exerciseId;
+  String? _exerciseId;
+
+  void select(String exerciseId) {
+    _exerciseId = exerciseId;
+    notifyListeners();
+  }
+}
+
+/// Which way a monthly rate points, judged on the figure as printed, so
+/// "+0.0 kg/month" is flat rather than up.
+TrendDirection _rateDirection(
+  double slopeKgPerMonth,
+  WeightUnit unit,
+  AppLocalizations l10n,
+) {
+  final String printed =
+      UnitFormatters.weightRate(slopeKgPerMonth.abs(), unit, l10n);
+  if (printed == UnitFormatters.weightRate(0, unit, l10n)) {
+    return TrendDirection.flat;
+  }
+  return slopeKgPerMonth > 0 ? TrendDirection.up : TrendDirection.down;
 }
 
 /// What the lift chart plots for the chosen exercise.
@@ -297,9 +361,13 @@ enum _LiftMetric { oneRm, volume }
 /// The chosen lift is this card's own state. It used to live on the page,
 /// which only this card read, and choosing a lift rebuilt every section.
 class LiftChartSection extends ConsumerStatefulWidget {
-  const LiftChartSection({super.key, required this.range});
+  const LiftChartSection({super.key, required this.range, this.selection});
 
   final ProgressRange range;
+
+  /// Lets another card ask for a lift (a tapped strength row). The choice
+  /// stays this card's own state; this only sets it from outside.
+  final LiftSelection? selection;
 
   @override
   ConsumerState<LiftChartSection> createState() => _LiftChartSectionState();
@@ -312,6 +380,40 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
   /// so a change in which lift is trained most does not swap the chart
   /// under the reader.
   String? _exerciseId;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.selection?.addListener(_onRequested);
+  }
+
+  @override
+  void didUpdateWidget(LiftChartSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selection != widget.selection) {
+      oldWidget.selection?.removeListener(_onRequested);
+      widget.selection?.addListener(_onRequested);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.selection?.removeListener(_onRequested);
+    super.dispose();
+  }
+
+  /// A lift asked for from outside. The 1RM view with it: the row that was
+  /// tapped states an estimated 1RM, so that is the chart it leads to. An
+  /// id that is not a logged lift falls back in [build], as a deleted one
+  /// does.
+  void _onRequested() {
+    final String? id = widget.selection?.exerciseId;
+    if (id == null || !mounted) return;
+    setState(() {
+      _exerciseId = id;
+      _metric = _LiftMetric.oneRm;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -441,17 +543,31 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
             final List<OneRMSeriesPoint> ordered = points.reversed.toList();
             final double current = ordered.last.estimated1RM;
             final double first = ordered.first.estimated1RM;
+            // A rate per month only from enough sessions over enough
+            // days (LinearTrend.isReliable). It was quoted from any two
+            // sessions, so 2.5 kg more three days later read
+            // "+25 kg/month".
             final LinearTrend? regression = linearTrend(ordered);
-            final String trendCaption = regression == null
+            final double? monthlySlope =
+                regression != null && regression.isReliable
+                    ? regression.slopeKgPerMonth
+                    : null;
+            final String trendCaption = monthlySlope == null
                 ? l10n.progressOneRmFromSessions(
                     UnitFormatters.estimate(first, unit, l10n),
                     ordered.length,
                   )
                 : l10n.progressOneRmMonthlyTrend(
-                    '${regression.slopeKgPerMonth >= 0 ? '+' : ''}'
-                    '${UnitFormatters.weightRate(regression.slopeKgPerMonth, unit, l10n)}',
+                    '${monthlySlope >= 0 ? '+' : ''}'
+                    '${UnitFormatters.weightRate(monthlySlope, unit, l10n)}',
                     ordered.length,
                   );
+            // The badge points the way the caption beside it does. Taken
+            // from the first and the latest session alone, one light day
+            // at the end showed a down arrow next to "+2.0 kg/month".
+            final TrendDirection trend = monthlySlope == null
+                ? trendBetween(first, current)
+                : _rateDirection(monthlySlope, unit, l10n);
 
             return ProgressChartCard(
               header: header,
@@ -459,7 +575,7 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
               caption: ordered.length == 1
                   ? l10n.progressOneDataPoint
                   : trendCaption,
-              trend: ordered.length == 1 ? null : trendBetween(first, current),
+              trend: ordered.length == 1 ? null : trend,
               child: DatedLineChart(
                 displayScale: unit.perKilogram,
                 ordered: <DatedPoint>[

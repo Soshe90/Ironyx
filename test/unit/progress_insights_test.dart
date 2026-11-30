@@ -37,7 +37,11 @@ void main() {
       strengthChanges: [strength('Bench', -.2), strength('Row', -.1)],
       volume: [volume(100), volume(100), volume(50), volume(50)],
       frequency: [frequency(1), frequency(1), frequency(0), frequency(0)],
-      currentMuscleVolume: const [],
+      // Something was trained in the range, so legs really were skipped.
+      currentMuscleVolume: const [
+        MuscleGroupVolume(
+            muscleId: 'chest', muscleName: 'Chest', totalVolumeKg: 400),
+      ],
       previousMuscleVolume: const [
         MuscleGroupVolume(
             muscleId: 'legs', muscleName: 'Legs', totalVolumeKg: 500),
@@ -53,7 +57,10 @@ void main() {
       strengthChanges: [strength('Bench', -.2), strength('Row', -.1)],
       volume: const [],
       frequency: const [],
-      currentMuscleVolume: const [],
+      currentMuscleVolume: const [
+        MuscleGroupVolume(
+            muscleId: 'chest', muscleName: 'Chest', totalVolumeKg: 400),
+      ],
       previousMuscleVolume: const [
         MuscleGroupVolume(
             muscleId: 'legs', muscleName: 'Legs', totalVolumeKg: 500),
@@ -352,6 +359,80 @@ void main() {
       final int year = volumeDown(40).single.percentage!;
       expect(allTime, 80);
       expect(year, allTime);
+    });
+  });
+
+  group('volume trend over an odd number of weeks', () {
+    DateTime monday(int offset) =>
+        DateTime.parse('2026-01-05').add(Duration(days: offset * 7));
+
+    Iterable<ProgressInsight> volumeDown(List<double> kg) =>
+        buildProgressInsights(
+          strengthChanges: const [],
+          volume: <WeeklyVolume>[
+            for (final (int i, double v) in kg.indexed)
+              WeeklyVolume(weekStart: monday(i), totalVolumeKg: v),
+          ],
+          frequency: const [],
+          currentMuscleVolume: const [],
+          previousMuscleVolume: const [],
+          now: monday(kg.length).add(const Duration(days: 2)),
+        ).where((i) => i.kind == InsightKind.volumeTrendingDown);
+
+    test('compares a week with a week, not two weeks with three', () {
+      // 100 a week, then 70 a week: 30% lower. As sums the later half is
+      // three weeks against two (210 against 200) and read as no drop.
+      final ProgressInsight insight =
+          volumeDown(<double>[100, 100, 70, 70, 70]).single;
+      expect(insight.percentage, 30);
+    });
+
+    test('the same weekly load is not a rise or a fall', () {
+      expect(volumeDown(<double>[100, 100, 100, 100, 100]), isEmpty);
+    });
+
+    test('an even split still reads the same', () {
+      expect(volumeDown(<double>[100, 100, 70, 70]).single.percentage, 30);
+    });
+  });
+
+  group('neglected muscle', () {
+    const MuscleGroupVolume legsBefore = MuscleGroupVolume(
+        muscleId: 'legs', muscleName: 'Legs', totalVolumeKg: 500);
+
+    Iterable<ProgressInsight> neglected(List<MuscleGroupVolume> current) =>
+        buildProgressInsights(
+          strengthChanges: const [],
+          volume: const [],
+          frequency: const [],
+          currentMuscleVolume: current,
+          previousMuscleVolume: const <MuscleGroupVolume>[legsBefore],
+        ).where((i) => i.kind == InsightKind.neglectedMuscle);
+
+    test('a break from everything is not one neglected muscle', () {
+      // Nothing trained in the range: every group is "under 10%", and
+      // naming the largest of them blamed legs for a month off.
+      expect(neglected(const <MuscleGroupVolume>[]), isEmpty);
+    });
+
+    test('a group skipped while others were trained is named', () {
+      expect(
+        neglected(const <MuscleGroupVolume>[
+          MuscleGroupVolume(
+              muscleId: 'chest', muscleName: 'Chest', totalVolumeKg: 400),
+        ]).single.subjectId,
+        'legs',
+      );
+    });
+
+    test('a group still trained at a tenth or more is not', () {
+      expect(
+        neglected(const <MuscleGroupVolume>[
+          MuscleGroupVolume(
+              muscleId: 'legs', muscleName: 'Legs', totalVolumeKg: 50),
+        ]),
+        isEmpty,
+      );
     });
   });
 }

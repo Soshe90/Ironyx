@@ -176,6 +176,7 @@ Stream<List<WeeklyVolume>> dashboardWeeklyVolume(Ref ref) {
         since: _heroWindowStart(today, weekStart),
         weekStart: weekStart,
         utcOffset: today.timeZoneOffset,
+        now: today,
       );
 }
 
@@ -189,6 +190,7 @@ Stream<List<WorkoutFrequency>> dashboardWeeklyFrequency(Ref ref) {
         since: _heroWindowStart(today, weekStart),
         weekStart: weekStart,
         utcOffset: today.timeZoneOffset,
+        now: today,
       );
 }
 

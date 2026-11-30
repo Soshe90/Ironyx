@@ -21,8 +21,12 @@ import '../widgets/progress_charts.dart';
 import '../widgets/progress_visuals.dart';
 
 class InsightsSection extends ConsumerWidget {
-  const InsightsSection({super.key, required this.range});
+  const InsightsSection({super.key, required this.range, this.onOpen});
   final ProgressRange range;
+
+  /// Makes each insight a button that asks for the part of the page it is
+  /// about. Null leaves them plain.
+  final ValueChanged<InsightTarget>? onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -120,6 +124,7 @@ class InsightsSection extends ConsumerWidget {
                       ),
                     _ => insight.subjectName,
                   },
+                  onTap: onOpen == null ? null : () => onOpen!(insight.target),
                 ),
           ],
         ),
@@ -133,7 +138,11 @@ class _InsightTile extends StatelessWidget {
     required this.insight,
     required this.unit,
     required this.subjectName,
+    this.onTap,
   });
+
+  /// Shows the section this insight is about. Null leaves the tile plain.
+  final VoidCallback? onTap;
 
   final ProgressInsight insight;
   final WeightUnit unit;
@@ -203,28 +212,43 @@ class _InsightTile extends StatelessWidget {
         text.figure,
         target,
       ),
+      // On this node, since the InkWell's own semantics are excluded.
+      button: onTap != null,
+      onTap: onTap,
       child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              ProgressIconChip(icon: icon, color: color),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(text.headline, style: theme.textTheme.titleSmall),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      l10n.progressInsightSubtitle(text.figure, target),
-                      style: AppTypography.caption(theme),
-                    ),
-                  ],
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                ProgressIconChip(icon: icon, color: color),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(text.headline, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: AppSpacing.xxs),
+                      Text(
+                        l10n.progressInsightSubtitle(text.figure, target),
+                        style: AppTypography.caption(theme),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                if (onTap != null) ...<Widget>[
+                  const SizedBox(width: AppSpacing.sm),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

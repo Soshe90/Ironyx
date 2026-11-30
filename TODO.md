@@ -10,6 +10,96 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Progress tab: figures re-checked, taps added, balance by sets,
+2026-11-30.** Branch `progress/review-2026-11-30`, one commit after the
+Play-refusal docs (`35fa586`), pull request to `main`. Every figure on
+the Progress tab was read from the query to the text on the card.
+
+- **Four things were wrong and are fixed, each with a test that failed
+  first:**
+  - *Volume trend insight.* It compared the sum of the earlier half of
+    the weeks with the sum of the later half. With an odd number of
+    weeks the later half has one more, so 100 a week falling to 70 a
+    week over five weeks (200 against 210) was no drop at all. It now
+    compares averages per week (`buildProgressInsights`).
+  - *Neglected muscle insight.* With nothing trained in the range every
+    group is under a tenth of what it was, and the largest was named: a
+    month off read "Legs has been neglected". It now needs something
+    trained in the range; a break is the consistency and volume rules'
+    to report.
+  - *"kg/month" on the lift chart.* It was quoted from any two sessions,
+    so 2.5 kg more three days later read as about +25 kg/month, and the
+    arrow beside it came from the first and latest session alone, so it
+    could point down next to a rising rate. The rate now needs 4
+    sessions over 14 days (`LinearTrend.isReliable`, `minTrendSessions`,
+    `minTrendSpanDays`; reasoned, not measured), otherwise the caption
+    says where the estimate started; the arrow follows the rate as
+    printed.
+  - *Where a weekly series ends.* `WorkoutDao._fillWeekGaps` read the
+    device clock while every figure built on the series read the app's
+    clock. On a phone the two agree, so no user saw a wrong number, but
+    `progress_live_providers_test.dart` ("adherence after a break") has
+    a fixed clock of 2026-11-10 and **has been failing on every run
+    since the week of 2026-11-16** (4 weeks expected, 7 counted today).
+    `watchWeeklyVolume` and `watchWorkoutFrequency` now take `now` from
+    the caller (Progress and Home pass the app's clock).
+- **Checked and found right (read, and the existing tests pass):**
+  strength change, PR dots and the PR count, weekly volume and the hero
+  total (stored totals and the per-set sums use the same
+  `setVolumeKg` rule), muscle shares (all 304 seeded exercises have
+  exactly one primary muscle, so nothing is counted twice), rep ranges,
+  training days, streaks and adherence, sessions per week, effort and
+  rest averages, relative strength, BMI.
+- **Balance now counts working sets, not kilograms (owner's decision,
+  2026-11-30).** As kilograms a set without external load weighed
+  nothing, so pull-ups, dips and assisted work added nothing to their
+  side. `watchBalanceRatios` counts completed working sets with reps;
+  `BalanceRatios` holds `pushSets`, `pullSets`, `lowerSets` (upper is
+  push plus pull). Each line shows the sets it divides ("12 sets / 9
+  sets") and its own reference band. Push/pull keeps 0.75 to 1.33.
+  **Upper/lower has a new band, 1.00 to 2.00, which I chose:** the upper
+  body is two kinds of movement against one, so an upper/lower split
+  gives 1.0 and push/pull/legs gives 2.0, and under the old band the
+  most common split would have read "outside reference band". Reasoned
+  from how those splits divide their sets, not measured; the owner has
+  not confirmed it. The explainer says all this in English and Arabic
+  (the Arabic is mine and has not been read by a native speaker).
+- **Known limits, left as they are (owner's call if they matter):** the
+  63 seeded exercises with pattern "other" (mostly core, plus some
+  isolation work), rotation and carries are on neither side of the
+  balance; "PRs" in the hero counts workouts that set a record, and a
+  lift's first session is a record; the strength insight picks the
+  biggest mover, which is usually a "since your first session"
+  comparison.
+- **Taps:** an insight is now a button that scrolls to the section it is
+  about (its caption already said "See Strength"; a neglected group goes
+  to the balance card). A strength-change row is a button that shows
+  that lift in the chart below and scrolls to it. Both carry a chevron
+  and reach a screen reader as buttons. No new strings for the taps.
+- **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed (was 1,229
+  on 2026-11-15); `dart format`, `flutter analyze --fatal-infos
+  --fatal-warnings` and the asset-licence check clean. New:
+  `test/widget/progress_interaction_test.dart` (9), and cases in
+  `progress_insights_test.dart`, `strength_analytics_test.dart`,
+  `progress_week_start_test.dart` and `progress_analytics_dao_test.dart`.
+- **Phone, 2026-11-30 (owner approved; SM-N970F, debug copy, English,
+  dark):** the debug copy had no data, so one test workout was logged in
+  it through the app (pull-up 0 kg x 8, bench 60 kg x 5) and **is still
+  there**. Seen: the strength row has its chevron, and tapping it
+  scrolled the lift chart to the top, switched it back from Volume to
+  Est. 1RM and lit the Strength tab; the balance card reads push/pull
+  1.00, "balanced · 1 set / 1 set" (the bodyweight set counts), and
+  upper/lower "Insufficient data · 2 sets / 0 sets" with its 1.00–2.00
+  band. Evidence:
+  `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`.
+- **Not checked:** tapping an insight on the phone (one workout gives no
+  insights, so that is covered by widget tests only); Arabic and light
+  mode on the device; a screen reader on the device; the "kg/month"
+  caption on real data. The golden review pictures were not refreshed.
+  The widget tests for the caption were not run against the old code;
+  the unit tests under them were, and failed.
+- **Bundle:** not in a release. The last bundle is still 1.0.8+9.
+
 **Production access refused, 2026-11-22.** Docs only, no code changed;
 branch `docs/play-refusal-2026-11-22`. Everything here is from the
 owner's Play Console message and three screenshots of today; I cannot
