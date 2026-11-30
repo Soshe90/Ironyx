@@ -32,9 +32,13 @@ and asked for the older 304 to be done the same way.
   or "switch sides, same reps" on one-sided ones. **These cues are not
   in the English source**; they are conservative (no swinging, lighten
   the weight, keep the back on the pad, re-rack before stepping out).
-- **Source oddities kept as the English has them:** "knees must not pass
-  the toes" on the back squat and two others (a debated rule; the owner
-  may want it softened); a 90 cm hand spacing on two push-ups; an
+- **Knees past the toes, softened (owner's decision, 2026-11-30):** the
+  English's "knees must not pass the toes" was in eleven squat and lunge
+  steps. Each now says to point the knees the same way as the toes, and
+  that going a little past them is fine while the heels stay down and
+  nothing hurts; the lunge says to take a step long enough to keep the
+  front heel down.
+- **Source oddities kept as the English has them:** a 90 cm hand spacing on two push-ups; an
   inhale while lifting on the reverse crunch; the cross-body crunch's
   left knee to left shoulder. A few contradictions in the English were
   resolved by reading the move (Russian twist starts seated; the Cuban
