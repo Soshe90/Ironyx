@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../formatters/unit_formatters.dart';
 import '../l10n/l10n_extension.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
@@ -111,6 +112,8 @@ class _MetricExplainerSheet extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final AppLocalizations l10n = context.l10n;
+    // Numeric ranges read low to high in Arabic too; see ltrRanges.
+    String ltr(String text) => UnitFormatters.ltrRanges(text, l10n);
 
     return SingleChildScrollView(
       child: Padding(
@@ -153,14 +156,15 @@ class _MetricExplainerSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              explainer.summary,
+              ltr(explainer.summary),
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
             ),
             if (explainer.formula != null) ...<Widget>[
               const SizedBox(height: AppSpacing.lg),
               _FormulaCard(
-                formula: explainer.formula!,
-                example: explainer.example,
+                formula: ltr(explainer.formula!),
+                example:
+                    explainer.example == null ? null : ltr(explainer.example!),
               ),
             ],
             if (explainer.points.isNotEmpty) ...<Widget>[
@@ -170,11 +174,12 @@ class _MetricExplainerSheet extends StatelessWidget {
                 style: AppTypography.eyebrow(theme),
               ),
               const SizedBox(height: AppSpacing.sm),
-              for (final String point in explainer.points) _Point(text: point),
+              for (final String point in explainer.points)
+                _Point(text: ltr(point)),
             ],
             if (explainer.caveat != null) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
-              _Caveat(text: explainer.caveat!),
+              _Caveat(text: ltr(explainer.caveat!)),
             ],
             const SizedBox(height: AppSpacing.xl),
             SizedBox(

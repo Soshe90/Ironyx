@@ -76,7 +76,8 @@ the Progress tab was read from the query to the text on the card.
   to the balance card). A strength-change row is a button that shows
   that lift in the chart below and scrolls to it. Both carry a chevron
   and reach a screen reader as buttons. No new strings for the taps.
-- **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed (was 1,229
+- **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed at the
+  first commit and 1,271 after the Arabic ranges below (was 1,229
   on 2026-11-15); `dart format`, `flutter analyze --fatal-infos
   --fatal-warnings` and the asset-licence check clean. New:
   `test/widget/progress_interaction_test.dart` (9), and cases in
@@ -138,10 +139,23 @@ the Progress tab was read from the query to the text on the card.
     think the two taps did it, for the reasons above, but I cannot rule
     it out; the owner was in Settings in between. To be confirmed by
     the owner.
-- **Seen, not new:** in Arabic a numeric range prints with its ends
-  swapped to the eye ("1.33–0.75", and "5–1" on the rep-range card,
-  which was already so). Whether ranges should be forced left to right
-  is the owner's call.
+- **Numeric ranges in Arabic now read left to right (owner's decision,
+  2026-11-30).** In Arabic a range printed with its ends swapped to the
+  eye ("1.33–0.75" on the balance card, and "5–1" on the rep-range
+  card, which was already so). `UnitFormatters.ltrRanges` wraps each
+  range in a left-to-right isolate when the locale is right to left,
+  and is applied where the six Arabic strings that hold a range are
+  shown: the balance band, the two rep-range labels, the RPE field's
+  "(1–10)", and every text of the explainer sheet (so the rep-range and
+  balance explainers). English is unchanged, byte for byte. It is done
+  in Dart and not in `app_ar.arb`: `gen-l10n` writes the isolates into
+  the generated Dart as raw characters, which the analyzer refuses
+  (tried first; 22 warnings). **Limit:** a new Arabic string with a
+  range has to be passed through `ltrRanges` by whoever shows it;
+  nothing enforces that. `flutter test` is now 1,271 passed, 2 skipped.
+  **Not checked on the phone:** this fix was made after the last
+  approved device pass, so the corrected order has been seen only in
+  tests (which check the characters, not the drawing).
 - **Not checked:** real TalkBack gestures and focus order; a balance
   insight on the device. The golden review pictures were not refreshed.
   The widget tests for the caption were not run against the old code;

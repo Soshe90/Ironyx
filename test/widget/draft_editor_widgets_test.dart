@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/daos/workout_dao.dart';
+import 'package:ironyx/core/formatters/unit_formatters.dart';
 import 'package:ironyx/core/providers.dart';
 import 'package:ironyx/core/services/haptics_service.dart';
 import 'package:ironyx/features/library/presentation/widgets/exercise_detail_sheet.dart';
@@ -607,7 +608,11 @@ void main() {
       await tester.tap(find.text(ar.draftRpeAndRest));
       await tester.pumpAndSettle();
       await tester.enterText(
-        find.widgetWithText(TextField, ar.draftRpeField),
+        // As shown: its "1–10" is held left to right in Arabic.
+        find.widgetWithText(
+          TextField,
+          UnitFormatters.ltrRanges(ar.draftRpeField, ar),
+        ),
         '11',
       );
       await tester.tap(find.text(ar.actionSave));

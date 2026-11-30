@@ -133,6 +133,36 @@ abstract final class UnitFormatters {
   static String _isolateForRtl(String text, AppLocalizations l10n) =>
       Bidi.isRtlLanguage(l10n.localeName) ? '\u2066$text\u2069' : text;
 
+  /// A number, a dash, a number ("1–5", "0.75 – 1.33"), or a number and a
+  /// plus ("13+").
+  static final RegExp _numericRange = RegExp(
+    r'\d[\d.,]*\s*[–−-]\s*\d[\d.,]*|\d[\d.,]*\+',
+  );
+
+  /// [text] with every numeric range in it held left to right.
+  ///
+  /// Arabic runs right to left, and a bare "0.75–1.33" inside it is laid
+  /// out with the first number on the right: to the eye it is "1.33–0.75",
+  /// and "1–5 reps" is "5–1" (seen on the phone, 2026-11-30). A range is
+  /// read low to high, left to right, in Arabic as well, like the charts
+  /// and [setLine], so each one is wrapped in a left-to-right isolate.
+  ///
+  /// Done here, where the string is shown, and not in the ARB file: the
+  /// generated Dart would hold the isolates as raw, invisible characters,
+  /// which the analyzer refuses in source. Left-to-right locales get
+  /// [text] back unchanged, as does text with no range in it. A range that
+  /// is already inside an isolate is left alone.
+  static String ltrRanges(String text, AppLocalizations l10n) {
+    if (!Bidi.isRtlLanguage(l10n.localeName)) return text;
+    return text.replaceAllMapped(_numericRange, (Match m) {
+      final bool wrapped = m.start > 0 &&
+          text[m.start - 1] == '\u2066' &&
+          m.end < text.length &&
+          text[m.end] == '\u2069';
+      return wrapped ? m[0]! : '\u2066${m[0]}\u2069';
+    });
+  }
+
   /// `1:05:03` or `05:03`. Used by the timer and session durations.
   static String duration(Duration d) {
     final int hours = d.inHours;

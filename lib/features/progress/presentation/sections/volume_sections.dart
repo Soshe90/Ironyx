@@ -157,14 +157,18 @@ class RepRangeSection extends ConsumerWidget {
               segments: <ProportionSegment>[
                 for (final row in rows)
                   ProportionSegment(
-                    label: switch (row.range) {
-                      RepRange.oneToFive =>
-                        context.l10n.progressRepRangeOneToFive,
-                      RepRange.sixToTwelve =>
-                        context.l10n.progressRepRangeSixToTwelve,
-                      RepRange.thirteenPlus =>
-                        context.l10n.progressRepRangeThirteenPlus,
-                    },
+                    // "1–5", not "5–1", in Arabic; see ltrRanges.
+                    label: UnitFormatters.ltrRanges(
+                      switch (row.range) {
+                        RepRange.oneToFive =>
+                          context.l10n.progressRepRangeOneToFive,
+                        RepRange.sixToTwelve =>
+                          context.l10n.progressRepRangeSixToTwelve,
+                        RepRange.thirteenPlus =>
+                          context.l10n.progressRepRangeThirteenPlus,
+                      },
+                      context.l10n,
+                    ),
                     value: context.l10n.programTargetSets(row.setCount),
                     count: row.setCount,
                     // Fixed per bucket, so a colour keeps its meaning when
@@ -221,9 +225,13 @@ class _RatioLine extends StatelessWidget {
       l10n.programTargetSets(firstSets),
       l10n.programTargetSets(secondSets),
     ].join(' / ');
-    final String band = l10n.progressReferenceBand(
-      UnitFormatters.ratio(bandLow),
-      UnitFormatters.ratio(bandHigh),
+    // Low to high, left to right, in Arabic too; see ltrRanges.
+    final String band = UnitFormatters.ltrRanges(
+      l10n.progressReferenceBand(
+        UnitFormatters.ratio(bandLow),
+        UnitFormatters.ratio(bandHigh),
+      ),
+      l10n,
     );
     return Semantics(
       label: formattedRatio == null
