@@ -10,6 +10,55 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Arabic exercise catalogue rewritten as plain coaching Arabic,
+2026-11-30.** Branch `l10n/arabic-catalogue-2026-11-30` (on top of PR
+#16). The owner approved the style of the 34 new exercises on the phone
+and asked for the older 304 to be done the same way.
+
+- **What:** every instruction step of the older catalogue (files
+  `exercise_instructions_ar_1` to `_10`, 304 exercises, 1,382 steps)
+  rewritten in the style of `_ar_11`: short imperative steps, the words
+  lifters use, breathing mentioned once per exercise. Across all eleven
+  files the stock phrases of the old version went: "هذه هي وضعية
+  البداية" 91 -> 0, "وضعية البداية" 401 -> 0, "نصيحة:" 152 -> 0, "يجب
+  أن" 186 -> 0, "اعصر" 31 -> 0, "مع/أثناء الزفير والشهيق" 192 -> 0,
+  "بالعدد الموصى به / المحدد" 58 -> 0, "العضلة ذات الرأسين / ثلاثية
+  الرؤوس" 25 -> 0 (now البايسبس / الترايسبس), "قدر الإمكان" 20 -> 0. (The
+  one or two left are in the files' doc comments, which quote them.)
+  Imperial units are metric now (inches, feet, pounds, mph).
+- **Forced last steps:** where the English ends with "repeat for the
+  recommended reps" the step must stay (the tests match step counts to
+  the English), so each now carries a short form cue for that exercise,
+  or "switch sides, same reps" on one-sided ones. **These cues are not
+  in the English source**; they are conservative (no swinging, lighten
+  the weight, keep the back on the pad, re-rack before stepping out).
+- **Source oddities kept as the English has them:** "knees must not pass
+  the toes" on the back squat and two others (a debated rule; the owner
+  may want it softened); a 90 cm hand spacing on two push-ups; an
+  inhale while lifting on the reverse crunch; the cross-body crunch's
+  left knee to left shoulder. A few contradictions in the English were
+  resolved by reading the move (Russian twist starts seated; the Cuban
+  press's 180 degrees became a half circle; the narrow-stance squat's
+  note pointing to a missing "stances section" was dropped, elsewhere it
+  became "you can choose a narrower or wider stance").
+- **17 older names fixed** in `exercise_catalogue_ar.dart` (literal or
+  inconsistent): trap bar deadlift "بار شبه المنحرف" -> "البار السداسي",
+  weighted pull-up "سحب عالٍ" -> "العقلة", jackknife sit-up, good morning
+  off pins, two deficit/stiff-leg deadlifts, six squats "قرفصاء" ->
+  "سكوات", wide-grip bench press, dumbbell floor press, two dips, incline
+  bench pull. Terms aligned: dips are "المتوازي" (not "الغطس"), the
+  preacher bench "مقعد البايسبس" (not "مقعد الواعظ").
+- **How:** seven agents in parallel, one or two files each, from one
+  written brief, glossary and checker (keys, order, step counts, blank
+  steps, stock-phrase counts); file 10 and the names by me; then my own
+  read of samples from every file and the term fixes above. One test
+  pins the lean-in raise's "أمِل جسمك بعيدًا عنه" (a past bug said to
+  lean toward the post); the rewrite keeps that phrase.
+- **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped.
+- **Not checked:** read by a native speaker (beyond the owner's look at
+  the first 34); every exercise one by one on the phone.
+- **Bundle:** not in a release.
+
 **34 barbell exercises added, 2026-11-30.** Same branch
 (`progress/review-2026-11-30`), owner's choice of a curated set from the
 115 barbell exercises in free-exercise-db that the app did not ship.
