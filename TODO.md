@@ -108,9 +108,42 @@ the Progress tab was read from the query to the text on the card.
   (78 kg) against its best before it (about 13 kg, one early light
   session). The figure is what the rule gives, but it reads oddly; a cap
   or a different comparison is the owner's call.
-- **Not checked:** Arabic and light mode on the device; a screen reader
-  on the device; a balance insight on the device (none fired on this
-  data). The golden review pictures were not refreshed.
+- **Phone, third pass (owner approved; the owner had switched the debug
+  copy to Arabic and light):**
+  - *Arabic and light:* the insight and the strength rows show their
+    chevrons mirrored, nothing overflows, tapping the insight went to
+    the Strength chapter, and the balance card reads right to left with
+    its gauge mirrored (push/pull 1.41, 82 sets / 58 sets, outside its
+    band; upper/lower 1.94, 140 sets / 72 sets, balanced; both divisions
+    checked by hand).
+  - *Screen reader, from the accessibility tree
+    (`uiautomator dump`), not TalkBack:* each strength row and each
+    insight is a Button with a tap action and its whole sentence as the
+    label; each balance line is one label with the ratio, the status,
+    the sets and the band.
+  - *Balance insight:* **not checked on the device.** No "neglected"
+    insight fires on the owner's data under 2 weeks, 1 month, 3 months
+    or 1 year, and making one fire would mean writing invented workouts
+    into a signed-in copy. It stays covered by the widget test; its
+    scroll is the same code path as the strength row's, which was seen.
+  - *My mistake:* this pass began with two taps at remembered
+    coordinates without a screenshot first. The app was on its Settings
+    screen, and the taps landed on the units caption and the "last
+    backup" line, between "Create backup now" and "Restore from my
+    account". No dialog opened and the last backup is still dated
+    29 Nov 2:06 PM.
+  - *Unexplained:* the data in the debug copy changed between the second
+    pass (09:42: 17 workouts in 3 months, weeks from Monday) and this
+    one (09:47: 10 workouts in 3 months, weeks from Saturday). I do not
+    think the two taps did it, for the reasons above, but I cannot rule
+    it out; the owner was in Settings in between. To be confirmed by
+    the owner.
+- **Seen, not new:** in Arabic a numeric range prints with its ends
+  swapped to the eye ("1.33–0.75", and "5–1" on the rep-range card,
+  which was already so). Whether ranges should be forced left to right
+  is the owner's call.
+- **Not checked:** real TalkBack gestures and focus order; a balance
+  insight on the device. The golden review pictures were not refreshed.
   The widget tests for the caption were not run against the old code;
   the unit tests under them were, and failed.
 - **Bundle:** not in a release. The last bundle is still 1.0.8+9.
