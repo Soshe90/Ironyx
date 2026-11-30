@@ -42,6 +42,20 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
   two-arm long-bar row's step 3 drops upstream's "put your other hand
   on your knee" (both hands hold the bar), and its plate sizes are given
   in kilograms.
+- **Arabic rewritten the same day, at the owner's request ("looks like
+  an AI translator").** The first version followed the English line by
+  line. The rewrite uses short imperative steps and the words lifters
+  use, and drops the stock phrases of a literal translation: in the 34
+  exercises "هذه هي وضعية البداية" went from 27 to 0, "نصيحة:" from 18
+  to 0, "يجب أن" from 33 to 0, "مع الزفير / الشهيق" from 27 to 0, and
+  "كرّر ... بالعدد الموصى به من التكرارات" became "كرّر للعدد المطلوب".
+  Names now use the Arabic weightlifting terms: الخطف for the snatch,
+  النتر for the clean and jerk ("النتر (كلين وجيرك)"), الجيرك for the
+  jerk. Today's balance explainer was rewritten in the same style.
+  **Still not reviewed by a native speaker.** **Not changed:** the
+  older 304 exercises, which have the same patterns ("هذه هي وضعية
+  البداية" 91 times, "نصيحة:" 151, "يجب أن" 185); that is a separate
+  pass if the owner wants it.
 - **Known upstream gaps, left as they are:** the Hang Clean's three
   steps skip the catch; the Speed Box Squat's steps assume bands on the
   bar.
