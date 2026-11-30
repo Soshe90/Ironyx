@@ -59,8 +59,19 @@ and asked for the older 304 to be done the same way.
   pins the lean-in raise's "أمِل جسمك بعيدًا عنه" (a past bug said to
   lean toward the post); the rewrite keeps that phrase.
 - **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped.
+- **Phone walk (owner approved; debug copy, signed in, Arabic, light):**
+  Home, Workouts (list and a workout's detail), Library (338 exercises),
+  Timer and Progress all read correctly, and the owner's data is intact.
+  The bench press sheet (opened from inside a workout) and the back
+  squat sheet show the new text, the squat with the softened knees line.
+  Found and fixed: Home's Est. 1RM tile title was cut off in Arabic
+  ("الوزن التقديري لأقصى تكرار…"); it is now "أقصى تكرار تقديري" and
+  fits (seen). Evidence:
+  `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`
+  (90 to 107).
 - **Not checked:** read by a native speaker (beyond the owner's look at
-  the first 34); every exercise one by one on the phone.
+  the first 34); every exercise one by one on the phone; Settings and
+  the active-workout screen on this pass.
 - **Bundle:** not in a release.
 
 **34 barbell exercises added, 2026-11-30.** Same branch
