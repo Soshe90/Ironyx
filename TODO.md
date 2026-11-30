@@ -10,6 +10,61 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**34 barbell exercises added, 2026-11-30.** Same branch
+(`progress/review-2026-11-30`), owner's choice of a curated set from the
+115 barbell exercises in free-exercise-db that the app did not ship.
+
+- **What:** the catalogue is 338 exercises (seed version 23 -> 24, ids
+  `ex_315` to `ex_348`; all 304 existing ids kept). Olympic lifts (power
+  clean, hang clean, clean, clean pull, power snatch, snatch, clean and
+  jerk, clean and press, split jerk), powerlifting accessories (floor,
+  pin and board press, guillotine press, deficit deadlift, seated good
+  morning, speed box squat), barbell hack squat, side split squat,
+  clean-grip front squat, two long-bar rows, bench mid row, bent-arm
+  pullover, behind-the-neck press, front raise, behind-the-back shrug,
+  two curls, reverse preacher curl, three triceps extensions, side bend,
+  rollout from bench. Band and chain variants and near-duplicates were
+  left out. Picks are in `CURATION` in `scripts/build_exercise_seed.py`
+  (run with `--reuse-images`, so only the 68 new images were fetched;
+  2.6 MB). The seed version was set back to 24 by hand after a second
+  run of the builder bumped it to 25.
+- **Movement patterns** follow the nearest exercise already in the
+  catalogue, so the balance card counts them like their relatives. The
+  clean and jerk and the clean and press are "other" (whole body, on
+  neither side); the cleans and snatches are hip-dominant.
+- **Builder fix:** blank upstream instruction steps are dropped (the
+  Clean had an empty step 2, which would show as a blank line).
+- **Arabic:** names in `exercise_catalogue_ar.dart` and instructions in
+  the new `exercise_instructions_ar_11.dart`, written by me and **not
+  reviewed by a native speaker**. Olympic lift names are transliterated
+  ("باور كلين", "الخطف (سناتش)", "الكلين والنتر"), as existing names
+  like "سكوات هاك" are. Two departures from the English, both mine: the
+  two-arm long-bar row's step 3 drops upstream's "put your other hand
+  on your knee" (both hands hold the bar), and its plate sizes are given
+  in kilograms.
+- **Known upstream gaps, left as they are:** the Hang Clean's three
+  steps skip the catch; the Speed Box Squat's steps assume bands on the
+  bar.
+- **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped; the
+  licence check counts 338 exercises and 676 images; the Arabic
+  catalogue tests check every new name and step count.
+- **Phone (owner approved; debug copy, signed in, Arabic, light):** the
+  build installed over the existing copy and the reseed kept the
+  owner's data (the week card read the same 10,544 kg as before).
+  Searching the Library for "clean" lists seven exercises, the new ones
+  with their Arabic names and both pictures; the Clean's detail sheet
+  shows five Arabic steps, no blank one. Evidence:
+  `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`
+  (70 to 77).
+- **Not checked:** the other 33 detail sheets one by one on the device
+  (the catalogue tests check every name and step count); a fresh
+  install.
+- **Merge:** PR #14 was merged into `main` at 06:48 UTC on 2026-11-30,
+  before this and the two Arabic commits were pushed, so it holds the
+  Progress work only up to `bf7a55a`. These commits go to `main` in a
+  follow-up pull request.
+- **Bundle:** not in a release.
+
 **Progress tab: figures re-checked, taps added, balance by sets,
 2026-11-30.** Branch `progress/review-2026-11-30`, one commit after the
 Play-refusal docs (`35fa586`), pull request to `main`. Every figure on
@@ -76,7 +131,8 @@ the Progress tab was read from the query to the text on the card.
   to the balance card). A strength-change row is a button that shows
   that lift in the chart below and scrolls to it. Both carry a chevron
   and reach a screen reader as buttons. No new strings for the taps.
-- **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed (was 1,229
+- **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed at the
+  first commit and 1,272 after the Arabic changes below (was 1,229
   on 2026-11-15); `dart format`, `flutter analyze --fatal-infos
   --fatal-warnings` and the asset-licence check clean. New:
   `test/widget/progress_interaction_test.dart` (9), and cases in
@@ -108,9 +164,73 @@ the Progress tab was read from the query to the text on the card.
   (78 kg) against its best before it (about 13 kg, one early light
   session). The figure is what the rule gives, but it reads oddly; a cap
   or a different comparison is the owner's call.
-- **Not checked:** Arabic and light mode on the device; a screen reader
-  on the device; a balance insight on the device (none fired on this
-  data). The golden review pictures were not refreshed.
+- **Phone, third pass (owner approved; the owner had switched the debug
+  copy to Arabic and light):**
+  - *Arabic and light:* the insight and the strength rows show their
+    chevrons mirrored, nothing overflows, tapping the insight went to
+    the Strength chapter, and the balance card reads right to left with
+    its gauge mirrored (push/pull 1.41, 82 sets / 58 sets, outside its
+    band; upper/lower 1.94, 140 sets / 72 sets, balanced; both divisions
+    checked by hand).
+  - *Screen reader, from the accessibility tree
+    (`uiautomator dump`), not TalkBack:* each strength row and each
+    insight is a Button with a tap action and its whole sentence as the
+    label; each balance line is one label with the ratio, the status,
+    the sets and the band.
+  - *Balance insight:* **not checked on the device.** No "neglected"
+    insight fires on the owner's data under 2 weeks, 1 month, 3 months
+    or 1 year, and making one fire would mean writing invented workouts
+    into a signed-in copy. It stays covered by the widget test; its
+    scroll is the same code path as the strength row's, which was seen.
+  - *My mistake:* this pass began with two taps at remembered
+    coordinates without a screenshot first. The app was on its Settings
+    screen, and the taps landed on the units caption and the "last
+    backup" line, between "Create backup now" and "Restore from my
+    account". No dialog opened and the last backup is still dated
+    29 Nov 2:06 PM.
+  - *Explained:* the data in the debug copy changed between the second
+    pass (09:42: 17 workouts in 3 months, weeks from Monday) and this
+    one (09:47: 10 workouts in 3 months, weeks from Saturday). The owner
+    confirmed it was their own doing: a restore from their account,
+    then a change of week start, and they deleted the entries they had
+    made only to try the app. Not the two taps.
+- **Numeric ranges in Arabic now read left to right (owner's decision,
+  2026-11-30).** In Arabic a range printed with its ends swapped to the
+  eye ("1.33–0.75" on the balance card, and "5–1" on the rep-range
+  card, which was already so). `UnitFormatters.ltrRanges` wraps each
+  range in a left-to-right isolate when the locale is right to left,
+  and is applied where the six Arabic strings that hold a range are
+  shown: the balance band, the two rep-range labels, the RPE field's
+  "(1–10)", and every text of the explainer sheet (so the rep-range and
+  balance explainers). English is unchanged, byte for byte. It is done
+  in Dart and not in `app_ar.arb`: `gen-l10n` writes the isolates into
+  the generated Dart as raw characters, which the analyzer refuses
+  (tried first; 22 warnings). **Limit:** a new Arabic string with a
+  range has to be passed through `ltrRanges` by whoever shows it;
+  nothing enforces that.
+  **Seen on the phone (owner approved, Arabic, light):** the balance
+  bands read "0.75–1.33" and "1.00–2.00", and the rep-range labels
+  "1–5" and "6–12".
+- **The explainer's formula card now reads right to left in Arabic
+  (found on that pass).** Since August it was laid out strictly left to
+  right, one word at a time, so that `1RM = الوزن × …` kept its order.
+  On the phone that read every Arabic formula wrongly: two-word phrases
+  came out with their words swapped ("مجموعات ÷ الدفع مجموعات"), the
+  rep-range list read from its last item, and each "←" in the Arabic
+  examples (written for right-to-left reading) pointed away from the
+  result. Each line is now one right-to-left paragraph in a
+  right-to-left locale, with its Latin and number runs ("80 kg × 8",
+  "1RM", "101 kg") held left to right and the arrows left outside them
+  (`rtlFormulaLine` in `metric_explainer.dart`). English is unchanged.
+  The August test that asserted left-to-right order under Arabic was
+  rewritten to assert right-to-left reading order, by where each piece
+  lands on screen; new unit tests cover every Arabic formula and
+  example the app ships. Seen on the phone: the 1RM, balance and
+  rep-range explainers. **Not seen:** the relative-strength, volume and
+  RPE explainers (covered by the unit tests only). `flutter test`:
+  1,272 passed, 2 skipped.
+- **Not checked:** real TalkBack gestures and focus order; a balance
+  insight on the device. The golden review pictures were not refreshed.
   The widget tests for the caption were not run against the old code;
   the unit tests under them were, and failed.
 - **Bundle:** not in a release. The last bundle is still 1.0.8+9.

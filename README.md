@@ -17,7 +17,7 @@ The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 Latest check, 2026-11-30, on branch `progress/review-2026-11-30` (the
 Progress figures re-checked, balance counted in sets): `dart format` and
 `flutter analyze --fatal-infos --fatal-warnings` are clean, the asset-licence
-check passes and `flutter test` reports **1,257 passed, 2 skipped, 0 failed**
+check passes and `flutter test` reports **1,272 passed, 2 skipped, 0 failed**
 (1,229 on 2026-11-15 for the new icon; without this branch one test with a
 fixed clock fails from the week of 2026-11-16 on, see `TODO.md`).
 Version 1.0.8+9 is the current release bundle (built 2026-11-15: the
@@ -32,7 +32,7 @@ confirmed by certificate fingerprint.)
 |---|---|---|
 | M0 | Repo, tooling, CI, ADRs | done |
 | M1 | Theme, router shell, shared widgets | done (teal brand — decision D3) |
-| M2 | Drift schema + Library (304 exercises: 301 public-domain, 3 written for the app) | done |
+| M2 | Drift schema + Library (338 exercises: 335 public-domain, 3 written for the app; 34 barbell exercises added 2026-11-30) | done |
 | M3 | Tracker: workouts, history, calendar, programs, XLSX/CSV import | done in code; real-device validation open |
 | M4 | Timer: wall-clock engine, presets, notifications, haptics, bundled sound cues | core done; cues confirmed on an emulator only; physical-device and iOS validation open |
 | M5 | Progress & analytics: insights, consistency, strength, RPE/rest | done |

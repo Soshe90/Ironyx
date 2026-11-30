@@ -190,7 +190,7 @@ class Pick:
 
 
 # --- The catalogue ---------------------------------------------------------
-# 301 entries (plus the ORIGINALS below). Ordered by muscle group so the file
+# 335 entries (plus the ORIGINALS below). Ordered by muscle group so the file
 # reads like the library.
 # Where a `name` override appears, it is usually there to preserve an id
 # from the previous seed; see the module docstring for why that matters.
@@ -521,6 +521,53 @@ CURATION: list[Pick] = [
     Pick("Yoke Walk", "carry"),
     Pick("Tire Flip", "hipDominant"),
     Pick("Rope Climb", "verticalPull"),
+    # -- Barbell additions, 2026-11-30 -------------------------------------
+    # Chosen by the owner from the barbell exercises free-exercise-db has
+    # and the catalogue did not: the common Olympic lifts and powerlifting
+    # accessories, and the barbell variants of rows, squats, presses, curls
+    # and triceps work. Band and chain variants, and near-duplicates of
+    # lifts already here, were left out. Patterns follow the nearest
+    # exercise already in the catalogue; the clean and jerk and the clean
+    # and press move the whole body, so they are on neither side of the
+    # training balance.
+    Pick("Power Clean", "hipDominant"),
+    Pick("Hang Clean", "hipDominant"),
+    Pick("Clean", "hipDominant"),
+    Pick("Clean Pull", "hipDominant"),
+    Pick("Power Snatch", "hipDominant"),
+    Pick("Snatch", "hipDominant"),
+    Pick("Clean and Jerk", "other"),
+    Pick("Clean and Press", "other"),
+    Pick("Split Jerk", "verticalPush"),
+    Pick("Floor Press", "horizontalPush", "Barbell Floor Press"),
+    Pick("Pin Presses", "horizontalPush", "Pin Press"),
+    Pick("Board Press", "horizontalPush"),
+    Pick("Barbell Guillotine Bench Press", "horizontalPush"),
+    Pick("Deficit Deadlift", "hipDominant"),
+    Pick("Seated Good Mornings", "hipDominant", "Seated Good Morning"),
+    Pick("Speed Box Squat", "kneeDominant"),
+    Pick("Barbell Hack Squat", "kneeDominant"),
+    Pick("Barbell Side Split Squat", "kneeDominant"),
+    Pick("Front Squat (Clean Grip)", "kneeDominant", "Clean-Grip Front Squat"),
+    Pick("Bent Over Two-Arm Long Bar Row", "horizontalPull", "Two-Arm Long Bar Row"),
+    Pick("One-Arm Long Bar Row", "horizontalPull"),
+    Pick("Straight Bar Bench Mid Rows", "horizontalPull", "Barbell Bench Mid Row"),
+    Pick("Bent-Arm Barbell Pullover", "other"),
+    Pick("Standing Barbell Press Behind Neck", "verticalPush", "Behind-the-Neck Press"),
+    Pick("Standing Front Barbell Raise Over Head", "other", "Barbell Front Raise"),
+    Pick("Barbell Shrug Behind The Back", "other", "Behind-the-Back Barbell Shrug"),
+    Pick("Close-Grip EZ Bar Curl", "horizontalPull"),
+    Pick("Wide-Grip Standing Barbell Curl", "horizontalPull", "Wide-Grip Barbell Curl"),
+    Pick("Reverse Barbell Preacher Curls", "horizontalPull", "Reverse Barbell Preacher Curl"),
+    Pick(
+        "Lying Close-Grip Barbell Triceps Extension Behind The Head",
+        "horizontalPush",
+        "Lying Barbell Triceps Extension Behind the Head",
+    ),
+    Pick("Incline Barbell Triceps Extension", "horizontalPush"),
+    Pick("Decline EZ Bar Triceps Extension", "horizontalPush"),
+    Pick("Barbell Side Bend", "other"),
+    Pick("Barbell Rollout from Bench", "antiRotation"),
 ]
 
 
@@ -916,7 +963,11 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
                 "isTimeBased": pick.is_time_based,
                 "muscles": muscles,
                 "equipment": [{"equipmentId": equipment_id, "isRequired": True}],
-                "instructions": source.get("instructions", []),
+                # Upstream has the odd empty step (the Clean's second), which
+                # the detail sheet would draw as a blank numbered line.
+                "instructions": [
+                    step for step in source.get("instructions", []) if step.strip()
+                ],
                 "aliases": aliases,
                 "media": media,
                 "tags": [],

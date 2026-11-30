@@ -1,5 +1,5 @@
 {
-  "seedVersion": 23,
+  "seedVersion": 24,
   "muscles": [
     {
       "id": "chest",
@@ -21003,6 +21003,2550 @@
           "sourceName": "free-exercise-db",
           "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
           "sourceExerciseId": "Rope_Climb",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_315",
+      "slug": "power-clean",
+      "name": "Power Clean",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand with your feet slightly wider than shoulder width apart and toes pointing out slightly.",
+        "Squat down and grasp bar with a closed, pronated grip. Your hands should be slightly wider than shoulder width apart outside knees with elbows fully extended.",
+        "Place the bar about 1 inch in front of your shins and over the balls of your feet.",
+        "Your back should be flat or slightly arched, your chest held up and out and your shoulder blades should be retracted.",
+        "Keep your head in a neutral position (in line with vertebral column and not tilted or rotated) with your eyes focused straight ahead. Inhale during this phase.",
+        "Lift the bar from the floor by forcefully extending the hips and the knees as you exhale. Tip: The upper torso should maintain the same angle. Do not bend at the waist yet and do not let the hips rise before the shoulders (this would have the effect of pushing the glutes in the air and stretching the hamstrings.",
+        "Keep elbows fully extended with the head in a neutral position and the shoulders over the bar.",
+        "As the bar raises keep it as close to the shins as possible.",
+        "As the bar passes the knees, thrust your hips forward and slightly bend the knees to avoid locking them. Tip: At this point your thighs should be against the bar.",
+        "Keep the back flat or slightly arched, elbows fully extended and your head neutral. Tip: You will hold your breath until the next phase.",
+        "Inhale and then forcefully and quickly extend your hips and knees and stand on your toes.",
+        "Keep the bar as close to your body as possible. Tip: Your back should be flat with the elbows pointed out to the sides and your head in a neutral position. Also, keep your shoulders over the bar and arms straight as long as possible.",
+        "When your lower body joints are fully extended, shrug the shoulders upward rapidly without letting the elbows flex yet. Exhale during this portion of the movement.",
+        "As the shoulders reach their highest elevation flex your elbows to begin pulling your body under the bar.",
+        "Continue to pull the arms as high and as long as possible. Tip: Due to the explosive nature of this phase, your torso will be erect or with an arched back, your head will be tilted back slightly and your feet may lose contact with the floor.",
+        "After the lower body has fully extended and the bar reaches near maximal height, pull your body under the bar and rotate the arms around and under the bar.",
+        "Simultaneously, flex the hips and knees into a quarter squat position.",
+        "Once the arms are under the bar, inhale and then lift your elbows to position the upper arms parallel to the floor. Rack the bar across the front of your collar bones and front shoulder muscles.",
+        "Catch the bar with an erect and tight torso, a neutral head position and flat feet. Exhale during this movement.",
+        "Stand up by extending the hips and knees to a fully erect position.",
+        "Lower the bar by gradually reducing the muscular tension of the arms to allow a controlled descent of the bar to the thighs. Inhale during this movement.",
+        "Simultaneously flex the hips and knees to cushion the impact of the bar on the thighs.",
+        "Squat down with the elbows fully extended until the bar touches the floor.",
+        "Start over at Phase 1 and repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Power_Clean_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Power_Clean_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Power_Clean",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_316",
+      "slug": "hang-clean",
+      "name": "Hang Clean",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Begin with a shoulder width, double overhand or hook grip, with the bar hanging at the mid thigh position. Your back should be straight and inclined slightly forward.",
+        "Begin by aggressively extending through the hips, knees and ankles, driving the weight upward. As you do so, shrug your shoulders towards your ears.",
+        "Immediately recover by driving through the heels, keeping the torso upright and elbows up. Continue until you have risen to a standing position."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Hang_Clean_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Hang_Clean_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Hang_Clean",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_317",
+      "slug": "clean",
+      "name": "Clean",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "With a barbell on the floor close to the shins, take an overhand (or hook) grip just outside the legs. Lower your hips with the weight focused on the heels, back straight, head facing forward, chest up, with your shoulders just in front of the bar. This will be your starting position.",
+        "Begin the first pull by driving through the heels, extending your knees. Your back angle should stay the same, and your arms should remain straight. Move the weight with control as you continue to above the knees.",
+        "Next comes the second pull, the main source of acceleration for the clean. As the bar approaches the mid-thigh position, begin extending through the hips. In a jumping motion, accelerate by extending the hips, knees, and ankles, using speed to move the bar upward. There should be no need to actively pull through the arms to accelerate the weight; at the end of the second pull, the body should be fully extended, leaning slightly back, with the arms still extended.",
+        "As full extension is achieved, transition into the third pull by aggressively shrugging and flexing the arms with the elbows up and out. At peak extension, aggressively pull yourself down, rotating your elbows under the bar as you do so. Receive the bar in a front squat position, the depth of which is dependent upon the height of the bar at the end of the third pull. The bar should be racked onto the protracted shoulders, lightly touching the throat with the hands relaxed. Continue to descend to the bottom squat position, which will help in the recovery.",
+        "Immediately recover by driving through the heels, keeping the torso upright and elbows up. Continue until you have risen to a standing position."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Clean",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_318",
+      "slug": "clean-pull",
+      "name": "Clean Pull",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "With a barbell on the floor close to the shins, take an overhand or hook grip just outside the legs. Lower your hips with the weight focused on the heels, back straight, head facing forward, chest up, with your shoulders just in front of the bar. This will be your starting position.",
+        "Begin the first pull by driving through the heels, extending your knees. Your back angle should stay the same, and your arms should remain straight and elbows out. Move the weight with control as you continue to above the knees.",
+        "Next comes the second pull, the main source of acceleration for the clean. As the bar approaches the mid-thigh position, begin extending through the hips. In a jumping motion, accelerate by extending the hips, knees, and ankles, using speed to move the bar upward. There should be no need to actively pull through the arms to accelerate the weight; at the end of the second pull, the body should be fully extended, leaning slightly back, with the arms still extended. Full extension should be violent and abrupt, and ensure that you do not prolong the extension for longer than necessary."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_Pull_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_Pull_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Clean_Pull",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_319",
+      "slug": "power-snatch",
+      "name": "Power Snatch",
+      "description": "",
+      "category": "strength",
+      "difficulty": "advanced",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Begin with a loaded barbell on the floor. The bar should be close to or touching the shins, and a wide grip should be taken on the bar. The feet should be directly below the hips, with the feet turned out as needed. Lower the hips, with the chest up and the head looking forward. The shoulders should be just in front of the bar. This will be the starting position.",
+        "Begin the first pull by driving through the front of the heels, raising the bar from the ground. The back angle should stay the same until the bar passes the knees.",
+        "Transition into the second pull by extending through the hips knees and ankles, driving the bar up as quickly as possible. The bar should be close to the body. At peak extension, shrug the shoulders and allow the elbows to flex to the side.",
+        "As you move your feet into the receiving position, a slightly wider position, pull yourself below the bar as you elevate the bar overhead. The bar should be received in a partial squat. Continue raising the bar to the overhead position, receiving the bar locked out overhead.",
+        "Return to a standing position with the weight over head."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Power_Snatch_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Power_Snatch_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Power_Snatch",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_320",
+      "slug": "snatch",
+      "name": "Snatch",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Place your feet at a shoulder width stance with the barbell resting right above the connection between the toes and the rest of the foot.",
+        "With a palms facing down grip, bend at the knees and keeping the back flat grab the bar using a wider than shoulder width grip. Bring the hips down and make sure that your body drops as if you were going to sit on a chair. This will be your starting position.",
+        "Start pushing the floor as if it were a moving platform with your feet and simultaneously start lifting the barbell keeping it close to your legs.",
+        "As the bar reaches the middle of your thighs, push the floor with your legs and lift your body to a complete extension in an explosive motion.",
+        "Lift your shoulders back in a shrugging movement as you bring the bar up while lifting your elbows out to the side and keeping them above the bar for as long as possible.",
+        "Now in a very quick but powerful motion, you have to get your body under the barbell when it has reached a high enough point where it can be controlled and drop while locking your arms and holding the barbell overhead as you assume a squat position.",
+        "Finalize the movement by rising up out of the squat position to finish the lift. At the end of the lift both feet should be on line and the arms fully extended holding the barbell overhead."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Snatch_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Snatch_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Snatch",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_321",
+      "slug": "clean-and-jerk",
+      "name": "Clean and Jerk",
+      "description": "",
+      "category": "strength",
+      "difficulty": "advanced",
+      "movementPattern": "other",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "shoulders",
+          "role": "primary"
+        },
+        {
+          "muscleId": "core",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "legs",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "With a barbell on the floor close to the shins, take an overhand or hook grip just outside the legs. Lower your hips with the weight focused on the heels, back straight, head facing forward, chest up, with your shoulders just in front of the bar. This will be your starting position.",
+        "Begin the first pull by driving through the heels, extending your knees. Your back angle should stay the same, and your arms should remain straight. Move the weight with control as you continue to above the knees.",
+        "Next comes the second pull, the main source of acceleration for the clean. As the bar approaches the mid-thigh position, begin extending through the hips. In a jumping motion, accelerate by extending the hips, knees, and ankles, using speed to move the bar upward. There should be no need to actively pull through the arms to accelerate the weight; at the end of the second pull, the body should be fully extended, leaning slightly back, with the arms still extended.",
+        "As full extension is achieved, transition into the third pull by aggressively shrugging and flexing the arms with the elbows up and out. At peak extension, aggressively pull yourself down, rotating your elbows under the bar as you do so. Receive the bar in a front squat position, the depth of which is dependent upon the height of the bar at the end of the third pull. The bar should be racked onto the protracted shoulders, lightly touching the throat with the hands relaxed. Continue to descend to the bottom squat position, which will help in the recovery.",
+        "Immediately recover by driving through the heels, keeping the torso upright and elbows up. Continue until you have risen to a standing position.",
+        "The second phase is the jerk, which raises the weight overhead. Standing with the weight racked on the front of the shoulders, begin with the dip. With your feet directly under your hips, flex the knees without moving the hips backward. Go down only slightly, and reverse direction as powerfully as possible.",
+        "Drive through the heels create as much speed and force as possible, and be sure to move your head out of the way as the bar leaves the shoulders.",
+        "At this moment as the feet leave the floor, the feet must be placed into the receiving position as quickly as possible. In the brief moment the feet are not actively driving against the platform, the athletes effort to push the bar up will drive them down. The feet should be split, with one foot forward, and one foot back. Receive the bar with the arms locked out overhead. Return to a standing position."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_and_Jerk_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_and_Jerk_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Clean_and_Jerk",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_322",
+      "slug": "clean-and-press",
+      "name": "Clean and Press",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "other",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "shoulders",
+          "role": "primary"
+        },
+        {
+          "muscleId": "core",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "legs",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Assume a shoulder-width stance, with knees inside the arms. Now while keeping the back flat, bend at the knees and hips so that you can grab the bar with the arms fully extended and a pronated grip that is slightly wider than shoulder width. Point the elbows out to sides. The bar should be close to the shins. Position the shoulders over or slightly ahead of the bar. Establish a flat back posture. This will be your starting position.",
+        "Begin to pull the bar by extending the knees. Move your hips forward and raise the shoulders at the same rate while keeping the angle of the back constant; continue to lift the bar straight up while keeping it close to your body.",
+        "As the bar passes the knee, extend at the ankles, knees, and hips forcefully, similar to a jumping motion. As you do so, continue to guide the bar with your hands, shrugging your shoulders and using the momentum from your movement to pull the bar as high as possible. The bar should travel close to your body, and you should keep your elbows out.",
+        "At maximum elevation, your feet should clear the floor and you should start to pull yourself under the bar. The mechanics of this could change slightly, depending on the weight used. You should descend into a squatting position as you pull yourself under the bar.",
+        "As the bar hits terminal height, rotate your elbows around and under the bar. Rack the bar across the front of the shoulders while keeping the torso erect and flexing the hips and knees to absorb the weight of the bar.",
+        "Stand to full height, holding the bar in the clean position.",
+        "Without moving your feet, press the bar overhead as you exhale. Lower the bar under control ."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_and_Press_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Clean_and_Press_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Clean_and_Press",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_323",
+      "slug": "split-jerk",
+      "name": "Split Jerk",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "verticalPush",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Standing with the weight racked on the front of the shoulders, begin with the dip. With your feet directly under your hips, flex the knees without moving the hips backward.",
+        "Go down only slightly, and reverse direction as powerfully as possible. Drive through the heels create as much speed and force as possible, and be sure to move your head out of the way as the bar leaves the shoulders. At this moment as the feet leave the floor, the feet must be placed into the receiving position as quickly as possible.",
+        "In the brief moment the feet are not actively driving against the platform, the athlete's effort to push the bar up will drive them down. The feet should be moved to a split stance, one foot forward, one foot back, with the knees partially bent. Receive the bar with the arms locked out overhead.",
+        "Return to a standing position, bringing the feet together."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Split_Jerk_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Split_Jerk_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Split_Jerk",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_324",
+      "slug": "barbell-floor-press",
+      "name": "Barbell Floor Press",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        },
+        {
+          "muscleId": "chest",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Adjust the j-hooks so they are at the appropriate height to rack the bar. Begin lying on the floor with your head near the end of a power rack. Keeping your shoulder blades pulled together; pull the bar off of the hooks.",
+        "Lower the bar towards the bottom of your chest or upper stomach, squeezing the bar and attempting to pull it apart as you do so. Ensure that you tuck your elbows throughout the movement. Lower the bar until your upper arm contacts the ground and pause, preventing any slamming or bouncing of the weight.",
+        "Press the bar back up as fast as you can, keeping the bar, your wrists, and elbows in line as you do so."
+      ],
+      "aliases": [
+        "Floor Press"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Floor_Press_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Floor_Press_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Floor_Press",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_325",
+      "slug": "pin-press",
+      "name": "Pin Press",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        },
+        {
+          "muscleId": "chest",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Pin presses remove the eccentric phase of the bench press, developing starting strength. They also allow you to train a desired range of motion.",
+        "The bench should be set up in a power rack. Set the pins to the desired point in your range of motion, whether it just be lockout or an inch off of your chest. The bar should be moved to the pins and prepared for lifting.",
+        "Begin by lying on the bench, with the bar directly above the contact point during your regular bench. Tuck your feet underneath you and arch your back. Using the bar to help support your weight, lift your shoulder off the bench and retract them, squeezing the shoulder blades together. Use your feet to drive your traps into the bench. Maintain this tight body position throughout the movement.",
+        "You can take a standard bench grip, or shoulder width to focus on the triceps. The bar, wrist, and elbow should stay in line at all times. Focus on squeezing the bar and trying to pull it apart.",
+        "Drive the bar up with as much force as possible. The elbows should be tucked in until lockout.",
+        "Return the bar to the pins, pausing before beginning the next repetition."
+      ],
+      "aliases": [
+        "Pin Presses"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Pin_Presses_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Pin_Presses_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Pin_Presses",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_326",
+      "slug": "board-press",
+      "name": "Board Press",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        },
+        {
+          "muscleId": "chest",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Begin by lying on the bench, getting your head beyond the bar if possible. One to five boards, made out of 2x6's, can be screwed together and held in place by a training partner, bands, or just tucked under your shirt.",
+        "Tuck your feet underneath you and arch your back. Using the bar to help support your weight, lift your shoulder off the bench and retract them, squeezing the shoulder blades together. Use your feet to drive your traps into the bench. Maintain this tight body position throughout the movement.",
+        "You can take a standard bench grip, or shoulder width to focus on the triceps. Pull the bar out of the rack without protracting your shoulders. The bar, wrist, and elbow should stay in line at all times. Focus on squeezing the bar and trying to pull it apart.",
+        "Lower the bar to the boards, and then drive the bar up with as much force as possible. The elbows should be tucked in until lockout."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Board_Press_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Board_Press_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Board_Press",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_327",
+      "slug": "barbell-guillotine-bench-press",
+      "name": "Barbell Guillotine Bench Press",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "chest",
+          "role": "primary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Using a medium width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over your neck with your arms locked. This will be your starting position.",
+        "As you breathe in, bring the bar down slowly until it is about 1 inch from your neck.",
+        "After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your chest muscles. Lock your arms and squeeze your chest in the contracted position, hold for a second and then start coming down slowly again. It should take at least twice as long to go down than to come up.",
+        "Repeat the movement for the prescribed amount of repetitions.",
+        "When you are done, place the bar back in the rack."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Guillotine_Bench_Press_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Guillotine_Bench_Press_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Barbell_Guillotine_Bench_Press",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_328",
+      "slug": "deficit-deadlift",
+      "name": "Deficit Deadlift",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "back",
+          "role": "primary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "legs",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "traps",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Begin by having a platform or weight plates that you can stand on, usually 1-3 inches in height. Approach the bar so that it is centered over your feet. You feet should be about hip width apart. Bend at the hip to grip the bar at shoulder width, allowing your shoulder blades to protract. Typically, you would use an overhand grip or an over/under grip on heavier sets.",
+        "With your feet, and your grip set, take a big breath and then lower your hips and bend the knees until your shins contact the bar. Look forward with your head, keep your chest up and your back arched, and begin driving through the heels to move the weight upward. After the bar passes the knees, aggressively pull the bar back, pulling your shoulder blades together as you drive your hips forward into the bar.",
+        "Lower the bar by bending at the hips and guiding it to the floor."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Deficit_Deadlift_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Deficit_Deadlift_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Deficit_Deadlift",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_329",
+      "slug": "seated-good-morning",
+      "name": "Seated Good Morning",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "hipDominant",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "back",
+          "role": "primary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Set up a box in a power rack. The pins should be set at an appropriate height. Begin by stepping under the bar and placing it across the back of the shoulders, not on top of your traps. Squeeze your shoulder blades together and rotate your elbows forward, attempting to bend the bar across your shoulders.",
+        "Remove the bar from the rack, creating a tight arch in your lower back. Keep your head facing forward. With your back, shoulders, and core tight, push your knees and butt out and you begin your descent. Sit back with your hips until you are seated on the box. This will be your starting position.",
+        "Keeping the bar tight, bend forward at the hips as much as possible. If you set the pins to what would be parallel, you not only have a safety if you fail, but know when to stop.",
+        "Pause just above the pins and reverse the motion until your torso it upright."
+      ],
+      "aliases": [
+        "Seated Good Mornings"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Seated_Good_Mornings_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Seated_Good_Mornings_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Seated_Good_Mornings",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_330",
+      "slug": "speed-box-squat",
+      "name": "Speed Box Squat",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "kneeDominant",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Attach bands to the bar that are securely anchored near the ground. You may need to choke the bands to get adequate tension.",
+        "Use a box of an appropriate height for this exercise. Load the bar to a weight that still requires effort, but isn't so heavy that speed is compromised. Typically, that will be between 50-70% of your one rep max.",
+        "Position the bar on your upper back, shoulder blades retracted, back arched and everything tight head to toe. This will be the starting position.",
+        "Unrack the bar and position yourself in front of the box. Sit back with your hips until you are seated on the box, ensuring that you descend under control and don't crash onto the surface.",
+        "Pause briefly, and explode off of the box, extending through the hips and knees."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Speed_Box_Squat_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Speed_Box_Squat_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Speed_Box_Squat",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_331",
+      "slug": "barbell-hack-squat",
+      "name": "Barbell Hack Squat",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "kneeDominant",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand up straight while holding a barbell behind you at arms length and your feet at shoulder width. Tip: A shoulder width grip is best with the palms of your hands facing back. You can use wrist wraps for this exercise for a better grip. This will be your starting position.",
+        "While keeping your head and eyes up and back straight, squat until your upper thighs are parallel to the floor. Breathe in as you slowly go down.",
+        "Pressing mainly with the heel of the foot and squeezing the thighs, go back up as you breathe out.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Hack_Squat_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Hack_Squat_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Barbell_Hack_Squat",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_332",
+      "slug": "barbell-side-split-squat",
+      "name": "Barbell Side Split Squat",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "kneeDominant",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "calves",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand up straight while holding a barbell placed on the back of your shoulders (slightly below the neck). Your feet should be placed wide apart with the foot of the lead leg angled out to the side. This will be your starting position.",
+        "Lower your body towards the side of your angled foot by bending the knee and hip of your lead leg and while keeping the opposite leg only slightly bent. Breathe in as you lower your body.",
+        "Return to the starting position by extending the hip and knee of the lead leg. Breathe out as you perform this movement.",
+        "After performing the recommended amount of reps, repeat the movement with the opposite leg."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Side_Split_Squat_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Side_Split_Squat_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Barbell_Side_Split_Squat",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_333",
+      "slug": "clean-grip-front-squat",
+      "name": "Clean-Grip Front Squat",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "kneeDominant",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "legs",
+          "role": "primary"
+        },
+        {
+          "muscleId": "core",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "To begin, first set the bar in a rack slightly below shoulder level. Rest the bar on top of the deltoids, pushing into the clavicles, and lightly touching the throat. Your hands should be in a clean grip, touching the bar only with your fingers to help keep it in position.",
+        "Lift the bar off the rack by first pushing with your legs and at the same time straightening your torso. Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head and elbows up at all times. This will be your starting position.",
+        "Bend at the knees, sitting down between your legs. Continue down until your hamstrings are on your calves. Keep your knees aligned with your feet by consciously using your abductors to push your knees out as you squat.",
+        "Begin to raise the bar as you exhale by pushing the floor mainly with the heel or middle of your foot as you straighten the legs again and return to the starting position."
+      ],
+      "aliases": [
+        "Front Squat (Clean Grip)"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Front_Squat_Clean_Grip_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Front_Squat_Clean_Grip_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Front_Squat_Clean_Grip",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_334",
+      "slug": "two-arm-long-bar-row",
+      "name": "Two-Arm Long Bar Row",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPull",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "back",
+          "role": "primary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Put weight on one of the ends of an Olympic barbell. Make sure that you either place the other end of the barbell in the corner of two walls; or put a heavy object on the ground so the barbell cannot slide backward.",
+        "Bend forward until your torso is as close to parallel with the floor as you can and keep your knees slightly bent.",
+        "Now grab the bar with both arms just behind the plates on the side where the weight was placed and put your other hand on your knee. This will be your starting position.",
+        "Pull the bar straight up with your elbows in (to maximize back stimulation) until the plates touch your lower chest. Squeeze the back muscles as you lift the weight up and hold for a second at the top of the movement. Breathe out as you lift the weight. Tip: Use a stirrup or double handle cable attachment by hooking it under the end of the bar.",
+        "Slowly lower the bar to the starting position getting a nice stretch on the lats. Tip: Do not let the plates touch the floor. To ensure the best range of motion, I recommend using small plates (25-lb ones) as opposed to larger plates (like 35-45lb ones).",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Bent Over Two-Arm Long Bar Row"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Bent_Over_Two-Arm_Long_Bar_Row_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Bent_Over_Two-Arm_Long_Bar_Row_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Bent_Over_Two-Arm_Long_Bar_Row",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_335",
+      "slug": "one-arm-long-bar-row",
+      "name": "One-Arm Long Bar Row",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "horizontalPull",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": true,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "back",
+          "role": "primary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Position a bar into a landmine or in a corner to keep it from moving. Load an appropriate weight onto your end.",
+        "Stand next to the bar, and take a grip with one hand close to the collar. Using your hips and legs, rise to a standing position.",
+        "Assume a bent-knee stance with your hips back and your chest up. Your arm should be extended. This will be your starting position.",
+        "Pull the weight to your side by retracting the shoulder and flexing the elbow. Do not jerk the weight or cheat during the movement.",
+        "After a brief pause, return to the starting position."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/One-Arm_Long_Bar_Row_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/One-Arm_Long_Bar_Row_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "One-Arm_Long_Bar_Row",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_336",
+      "slug": "barbell-bench-mid-row",
+      "name": "Barbell Bench Mid Row",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "horizontalPull",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "back",
+          "role": "primary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Place a loaded barbell on the end of a bench. Standing on the bench behind the bar, take a medium, pronated grip. Stand with your hips back and chest up, maintaining a neutral spine. This will be your starting position.",
+        "Row the bar to your torso by retracting the shoulder blades and flexing the elbows. Use a controlled movement with no jerking.",
+        "After a brief pause, slowly return the bar to the starting position, ensuring to go all the way down."
+      ],
+      "aliases": [
+        "Straight Bar Bench Mid Rows"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Straight_Bar_Bench_Mid_Rows_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Straight_Bar_Bench_Mid_Rows_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Straight_Bar_Bench_Mid_Rows",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_337",
+      "slug": "bent-arm-barbell-pullover",
+      "name": "Bent-Arm Barbell Pullover",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "other",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "back",
+          "role": "primary"
+        },
+        {
+          "muscleId": "chest",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Lie on a flat bench with a barbell using a shoulder grip width.",
+        "Hold the bar straight over your chest with a bend in your arms. This will be your starting position.",
+        "While keeping your arms in the bent arm position, lower the weight slowly in an arc behind your head while breathing in until you feel a stretch on the chest.",
+        "At that point, bring the barbell back to the starting position using the arc through which the weight was lowered and exhale as you perform this movement.",
+        "Hold the weight on the initial position for a second and repeat the motion for the prescribed number of repetitions."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Bent-Arm_Barbell_Pullover_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Bent-Arm_Barbell_Pullover_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Bent-Arm_Barbell_Pullover",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_338",
+      "slug": "behind-the-neck-press",
+      "name": "Behind-the-Neck Press",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "verticalPush",
+      "forceType": "push",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "shoulders",
+          "role": "primary"
+        },
+        {
+          "muscleId": "arms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "This exercise is best performed inside a squat rack for easier pick up of the bar. To begin, first set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.",
+        "Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.",
+        "Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Your back should be kept straight while performing this exercise. This will be your starting position.",
+        "Elevate the barbell overhead by fully extending your arms while breathing out.",
+        "Hold the contraction for a second and lower the barbell back down to the starting position by inhaling.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Standing Barbell Press Behind Neck"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Standing_Barbell_Press_Behind_Neck_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Standing_Barbell_Press_Behind_Neck_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Standing_Barbell_Press_Behind_Neck",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_339",
+      "slug": "barbell-front-raise",
+      "name": "Barbell Front Raise",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "other",
+      "forceType": "push",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "shoulders",
+          "role": "primary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "To begin, stand straight with a barbell in your hands. You should grip the bar with palms facing down and a closer than shoulder width grip apart from each other.",
+        "Your feet should be shoulder width apart from each other. Your elbows should be slightly bent. This is the starting position.",
+        "Lift the barbell up until it is directly over your head while exhaling. Make sure to keep your elbows slightly bent when performing each repetition.",
+        "Once you feel the contraction, begin to lower the barbell back down to the starting position as you inhale.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Standing Front Barbell Raise Over Head"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Standing_Front_Barbell_Raise_Over_Head_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Standing_Front_Barbell_Raise_Over_Head_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Standing_Front_Barbell_Raise_Over_Head",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_340",
+      "slug": "behind-the-back-barbell-shrug",
+      "name": "Behind-the-Back Barbell Shrug",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "other",
+      "forceType": "pull",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "traps",
+          "role": "primary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand up straight with your feet at shoulder width as you hold a barbell with both hands behind your back using a pronated grip (palms facing back). Tip: Your hands should be a little wider than shoulder width apart. You can use wrist wraps for this exercise for better grip. This will be your starting position.",
+        "Raise your shoulders up as far as you can go as you breathe out and hold the contraction for a second. Tip: Refrain from trying to lift the barbell by using your biceps. The arms should remain stretched out at all times.",
+        "Slowly return to the starting position as you breathe in.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Barbell Shrug Behind The Back"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Shrug_Behind_The_Back_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Shrug_Behind_The_Back_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Barbell_Shrug_Behind_The_Back",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_341",
+      "slug": "close-grip-ez-bar-curl",
+      "name": "Close-Grip EZ Bar Curl",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "horizontalPull",
+      "forceType": "pull",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand up with your torso upright while holding an E-Z Curl Bar at the closer inner handle. The palm of your hands should be facing forward and they should be slightly tilted inwards due to the shape of the bar. The elbows should be close to the torso. This will be your starting position.",
+        "While holding the upper arms stationary, curl the weights forward while contracting the biceps as you breathe out. Tip: Only the forearms should move.",
+        "Continue the movement until your biceps are fully contracted and the bar is at shoulder level. Hold the contracted position for a second and squeeze the biceps hard.",
+        "Slowly begin to bring the bar back to starting position as your breathe in.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Close-Grip_EZ_Bar_Curl_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Close-Grip_EZ_Bar_Curl_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Close-Grip_EZ_Bar_Curl",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_342",
+      "slug": "wide-grip-barbell-curl",
+      "name": "Wide-Grip Barbell Curl",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "horizontalPull",
+      "forceType": "pull",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand up with your torso upright while holding a barbell at the wide outer handle. The palm of your hands should be facing forward. The elbows should be close to the torso. This will be your starting position.",
+        "While holding the upper arms stationary, curl the weights forward while contracting the biceps as you breathe out. Tip: Only the forearms should move.",
+        "Continue the movement until your biceps are fully contracted and the bar is at shoulder level. Hold the contracted position for a second and squeeze the biceps hard.",
+        "Slowly begin to bring the bar back to starting position as your breathe in.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Wide-Grip Standing Barbell Curl"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Wide-Grip_Standing_Barbell_Curl_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Wide-Grip_Standing_Barbell_Curl_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Wide-Grip_Standing_Barbell_Curl",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_343",
+      "slug": "reverse-barbell-preacher-curl",
+      "name": "Reverse Barbell Preacher Curl",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPull",
+      "forceType": "pull",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Grab an EZ-bar using a shoulder width and palms down (pronated) grip.",
+        "Now place the upper part of both arms on top of the preacher bench and have your arms extended. This will be your starting position.",
+        "As you exhale, use the biceps to curl the weight up until your biceps are fully contracted and the barbell is at shoulder height. Squeeze the biceps hard for a second at the contracted position.",
+        "As you breathe in, slowly lower the barbell until your upper arms are extended and the biceps is fully stretched.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Reverse Barbell Preacher Curls"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Reverse_Barbell_Preacher_Curls_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Reverse_Barbell_Preacher_Curls_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Reverse_Barbell_Preacher_Curls",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_344",
+      "slug": "lying-barbell-triceps-extension-behind-the-head",
+      "name": "Lying Barbell Triceps Extension Behind the Head",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "While holding a barbell or EZ Curl bar with a pronated grip (palms facing forward), lie on your back on a flat bench with your head close to the end of the bench. Tip: If you are holding a barbell grab it using a shoulder-width grip and if you are using an E-Z Bar grab it on the inner handles.",
+        "Extend your arms in front of you and slowly bring the bar back in a semi circular motion (while keeping the arms extended) to a position over your head. At the end of this step your arms should be overhead and parallel to the floor. This will be your starting position. Tip: Keep your elbows in at all times.",
+        "As you inhale, lower the bar by bending at the elbows and while keeping the upper arm stationary. Keep lowering the bar until your forearms are perpendicular to the floor.",
+        "As you exhale bring the bar back up to the starting position by pushing the bar up in a semi-circular motion until the lower arms are also parallel to the floor. Contract the triceps hard at the top of the movement for a second. Tip: Again, only the forearms should move. The upper arms should remain stationary at all times.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [
+        "Lying Close-Grip Barbell Triceps Extension Behind The Head"
+      ],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_345",
+      "slug": "incline-barbell-triceps-extension",
+      "name": "Incline Barbell Triceps Extension",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        },
+        {
+          "muscleId": "forearms",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Hold a barbell with an overhand grip (palms down) that is a little closer together than shoulder width.",
+        "Lie back on an incline bench set at any angle between 45-75-degrees.",
+        "Bring the bar overhead with your arms extended and elbows in. The arms should be in line with the torso above the head. This will be your starting position.",
+        "Now lower the bar in a semicircular motion behind your head until your forearms touch your biceps. Inhale as you perform this movement. Tip: Keep your upper arms stationary and close to your head at all times. Only the forearms should move.",
+        "Return to the starting position as you breathe out and you contract the triceps. Hold the contraction for a second.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Incline_Barbell_Triceps_Extension_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Incline_Barbell_Triceps_Extension_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Incline_Barbell_Triceps_Extension",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_346",
+      "slug": "decline-ez-bar-triceps-extension",
+      "name": "Decline EZ Bar Triceps Extension",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "horizontalPush",
+      "forceType": "push",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "arms",
+          "role": "primary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Secure your legs at the end of the decline bench and slowly lay down on the bench.",
+        "Using a close grip (a grip that is slightly less than shoulder width), lift the EZ bar from the rack and hold it straight over you with your arms locked and elbows in. The arms should be perpendicular to the floor. This will be your starting position. Tip: In order to protect your rotator cuff, it is best if you have a spotter help you lift the barbell off the rack.",
+        "As you breathe in and you keep the upper arms stationary, bring the bar down slowly by moving your forearms in a semicircular motion towards you until you feel the bar slightly touch your forehead. Breathe in as you perform this portion of the movement.",
+        "Lift the bar back to the starting position by contracting the triceps and exhaling.",
+        "Repeat until the recommended amount of repetitions is performed."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Decline_EZ_Bar_Triceps_Extension_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Decline_EZ_Bar_Triceps_Extension_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Decline_EZ_Bar_Triceps_Extension",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_347",
+      "slug": "barbell-side-bend",
+      "name": "Barbell Side Bend",
+      "description": "",
+      "category": "strength",
+      "difficulty": "beginner",
+      "movementPattern": "other",
+      "forceType": "pull",
+      "mechanic": "isolation",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "core",
+          "role": "primary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Stand up straight while holding a barbell placed on the back of your shoulders (slightly below the neck). Your feet should be shoulder width apart. This will be your starting position.",
+        "While keeping your back straight and your head up, bend only at the waist to the right as far as possible. Breathe in as you bend to the side. Then hold for a second and come back up to the starting position as you exhale. Tip: Keep the rest of the body stationary.",
+        "Now repeat the movement but bending to the left instead. Hold for a second and come back to the starting position.",
+        "Repeat for the recommended amount of repetitions."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Side_Bend_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Side_Bend_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Barbell_Side_Bend",
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "usedFor": "text+image"
+        }
+      ]
+    },
+    {
+      "id": "ex_348",
+      "slug": "barbell-rollout-from-bench",
+      "name": "Barbell Rollout from Bench",
+      "description": "",
+      "category": "strength",
+      "difficulty": "intermediate",
+      "movementPattern": "antiRotation",
+      "forceType": "pull",
+      "mechanic": "compound",
+      "isUnilateral": false,
+      "isBodyweight": false,
+      "isTimeBased": false,
+      "muscles": [
+        {
+          "muscleId": "core",
+          "role": "primary"
+        },
+        {
+          "muscleId": "glutes",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "legs",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "back",
+          "role": "secondary"
+        },
+        {
+          "muscleId": "shoulders",
+          "role": "secondary"
+        }
+      ],
+      "equipment": [
+        {
+          "equipmentId": "barbell",
+          "isRequired": true
+        }
+      ],
+      "instructions": [
+        "Place a loaded barbell on the ground, near the end of a bench. Kneel with both legs on the bench, and take a medium to narrow grip on the barbell. This will be your starting position.",
+        "To begin, extend through the hips to slowly roll the bar forward. As you roll out, flex the shoulder to roll the bar above your head. Ensure that your arms remain extended throughout the movement.",
+        "When the bar has been moved as far forward as possible, return to the starting position."
+      ],
+      "aliases": [],
+      "media": [
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Rollout_from_Bench_0.jpg",
+          "sortOrder": 0,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        },
+        {
+          "type": "image",
+          "localAsset": "assets/images/exercises/free_exercise_db/Barbell_Rollout_from_Bench_1.jpg",
+          "sortOrder": 1,
+          "license": "Public domain (Unlicense)",
+          "attribution": "Free Exercise DB (yuhonas)",
+          "source": "https://github.com/yuhonas/free-exercise-db"
+        }
+      ],
+      "tags": [],
+      "sources": [
+        {
+          "sourceName": "free-exercise-db",
+          "sourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "sourceExerciseId": "Barbell_Rollout_from_Bench",
           "license": "Public domain (Unlicense)",
           "attribution": "Free Exercise DB (yuhonas)",
           "usedFor": "text+image"

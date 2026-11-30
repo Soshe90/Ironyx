@@ -1048,7 +1048,10 @@ class _SetDetailsDialogState extends State<_SetDetailsDialog> {
               const NumberInputFormatter.decimal(),
             ],
             decoration: InputDecoration(
-              labelText: context.l10n.draftRpeField,
+              labelText: UnitFormatters.ltrRanges(
+                context.l10n.draftRpeField,
+                context.l10n,
+              ),
               errorText: _rpeError,
               errorMaxLines: 3,
             ),
