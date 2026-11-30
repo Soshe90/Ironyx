@@ -77,7 +77,7 @@ the Progress tab was read from the query to the text on the card.
   that lift in the chart below and scrolls to it. Both carry a chevron
   and reach a screen reader as buttons. No new strings for the taps.
 - **Tests:** `flutter test` 1,257 passed, 2 skipped, 0 failed at the
-  first commit and 1,271 after the Arabic ranges below (was 1,229
+  first commit and 1,272 after the Arabic changes below (was 1,229
   on 2026-11-15); `dart format`, `flutter analyze --fatal-infos
   --fatal-warnings` and the asset-licence check clean. New:
   `test/widget/progress_interaction_test.dart` (9), and cases in
@@ -133,12 +133,12 @@ the Progress tab was read from the query to the text on the card.
     backup" line, between "Create backup now" and "Restore from my
     account". No dialog opened and the last backup is still dated
     29 Nov 2:06 PM.
-  - *Unexplained:* the data in the debug copy changed between the second
+  - *Explained:* the data in the debug copy changed between the second
     pass (09:42: 17 workouts in 3 months, weeks from Monday) and this
-    one (09:47: 10 workouts in 3 months, weeks from Saturday). I do not
-    think the two taps did it, for the reasons above, but I cannot rule
-    it out; the owner was in Settings in between. To be confirmed by
-    the owner.
+    one (09:47: 10 workouts in 3 months, weeks from Saturday). The owner
+    confirmed it was their own doing: a restore from their account,
+    then a change of week start, and they deleted the entries they had
+    made only to try the app. Not the two taps.
 - **Numeric ranges in Arabic now read left to right (owner's decision,
   2026-11-30).** In Arabic a range printed with its ends swapped to the
   eye ("1.33–0.75" on the balance card, and "5–1" on the rep-range
@@ -152,10 +152,28 @@ the Progress tab was read from the query to the text on the card.
   the generated Dart as raw characters, which the analyzer refuses
   (tried first; 22 warnings). **Limit:** a new Arabic string with a
   range has to be passed through `ltrRanges` by whoever shows it;
-  nothing enforces that. `flutter test` is now 1,271 passed, 2 skipped.
-  **Not checked on the phone:** this fix was made after the last
-  approved device pass, so the corrected order has been seen only in
-  tests (which check the characters, not the drawing).
+  nothing enforces that.
+  **Seen on the phone (owner approved, Arabic, light):** the balance
+  bands read "0.75–1.33" and "1.00–2.00", and the rep-range labels
+  "1–5" and "6–12".
+- **The explainer's formula card now reads right to left in Arabic
+  (found on that pass).** Since August it was laid out strictly left to
+  right, one word at a time, so that `1RM = الوزن × …` kept its order.
+  On the phone that read every Arabic formula wrongly: two-word phrases
+  came out with their words swapped ("مجموعات ÷ الدفع مجموعات"), the
+  rep-range list read from its last item, and each "←" in the Arabic
+  examples (written for right-to-left reading) pointed away from the
+  result. Each line is now one right-to-left paragraph in a
+  right-to-left locale, with its Latin and number runs ("80 kg × 8",
+  "1RM", "101 kg") held left to right and the arrows left outside them
+  (`rtlFormulaLine` in `metric_explainer.dart`). English is unchanged.
+  The August test that asserted left-to-right order under Arabic was
+  rewritten to assert right-to-left reading order, by where each piece
+  lands on screen; new unit tests cover every Arabic formula and
+  example the app ships. Seen on the phone: the 1RM, balance and
+  rep-range explainers. **Not seen:** the relative-strength, volume and
+  RPE explainers (covered by the unit tests only). `flutter test`:
+  1,272 passed, 2 skipped.
 - **Not checked:** real TalkBack gestures and focus order; a balance
   insight on the device. The golden review pictures were not refreshed.
   The widget tests for the caption were not run against the old code;

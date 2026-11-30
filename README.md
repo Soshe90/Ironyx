@@ -17,7 +17,7 @@ The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 Latest check, 2026-11-30, on branch `progress/review-2026-11-30` (the
 Progress figures re-checked, balance counted in sets): `dart format` and
 `flutter analyze --fatal-infos --fatal-warnings` are clean, the asset-licence
-check passes and `flutter test` reports **1,271 passed, 2 skipped, 0 failed**
+check passes and `flutter test` reports **1,272 passed, 2 skipped, 0 failed**
 (1,229 on 2026-11-15 for the new icon; without this branch one test with a
 fixed clock fails from the week of 2026-11-16 on, see `TODO.md`).
 Version 1.0.8+9 is the current release bundle (built 2026-11-15: the

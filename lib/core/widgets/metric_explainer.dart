@@ -162,9 +162,8 @@ class _MetricExplainerSheet extends StatelessWidget {
             if (explainer.formula != null) ...<Widget>[
               const SizedBox(height: AppSpacing.lg),
               _FormulaCard(
-                formula: ltr(explainer.formula!),
-                example:
-                    explainer.example == null ? null : ltr(explainer.example!),
+                formula: explainer.formula!,
+                example: explainer.example,
               ),
             ],
             if (explainer.points.isNotEmpty) ...<Widget>[
@@ -198,9 +197,18 @@ class _MetricExplainerSheet extends StatelessWidget {
 
 /// The formula, and the same formula with real numbers in it.
 ///
-/// Forced left-to-right regardless of app locale: `weight × (1 + reps ÷ 30)`
-/// is read left to right in Arabic too, and letting the bidi algorithm pick a
-/// right-to-left base direction reorders the operands into nonsense.
+/// In a left-to-right locale each line is laid out token by token, left to
+/// right (see [_tokens]). In a right-to-left locale each line is one
+/// right-to-left paragraph, with its Latin and number runs held left to
+/// right ([rtlFormulaLine]).
+///
+/// It used to be left to right token by token in Arabic too, after a single
+/// paragraph scrambled the worked example ("80 kg × 8 101 ← تكرارات kg").
+/// That kept the tokens in written order but read them the wrong way: a
+/// phrase of two Arabic words came out with its words swapped ("مجموعات ÷
+/// الدفع مجموعات"), a list of ranges read from its last item, and every "←"
+/// in the Arabic examples, written for right-to-left reading, pointed away
+/// from the result (all seen on the phone, 2026-11-30).
 class _FormulaCard extends StatelessWidget {
   const _FormulaCard({required this.formula, this.example});
 
@@ -238,6 +246,16 @@ class _FormulaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
+    final AppLocalizations l10n = context.l10n;
+    final bool rtl = Directionality.of(context) == TextDirection.rtl;
+
+    Widget line(String source, TextStyle style) => rtl
+        ? Text(
+            rtlFormulaLine(source, l10n),
+            style: style,
+            textAlign: TextAlign.center,
+          )
+        : _tokens(source, style);
 
     return Container(
       width: double.infinity,
@@ -250,40 +268,93 @@ class _FormulaCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: scheme.outlineVariant),
       ),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            _tokens(
-              formula,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          line(
+            formula,
+            AppTypography.numeric(
+              theme.textTheme.titleMedium!.copyWith(
+                color: scheme.onSurface,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
+            ),
+          ),
+          if (example != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            Divider(color: scheme.outlineVariant, height: 1),
+            const SizedBox(height: AppSpacing.md),
+            line(
+              example!,
               AppTypography.numeric(
-                theme.textTheme.titleMedium!.copyWith(
-                  color: scheme.onSurface,
-                  fontWeight: FontWeight.w600,
+                theme.textTheme.bodyMedium!.copyWith(
+                  color: scheme.primary,
                   height: 1.4,
                 ),
               ),
             ),
-            if (example != null) ...<Widget>[
-              const SizedBox(height: AppSpacing.md),
-              Divider(color: scheme.outlineVariant, height: 1),
-              const SizedBox(height: AppSpacing.md),
-              _tokens(
-                example!,
-                AppTypography.numeric(
-                  theme.textTheme.bodyMedium!.copyWith(
-                    color: scheme.primary,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
+}
+
+/// Arabic letters, in their basic and presentation-form blocks.
+final RegExp _arabicLetter = RegExp(
+  '[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]',
+);
+final RegExp _latinLetter = RegExp('[A-Za-z]');
+final RegExp _digitOrLatin = RegExp('[0-9A-Za-z]');
+
+/// Arrows end a run: they carry the line's direction, so they stay
+/// outside every isolate and turn with the paragraph.
+const Set<String> _arrows = <String>{'←', '→', '⟵', '⟶', '⇐', '⇒'};
+
+/// One formula or example line, ready to lay out right to left.
+///
+/// Splits [line] on spaces into runs that hold no Arabic word and no
+/// arrow. A run with a Latin letter in it ("80 kg × 8", "1RM", "101 kg")
+/// is wrapped in a left-to-right isolate, from its first token with a
+/// digit or a letter to its last, so it reads as written while the line
+/// around it reads right to left; the operators at its edges stay outside
+/// and keep their place between the Arabic words. A run of digits and
+/// operators only ("(1 +", "÷ 30)") is left to the bidi algorithm, which
+/// mirrors its brackets the right-to-left way. Numeric ranges are then
+/// held left to right ([UnitFormatters.ltrRanges]), so "1–5" is not "5–1".
+@visibleForTesting
+String rtlFormulaLine(String line, AppLocalizations l10n) {
+  bool breaksRun(String token) =>
+      _arabicLetter.hasMatch(token) || _arrows.contains(token);
+
+  final List<String> tokens = line.split(' ');
+  final List<String> parts = <String>[];
+  int i = 0;
+  while (i < tokens.length) {
+    if (breaksRun(tokens[i])) {
+      parts.add(tokens[i]);
+      i++;
+      continue;
+    }
+    int j = i;
+    while (j < tokens.length && !breaksRun(tokens[j])) {
+      j++;
+    }
+    final List<String> run = tokens.sublist(i, j);
+    if (run.any(_latinLetter.hasMatch)) {
+      final int first = run.indexWhere(_digitOrLatin.hasMatch);
+      final int last = run.lastIndexWhere(_digitOrLatin.hasMatch);
+      parts
+        ..addAll(run.sublist(0, first))
+        ..add('\u2066${run.sublist(first, last + 1).join(' ')}\u2069')
+        ..addAll(run.sublist(last + 1));
+    } else {
+      parts.addAll(run);
+    }
+    i = j;
+  }
+  return UnitFormatters.ltrRanges(parts.join(' '), l10n);
 }
 
 class _Point extends StatelessWidget {
