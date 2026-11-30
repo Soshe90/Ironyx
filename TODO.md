@@ -48,11 +48,21 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 - **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped; the
   licence check counts 338 exercises and 676 images; the Arabic
   catalogue tests check every new name and step count.
-- **Not checked:** nothing on the phone (installing this build was not
-  approved), so the new exercises have not been seen in the Library,
-  the reseed on an existing install has not been watched, and the
-  pictures have not been looked at. The existing reseed tests cover a
-  version bump keeping logged workouts.
+- **Phone (owner approved; debug copy, signed in, Arabic, light):** the
+  build installed over the existing copy and the reseed kept the
+  owner's data (the week card read the same 10,544 kg as before).
+  Searching the Library for "clean" lists seven exercises, the new ones
+  with their Arabic names and both pictures; the Clean's detail sheet
+  shows five Arabic steps, no blank one. Evidence:
+  `C:\Users\musta\Projects\ironyx-phone-audit\2026-11-30-progress`
+  (70 to 77).
+- **Not checked:** the other 33 detail sheets one by one on the device
+  (the catalogue tests check every name and step count); a fresh
+  install.
+- **Merge:** PR #14 was merged into `main` at 06:48 UTC on 2026-11-30,
+  before this and the two Arabic commits were pushed, so it holds the
+  Progress work only up to `bf7a55a`. These commits go to `main` in a
+  follow-up pull request.
 - **Bundle:** not in a release.
 
 **Progress tab: figures re-checked, taps added, balance by sets,
