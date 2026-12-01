@@ -10,6 +10,64 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Release 1.0.9+10 uploaded to Play, 2026-12-01.** The owner reported
+that the new release is uploaded in Play Console, after merging PR #18
+(`main` 7b0f6e3). The bundle is the one built on 2026-11-30
+(`build/release/ironyx-1.0.9+10.aab`, SHA-256 `459e93d7 … 1e83732b`, entry
+below); release notes in English and Arabic were drafted for it the same
+day (four lines: Progress taps, balance in sets and the trend threshold,
+34 barbell exercises, the rewritten Arabic). No code changed; docs only.
+
+- **Reported by the owner, not seen by me:** the upload itself, which
+  track it went to (expected: "Closed testing - Alpha"), whether it is
+  rolled out or still in Google's review, and which release notes were
+  pasted.
+- **Still open, owner:** re-run `docs/cloud_backup_setup.sql` in the
+  Supabase SQL editor and run its check queries; check the Auth settings
+  in the dashboard; keep at least 12 testers opted in and using the app
+  until the "Apply for production" button returns (about 2026-12-06).
+- **Still open, dev (each needs the owner's go-ahead):** a walk through
+  the release build once Play delivers 1.0.9 to the phone; store
+  screenshots and feature graphic (S1, S2); an end-to-end accounts test
+  against the real Supabase project.
+
+**Release build 1.0.9 (10) walked through on a second phone, 2026-12-01.**
+The owner connected a Huawei LMR-LX9 (Android 12 base, 1276x2848,
+English, dark, week starting Saturday) with "latest version installed, go
+through it". It has only the release copy `com.soshe90.ironyx` 1.0.9 (10)
+(installer `com.gbox.android`), signed in, with 11 real workouts. Read-only
+pass through `adb`: nothing was started, logged, edited or deleted, and
+nothing in Settings was tapped. Evidence: 30 screenshots in
+`ironyx-phone-audit/2026-12-01-huawei-release`.
+
+- **Seen working in the release build:** all five tabs; a workout's detail
+  page; Library shows 338 exercises, the new Clean-Grip Front Squat opens
+  with photos and steps; the Progress insight tap scrolls to Strength and
+  a tap on a lift selects it in the chart (PR #14); the balance card shows
+  sets and its own bands; accounts are compiled in (signed in, last cloud
+  backup 30 Nov 2026 at 3:35 PM, 261 KB).
+- **Figures re-added by hand from the screen, all agree:** est. 1RM of two
+  top sets (50 kg x 8 = 63, 27.5 kg x 10 = 37, +16% on 32); the five
+  strength changes; push/pull 82/58 = 1.41 and upper/lower 140/87 = 1.61;
+  muscle shares sum to the 76,646 kg total and to 100%; training days sum
+  to 11; 14 weeks in the 3-month range.
+- **Found, not fixed (owner to decide):** (1) the Settings footer, "Your
+  training data never leaves this device unless you export it yourself"
+  (`settingsStorageNote`), is shown unconditionally, also to a signed-in
+  user who has uploaded a cloud backup; the Data heading says "stores
+  everything on this device" likewise. (2) The About heading promises
+  "Version", but the version number only appears inside the licences
+  page. (3) Closing an exercise sheet opened from a search puts the
+  keyboard back up. (4) Push/pull reads "outside reference band" (1.41)
+  but no insight says so: the only balance insight is the neglected-muscle
+  one. (5) Catalogue data: "Ab Wheel Rollout" is tagged Barbell and
+  "Alternate Hammer Curl" has the pattern Horizontal pull.
+- **Not checked:** Arabic and light mode on this phone; starting a
+  workout or a timer (sound, notifications, lock screen); backup and
+  restore; TalkBack gestures (labels were read from the accessibility
+  tree only). One slip of mine: an extra Back press closed the app to the
+  launcher; I reopened it, no data involved.
+
 **Project skills, a Supabase review, and release 1.0.9+10, 2026-11-30.**
 Branch `chore/skills-security-release-2026-11-30`, on `main` after PRs
 #14 to #17. The owner asked to "apply all recommendations" from a look at
@@ -56,6 +114,7 @@ the skills catalogue at collectivebrain.de.
   exercises, and the rewritten Arabic catalogue. **Owner:** upload it to
   the closed track with release notes, which is also the "update
   mid-window" Google's refusal asks for (entry of 2026-11-22).
+  (Done 2026-12-01, see the entry above.)
 - **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped; the
   release build's own stripped-library check passed. **Not checked:** the
   release build on a phone (the debug build of the same code was walked

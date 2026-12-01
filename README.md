@@ -7,7 +7,8 @@ Arabic (RTL).
 ## Status
 
 **In a Play closed test, not public yet.** The v1 feature set is built, the
-policy pages are hosted, and version 1.0.8 (9) is on the closed track. The
+policy pages are hosted, and version 1.0.9 (10) was uploaded to Play on
+2026-12-01 (owner's report; 1.0.8 (9) was on the closed track before it). The
 first application for production access was refused on 2026-11-22 ("more
 testing required"): Google asks for 14 more days of closed testing with at
 least 12 testers from that date, so the earliest new application is about
@@ -22,7 +23,7 @@ check passes and `flutter test` reports **1,272 passed, 2 skipped, 0 failed**
 (1,229 on 2026-11-15 for the new icon; without this branch one test with a
 fixed clock fails from the week of 2026-11-16 on, see `TODO.md`).
 Version 1.0.9+10 is the current release bundle (built 2026-11-30; it
-supersedes 1.0.8+9, which is on the closed track; not yet uploaded); 1.0.5 is the build from Play on the
+supersedes 1.0.8+9; the owner uploaded it to Play Console on 2026-12-01); 1.0.5 is the build from Play on the
 owner's Samsung (SM N970F), where debug builds
 are checked side by side with it (`TODO.md` has what was checked and what
 was not). Nothing has been run on iOS at all. (Checked 2026-09-20: 438
