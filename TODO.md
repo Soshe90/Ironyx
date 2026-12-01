@@ -10,6 +10,57 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Project skills, a Supabase review, and release 1.0.9+10, 2026-11-30.**
+Branch `chore/skills-security-release-2026-11-30`, on `main` after PRs
+#14 to #17. The owner asked to "apply all recommendations" from a look at
+the skills catalogue at collectivebrain.de.
+
+- **Two project skills, now in git** (`.claude/skills/`; `.gitignore` now
+  ignores `.claude/*` except `skills/`, so `settings.local.json` stays
+  local): `arabic-writing` (the style, the phrases to avoid, the glossary,
+  the constraints the tests enforce, and `scripts/check_ar.py`, which
+  checks every exercise file's slugs and step counts and counts the
+  phrases) and `phone-check` (approval per pass, build and install of the
+  debug copy only, what never to touch, tap coordinates, and
+  `scripts/ph.sh`, which refuses to act unless the debug app is in front
+  and refuses taps while the keyboard is up). Both pass skill-creator's
+  validator. Not tested with evaluation runs: one needs the phone, the
+  other is judged by ear.
+- **Supabase security review** of the cloud backup, done by reading, not
+  by installing a third-party skill. `docs/cloud_backup_setup.sql`: RLS on,
+  one policy for `authenticated` with both `using` and `with check` on
+  `auth.uid() = user_id`, a 5 MiB size cap, and `delete_my_account()`
+  as security definer with an empty search path and execute revoked from
+  anon. The client (`supabase_cloud_backup_service.dart`): writes and
+  reads under the expected user id only (`ensureSameAccount`), unpacks off
+  the UI isolate with a cap against gzip bombs, has timeouts, and maps
+  every error. **No vulnerability found.** Added, as defence in depth:
+  `revoke all on table public.backups from anon;` plus a query to confirm
+  it. **Owner:** re-run `docs/cloud_backup_setup.sql` in the Supabase SQL
+  editor (idempotent) and run the three check queries at its end.
+  **Not checked:** the live database (I cannot see the Supabase project),
+  and the Auth settings in the dashboard (email confirmation, leaked
+  password protection, rate limits).
+- **The other recommended skills** (Anthropic's Design Critique,
+  Accessibility Review and UX Copy) are not installed: the `claude` CLI is
+  not on this machine's PATH, so plugins can only be added from inside
+  Claude Code (`/plugin`).
+- **Release 1.0.9+10:** `pubspec.yaml` and `kAppVersion` bumped. Signed
+  AAB built with `scripts/build_android.sh bundle`:
+  `build/release/ironyx-1.0.9+10.aab`, 95,680,704 bytes, SHA-256
+  `459e93d7f4fff66c41ddd0030bc7e9608a31d5578e460865bf433e2a1e83732b`,
+  signed by the upload key (CN=FitTrack, SHA-256 57:08:11:C8 … 7D:90, the
+  same as earlier releases), every native library stripped, symbols in
+  `build/symbols/1.0.9+10`. It contains everything merged on 2026-11-30:
+  the Progress review, the Arabic range and formula fixes, 34 barbell
+  exercises, and the rewritten Arabic catalogue. **Owner:** upload it to
+  the closed track with release notes, which is also the "update
+  mid-window" Google's refusal asks for (entry of 2026-11-22).
+- **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped; the
+  release build's own stripped-library check passed. **Not checked:** the
+  release build on a phone (the debug build of the same code was walked
+  through on 2026-11-30); iOS.
+
 **Arabic exercise catalogue rewritten as plain coaching Arabic,
 2026-11-30.** Branch `l10n/arabic-catalogue-2026-11-30` (on top of PR
 #16). The owner approved the style of the 34 new exercises on the phone
