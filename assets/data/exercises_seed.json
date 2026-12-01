@@ -1,5 +1,5 @@
 {
-  "seedVersion": 24,
+  "seedVersion": 25,
   "muscles": [
     {
       "id": "chest",
@@ -13584,8 +13584,8 @@
     },
     {
       "id": "ex_040",
-      "slug": "ab-wheel-rollout",
-      "name": "Ab Wheel Rollout",
+      "slug": "kneeling-barbell-rollout",
+      "name": "Kneeling Barbell Rollout",
       "description": "",
       "category": "strength",
       "difficulty": "advanced",
@@ -13694,7 +13694,10 @@
         "Slowly roll the ab roller straight forward, stretching your body into a straight position. Tip: Go down as far as you can without touching the floor with your body. Breathe in during this portion of the movement.",
         "After a pause at the stretched position, start pulling yourself back to the starting position as you breathe out. Tip: Go slowly and keep your abs tight at all times."
       ],
-      "aliases": [],
+      "aliases": [
+        "Ab Wheel Rollout",
+        "Ab Wheel"
+      ],
       "media": [
         {
           "type": "image",

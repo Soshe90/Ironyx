@@ -139,7 +139,7 @@ const Map<String, String> kExerciseNamesAr = <String, String>{
   'side-plank': 'البلانك الجانبي',
   'dead-bug': 'مدّ الذراع والساق بالتبادل من الاستلقاء',
   'pallof-press': 'ضغط بالوف',
-  'ab-wheel-rollout': 'دحرجة عجلة البطن',
+  'kneeling-barbell-rollout': 'دحرجة البار على الركبتين',
   'ab-roller': 'أسطوانة البطن',
   'crunches': 'تمرين البطن العلوي',
   'sit-up': 'الجلوس من الاستلقاء',

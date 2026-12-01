@@ -7,22 +7,23 @@ Arabic (RTL).
 ## Status
 
 **In a Play closed test, not public yet.** The v1 feature set is built, the
-policy pages are hosted, and version 1.0.8 (9) is on the closed track. The
+policy pages are hosted, and version 1.0.9 (10) was uploaded to Play on
+2026-12-01 (owner's report; 1.0.8 (9) was on the closed track before it). The
 first application for production access was refused on 2026-11-22 ("more
 testing required"): Google asks for 14 more days of closed testing with at
 least 12 testers from that date, so the earliest new application is about
 2026-12-06, and public availability follows Google's review after that. What is still open is tracked in `TODO.md`.
 The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
-Latest check, 2026-11-30, on branch `chore/skills-security-release-2026-11-30`
-(version 1.0.9+10, on top of `main` with the Progress review, the Arabic
-fixes, 34 barbell exercises and the rewritten Arabic catalogue): `dart format` and
+Latest check, 2026-12-01, on branch `fix/release-walk-2026-12-01`
+(the four fixes from the walk through release 1.0.9 on a second phone;
+not in the 1.0.9+10 bundle): `dart format` and
 `flutter analyze --fatal-infos --fatal-warnings` are clean, the asset-licence
-check passes and `flutter test` reports **1,272 passed, 2 skipped, 0 failed**
-(1,229 on 2026-11-15 for the new icon; without this branch one test with a
+check passes and `flutter test` reports **1,283 passed, 2 skipped, 0 failed**
+(1,272 on 2026-11-30 for 1.0.9+10; 1,229 on 2026-11-15 for the new icon; without this branch one test with a
 fixed clock fails from the week of 2026-11-16 on, see `TODO.md`).
 Version 1.0.9+10 is the current release bundle (built 2026-11-30; it
-supersedes 1.0.8+9, which is on the closed track; not yet uploaded); 1.0.5 is the build from Play on the
+supersedes 1.0.8+9; the owner uploaded it to Play Console on 2026-12-01); 1.0.5 is the build from Play on the
 owner's Samsung (SM N970F), where debug builds
 are checked side by side with it (`TODO.md` has what was checked and what
 was not). Nothing has been run on iOS at all. (Checked 2026-09-20: 438
@@ -33,7 +34,7 @@ confirmed by certificate fingerprint.)
 |---|---|---|
 | M0 | Repo, tooling, CI, ADRs | done |
 | M1 | Theme, router shell, shared widgets | done (teal brand — decision D3) |
-| M2 | Drift schema + Library (338 exercises: 335 public-domain, 3 written for the app; 34 barbell exercises added 2026-11-30) | done |
+| M2 | Drift schema + Library (338 exercises: 335 public-domain, 3 written for the app; 34 barbell exercises added 2026-11-30; seed 25) | done |
 | M3 | Tracker: workouts, history, calendar, programs, XLSX/CSV import | done in code; real-device validation open |
 | M4 | Timer: wall-clock engine, presets, notifications, haptics, bundled sound cues | core done; cues confirmed on an emulator only; physical-device and iOS validation open |
 | M5 | Progress & analytics: insights, consistency, strength, RPE/rest | done |

@@ -350,6 +350,58 @@ void main() {
       await disposeApp(tester);
     });
 
+    testWidgets(
+        'about push and pull out of band names the sides and opens the '
+        'balance card', (tester) async {
+      // Eight more press sessions: 22 push sets (bench and press) to 12
+      // pull (row), 1.83 against a 1.33 ceiling. The base data is 14 to
+      // 12, inside the band, which is why no other test sees this insight.
+      final WorkoutDao workouts = WorkoutDao(database);
+      final DateTime now = DateTime.now();
+      for (int i = 0; i < 8; i++) {
+        final String id = 'extra$i';
+        final DateTime at = now.subtract(Duration(days: 2 + i * 3, hours: 3));
+        await workouts.insertWorkout(
+          WorkoutsTableCompanion.insert(
+            id: id,
+            startedAt: at,
+            endedAt: Value(at.add(const Duration(minutes: 45))),
+            totalVolumeKg: const Value(150),
+          ),
+          [
+            WorkoutExercisesTableCompanion.insert(
+              id: '${id}_press',
+              workoutId: id,
+              exerciseId: 'press',
+              orderIndex: 0,
+            ),
+          ],
+          [
+            WorkoutSetsTableCompanion.insert(
+              id: '${id}_press_s',
+              workoutExerciseId: '${id}_press',
+              setIndex: 0,
+              weightKg: 30,
+              reps: 5,
+              isCompleted: const Value(true),
+            ),
+          ],
+        );
+      }
+      await pumpProgress(tester);
+
+      expect(insight('More pushing than pulling'), findsOneWidget);
+      expect(insight('22 sets to 12'), findsOneWidget);
+
+      await tapInPage(tester, insight('More pushing than pulling'));
+      expect(activeChapter(tester), 'volume');
+      expect(
+        tester.getTopLeft(find.text('Training balance')).dy,
+        lessThan(400),
+      );
+      await disposeApp(tester);
+    });
+
     testWidgets('is a button to a screen reader', (tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpProgress(tester);

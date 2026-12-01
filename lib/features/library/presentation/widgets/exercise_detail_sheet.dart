@@ -24,7 +24,13 @@ import 'exercise_media.dart';
 /// the same sheet. An id that no longer resolves — a deleted custom
 /// exercise referenced by an old workout — gets the sheet's not-found
 /// state, not an error.
+///
+/// Drops keyboard focus first. A modal route gives focus back to whatever
+/// held it when it closes, so a sheet opened from the Library's search
+/// field brought the keyboard back up over the results (seen on a phone,
+/// 2026-12-01), even after Back had closed it.
 Future<void> showExerciseDetailSheet(BuildContext context, String exerciseId) {
+  FocusManager.instance.primaryFocus?.unfocus();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

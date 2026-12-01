@@ -10,6 +10,132 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Fixes from the release walk, 2026-12-01.** Branch
+`fix/release-walk-2026-12-01`, on top of the docs for the 1.0.9 upload.
+The owner said "fix all one by one" for the five things the walk found
+(entry below). Four fixed, one was not a bug. **Not in the 1.0.9+10
+bundle**; they need a new release.
+
+1. **Settings storage note** (`settingsStorageNote`, en and ar): "never
+   leaves this device unless you export it yourself" sat under a cloud
+   backup card that uploads it. Now "stays on this device. It leaves only
+   when you export it or back it up to your account yourself". (The
+   Arabic already named the backup but not the export; both now name
+   both.)
+2. **About shows the version**: a Version row with `kAppVersion` (new
+   string `settingsVersionTitle`, en/ar). It was only inside the licences
+   page.
+3. **Keyboard came back** after closing an exercise sheet opened from the
+   Library search: the modal route handed focus back to the field.
+   `showExerciseDetailSheet` now drops focus first, for every screen that
+   opens it. Test written first and seen failing.
+4. **A balance insight** (`InsightKind.balanceOff`): when push/pull or
+   upper/lower is outside its band, an actionable insight names the side
+   ahead and the sets ("More pushing than pulling · 82 sets to 58"), and
+   opens the balance card. Needs 20 sets across the ratio (about one
+   session; reasoned, not measured) and a side to divide by, as the card
+   does. The bands moved to `progress/domain/balance_bands.dart` so card
+   and insight share them. **Found on the way:** 4 sets to 3 is 1.333,
+   which the card printed as "1.33" beside "outside reference band" for
+   a band ending at 1.33. Both now judge the ratio as printed (two
+   decimals). Strings en/ar; the Arabic ("تدفع أكثر مما تسحب") is mine,
+   not read by a native speaker.
+5. **Catalogue tags.** "Ab Wheel Rollout" (ex_040) was upstream's
+   "Barbell Ab Rollout - On Knees": photos, steps and equipment all a
+   barbell, only the name said wheel. Renamed **Kneeling Barbell
+   Rollout** (Arabic "دحرجة البار على الركبتين"), same id, photos and
+   video link, so logged sets stay on it; "Ab Wheel Rollout" and "Ab
+   Wheel" are now aliases of "Ab Roller", the real wheel. The seed builder
+   gained `RENAMED` (new name -> old) because it keeps ids by display name
+   and a plain rename would have minted a new id. Seed 24 -> 25. The
+   video link was chosen for the old name and is not re-checked.
+   **"Alternate Hammer Curl" as horizontal pull is not a bug:** every
+   biceps curl is filed as horizontal pull on purpose, so curls count as
+   pull sets in the balance. **Left for the owner:** batch 3 (2026-08-26)
+   filed its curls, dips, raises and triceps work as "other", so those 12
+   or so count on neither side, unlike the same movements elsewhere; the
+   entry of 2026-11-30 already lists "other" as a known limit.
+
+- **Checked:** gates clean; `flutter test` 1,283 passed, 2 skipped; new
+  tests for each fix (Settings, Library focus, seven balance-insight unit
+  cases and a tap-through widget test, the rename). `check_ar.py` flags
+  ex_040's slug change against HEAD, which is the intended rename; the
+  catalogue test that compares the Arabic files with the seed passes.
+  **Seen on a phone the same day** (owner's Samsung SM-N970F, debug copy
+  of e5d634a installed over the old one with `install -r`, Arabic, light,
+  signed in, the owner's own data; evidence in
+  `ironyx-phone-audit/2026-12-01-fixes`, 01 to 08): (1) the new storage
+  note and (2) the Version row reading 1.0.9 in Settings; (3) after
+  searching, opening a result and closing it with Back, the keyboard
+  stayed down and the search was kept; (5) seed 25 ran on real data:
+  "ab wheel" finds only the Ab Roller, "kneeling barbell" finds "دحرجة
+  البار على الركبتين" with the barbell tag and kneeling photos; (4) the
+  owner's data fires the new insight, "تدفع أكثر مما تسحب · 82 مجموعة
+  مقابل 58", and a tap lands on the balance card showing 1.41, 82 / 58.
+  Read only: nothing logged, edited or deleted. **Not checked:** English
+  on the phone; the Arabic of the new strings by a native speaker beyond
+  the owner seeing this pass; iOS.
+- Commits: one per fix, the docs here in the last one (fixes 1 to 4 went
+  in without their docs; this entry covers them).
+
+**Release 1.0.9+10 uploaded to Play, 2026-12-01.** The owner reported
+that the new release is uploaded in Play Console, after merging PR #18
+(`main` 7b0f6e3). The bundle is the one built on 2026-11-30
+(`build/release/ironyx-1.0.9+10.aab`, SHA-256 `459e93d7 … 1e83732b`, entry
+below); release notes in English and Arabic were drafted for it the same
+day (four lines: Progress taps, balance in sets and the trend threshold,
+34 barbell exercises, the rewritten Arabic). No code changed; docs only.
+
+- **Reported by the owner, not seen by me:** the upload itself, which
+  track it went to (expected: "Closed testing - Alpha"), whether it is
+  rolled out or still in Google's review, and which release notes were
+  pasted.
+- **Still open, owner:** re-run `docs/cloud_backup_setup.sql` in the
+  Supabase SQL editor and run its check queries; check the Auth settings
+  in the dashboard; keep at least 12 testers opted in and using the app
+  until the "Apply for production" button returns (about 2026-12-06).
+- **Still open, dev (each needs the owner's go-ahead):** a walk through
+  the release build once Play delivers 1.0.9 to the phone; store
+  screenshots and feature graphic (S1, S2); an end-to-end accounts test
+  against the real Supabase project.
+
+**Release build 1.0.9 (10) walked through on a second phone, 2026-12-01.**
+The owner connected a Huawei LMR-LX9 (Android 12 base, 1276x2848,
+English, dark, week starting Saturday) with "latest version installed, go
+through it". It has only the release copy `com.soshe90.ironyx` 1.0.9 (10)
+(installer `com.gbox.android`), signed in, with 11 real workouts. Read-only
+pass through `adb`: nothing was started, logged, edited or deleted, and
+nothing in Settings was tapped. Evidence: 30 screenshots in
+`ironyx-phone-audit/2026-12-01-huawei-release`.
+
+- **Seen working in the release build:** all five tabs; a workout's detail
+  page; Library shows 338 exercises, the new Clean-Grip Front Squat opens
+  with photos and steps; the Progress insight tap scrolls to Strength and
+  a tap on a lift selects it in the chart (PR #14); the balance card shows
+  sets and its own bands; accounts are compiled in (signed in, last cloud
+  backup 30 Nov 2026 at 3:35 PM, 261 KB).
+- **Figures re-added by hand from the screen, all agree:** est. 1RM of two
+  top sets (50 kg x 8 = 63, 27.5 kg x 10 = 37, +16% on 32); the five
+  strength changes; push/pull 82/58 = 1.41 and upper/lower 140/87 = 1.61;
+  muscle shares sum to the 76,646 kg total and to 100%; training days sum
+  to 11; 14 weeks in the 3-month range.
+- **Found** (fixed the same day, see the next entry): (1) the Settings footer, "Your
+  training data never leaves this device unless you export it yourself"
+  (`settingsStorageNote`), is shown unconditionally, also to a signed-in
+  user who has uploaded a cloud backup; the Data heading says "stores
+  everything on this device" likewise. (2) The About heading promises
+  "Version", but the version number only appears inside the licences
+  page. (3) Closing an exercise sheet opened from a search puts the
+  keyboard back up. (4) Push/pull reads "outside reference band" (1.41)
+  but no insight says so: the only balance insight is the neglected-muscle
+  one. (5) Catalogue data: "Ab Wheel Rollout" is tagged Barbell and
+  "Alternate Hammer Curl" has the pattern Horizontal pull.
+- **Not checked:** Arabic and light mode on this phone; starting a
+  workout or a timer (sound, notifications, lock screen); backup and
+  restore; TalkBack gestures (labels were read from the accessibility
+  tree only). One slip of mine: an extra Back press closed the app to the
+  launcher; I reopened it, no data involved.
+
 **Project skills, a Supabase review, and release 1.0.9+10, 2026-11-30.**
 Branch `chore/skills-security-release-2026-11-30`, on `main` after PRs
 #14 to #17. The owner asked to "apply all recommendations" from a look at
@@ -56,6 +182,7 @@ the skills catalogue at collectivebrain.de.
   exercises, and the rewritten Arabic catalogue. **Owner:** upload it to
   the closed track with release notes, which is also the "update
   mid-window" Google's refusal asks for (entry of 2026-11-22).
+  (Done 2026-12-01, see the entry above.)
 - **Checked:** gates clean; `flutter test` 1,272 passed, 2 skipped; the
   release build's own stripped-library check passed. **Not checked:** the
   release build on a phone (the debug build of the same code was walked

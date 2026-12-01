@@ -35,6 +35,7 @@ class InsightsSection extends ConsumerWidget {
     final frequency = ref.watch(workoutFrequencySeriesProvider(range));
     final muscles = ref.watch(muscleGroupSeriesProvider(range));
     final previousMuscles = ref.watch(previousMuscleGroupSeriesProvider(range));
+    final balance = ref.watch(balanceRatiosProvider(range));
     final WeightUnit unit = ref.watch(weightUnitControllerProvider);
     final Map<String, String> slugsById = ref.watch(exerciseSlugsByIdProvider);
 
@@ -42,7 +43,8 @@ class InsightsSection extends ConsumerWidget {
         volume.isLoading ||
         frequency.isLoading ||
         muscles.isLoading ||
-        previousMuscles.isLoading) {
+        previousMuscles.isLoading ||
+        balance.isLoading) {
       return const ProgressChartLoading();
     }
     Object? error;
@@ -52,6 +54,7 @@ class InsightsSection extends ConsumerWidget {
       frequency,
       muscles,
       previousMuscles,
+      balance,
     ]) {
       if (value.hasError) {
         error = value.error;
@@ -67,6 +70,7 @@ class InsightsSection extends ConsumerWidget {
           ref.invalidate(workoutFrequencySeriesProvider(range));
           ref.invalidate(muscleGroupSeriesProvider(range));
           ref.invalidate(previousMuscleGroupSeriesProvider(range));
+          ref.invalidate(balanceRatiosProvider(range));
         },
       );
     }
@@ -83,6 +87,7 @@ class InsightsSection extends ConsumerWidget {
       now: ref.watch(localNowProvider),
       rangeStart: ref.watch(progressSinceProvider(range)),
       firstWorkoutAt: ref.watch(firstWorkoutAtProvider).value,
+      balance: balance.value,
     );
     return Semantics(
       container: true,
@@ -185,6 +190,14 @@ class _InsightTile extends StatelessWidget {
       InsightKind.neglectedMuscle => (
           headline: l10n.progressInsightNeglectedHeadline(subjectName!),
           figure: l10n.progressInsightNeglectedFigure,
+        ),
+      InsightKind.balanceOff => (
+          headline:
+              l10n.progressInsightBalanceHeadline(insight.balanceSide!.name),
+          figure: l10n.progressInsightBalanceFigure(
+            insight.aheadSets!,
+            insight.behindSets!,
+          ),
         ),
     };
     final ThemeData theme = Theme.of(context);

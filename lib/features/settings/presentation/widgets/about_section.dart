@@ -23,6 +23,16 @@ class AboutSection extends StatelessWidget {
 
     return Column(
       children: <Widget>[
+        // Shown here because the section's subtitle promises it: until
+        // 2026-12-01 the number was only inside the licences page.
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(l10n.settingsVersionTitle),
+          trailing: Text(
+            kAppVersion,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
         ListTile(
           leading: const Icon(Icons.fitness_center_outlined),
           title: Text(l10n.settingsExerciseCreditsTitle),

@@ -419,6 +419,37 @@ void main() {
       await disposeApp(tester);
     });
 
+    testWidgets(
+        'closing an exercise sheet opened from a search does not bring the '
+        'keyboard back', (tester) async {
+      await pumpLibrary(tester);
+
+      await tester.enterText(find.byType(TextField), 'bench');
+      await tester.pump(AppDuration.inputDebounce);
+      await tester.pumpAndSettle();
+      final FocusNode field =
+          tester.widget<EditableText>(find.byType(EditableText)).focusNode;
+      expect(field.hasFocus, isTrue);
+
+      await tester.tap(find.text('Barbell Bench Press'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lie on bench, press bar.'), findsOneWidget);
+
+      // Close the sheet as the system Back button does.
+      final NavigatorState navigator =
+          tester.state<NavigatorState>(find.byType(Navigator).last);
+      navigator.pop();
+      await tester.pumpAndSettle();
+
+      // Seen on a phone on 2026-12-01: the modal route handed focus back to
+      // the search field on close, and the keyboard rose over the results.
+      expect(field.hasFocus, isFalse);
+      // The search itself is kept.
+      expect(find.text('bench'), findsOneWidget);
+
+      await disposeApp(tester);
+    });
+
     testWidgets('lists join with the English comma in English', (tester) async {
       // The Arabic comma used to be hardcoded for every language, so an
       // English card read "Barbell، Bodyweight" (seen on a real device).
