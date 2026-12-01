@@ -399,7 +399,7 @@ CURATION: list[Pick] = [
     Pick("Side Bridge", "antiRotation", "Side Plank", is_time_based=True),
     Pick("Dead Bug", "antiRotation"),
     Pick("Pallof Press", "antiRotation"),
-    Pick("Barbell Ab Rollout - On Knees", "antiRotation", "Ab Wheel Rollout"),
+    Pick("Barbell Ab Rollout - On Knees", "antiRotation", "Kneeling Barbell Rollout"),
     Pick("Ab Roller", "antiRotation"),
     Pick("Crunches", "other"),
     Pick("Sit-Up", "other"),
@@ -571,6 +571,19 @@ CURATION: list[Pick] = [
 ]
 
 
+# --- Renamed exercises -------------------------------------------------------
+# New display name -> the name the previous seed used. Ids are preserved by
+# display name, so without this a rename would mint a new id and leave a
+# user's logged history on the old row. The id, the media and the saved
+# video link follow the exercise. An entry is a no-op once the seed holds
+# the new name, and can be removed after that.
+RENAMED: dict[str, str] = {
+    # Upstream's "Barbell Ab Rollout - On Knees": photos, steps and the
+    # equipment are a barbell, but it was named after the ab wheel, which
+    # is "Ab Roller". Seen on a phone on 2026-12-01.
+    "Kneeling Barbell Rollout": "Ab Wheel Rollout",
+}
+
 # --- Extra aliases -----------------------------------------------------------
 # Other names for exercises already in the catalogue, keyed by display name.
 # Aliases are what Library search matches, and what both importers resolve a
@@ -583,6 +596,9 @@ CURATION: list[Pick] = [
 # ("quad focus", "lat focus") or a small change of angle names the same
 # exercise for tracking: history, PRs and estimated 1RM stay in one place.
 EXTRA_ALIASES: dict[str, list[str]] = {
+    # The wheel itself. Until 2026-12-01 "Ab Wheel Rollout" was the name of
+    # the kneeling barbell rollout (see RENAMED).
+    "Ab Roller": ["Ab Wheel Rollout", "Ab Wheel"],
     "Dumbbell Bench Press": ["Flat Dumbbell Press"],
     "Incline Dumbbell Press": ["Low Incline Dumbbell Press"],
     "Dumbbell Flyes": ["Dumbbell Fly"],
@@ -868,6 +884,11 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
         for e in old["exercises"]
     }
     old_media = {e["name"]: e.get("media", []) for e in old["exercises"]}
+    for new_name, old_name in RENAMED.items():
+        if old_name in old_ids and new_name not in old_ids:
+            old_ids[new_name] = old_ids[old_name]
+            old_videos[new_name] = old_videos[old_name]
+            old_media[new_name] = old_media[old_name]
 
     missing = [p.upstream for p in CURATION if p.upstream not in upstream_by_name]
     if missing:

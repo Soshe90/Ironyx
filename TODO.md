@@ -10,6 +10,62 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Fixes from the release walk, 2026-12-01.** Branch
+`fix/release-walk-2026-12-01`, on top of the docs for the 1.0.9 upload.
+The owner said "fix all one by one" for the five things the walk found
+(entry below). Four fixed, one was not a bug. **Not in the 1.0.9+10
+bundle**; they need a new release.
+
+1. **Settings storage note** (`settingsStorageNote`, en and ar): "never
+   leaves this device unless you export it yourself" sat under a cloud
+   backup card that uploads it. Now "stays on this device. It leaves only
+   when you export it or back it up to your account yourself". (The
+   Arabic already named the backup but not the export; both now name
+   both.)
+2. **About shows the version**: a Version row with `kAppVersion` (new
+   string `settingsVersionTitle`, en/ar). It was only inside the licences
+   page.
+3. **Keyboard came back** after closing an exercise sheet opened from the
+   Library search: the modal route handed focus back to the field.
+   `showExerciseDetailSheet` now drops focus first, for every screen that
+   opens it. Test written first and seen failing.
+4. **A balance insight** (`InsightKind.balanceOff`): when push/pull or
+   upper/lower is outside its band, an actionable insight names the side
+   ahead and the sets ("More pushing than pulling · 82 sets to 58"), and
+   opens the balance card. Needs 20 sets across the ratio (about one
+   session; reasoned, not measured) and a side to divide by, as the card
+   does. The bands moved to `progress/domain/balance_bands.dart` so card
+   and insight share them. **Found on the way:** 4 sets to 3 is 1.333,
+   which the card printed as "1.33" beside "outside reference band" for
+   a band ending at 1.33. Both now judge the ratio as printed (two
+   decimals). Strings en/ar; the Arabic ("تدفع أكثر مما تسحب") is mine,
+   not read by a native speaker.
+5. **Catalogue tags.** "Ab Wheel Rollout" (ex_040) was upstream's
+   "Barbell Ab Rollout - On Knees": photos, steps and equipment all a
+   barbell, only the name said wheel. Renamed **Kneeling Barbell
+   Rollout** (Arabic "دحرجة البار على الركبتين"), same id, photos and
+   video link, so logged sets stay on it; "Ab Wheel Rollout" and "Ab
+   Wheel" are now aliases of "Ab Roller", the real wheel. The seed builder
+   gained `RENAMED` (new name -> old) because it keeps ids by display name
+   and a plain rename would have minted a new id. Seed 24 -> 25. The
+   video link was chosen for the old name and is not re-checked.
+   **"Alternate Hammer Curl" as horizontal pull is not a bug:** every
+   biceps curl is filed as horizontal pull on purpose, so curls count as
+   pull sets in the balance. **Left for the owner:** batch 3 (2026-08-26)
+   filed its curls, dips, raises and triceps work as "other", so those 12
+   or so count on neither side, unlike the same movements elsewhere; the
+   entry of 2026-11-30 already lists "other" as a known limit.
+
+- **Checked:** gates clean; `flutter test` 1,283 passed, 2 skipped; new
+  tests for each fix (Settings, Library focus, seven balance-insight unit
+  cases and a tap-through widget test, the rename). `check_ar.py` flags
+  ex_040's slug change against HEAD, which is the intended rename; the
+  catalogue test that compares the Arabic files with the seed passes.
+  **Not checked:** on a phone; the Arabic of the new strings by a native
+  speaker; iOS.
+- Commits: one per fix, the docs here in the last one (fixes 1 to 4 went
+  in without their docs; this entry covers them).
+
 **Release 1.0.9+10 uploaded to Play, 2026-12-01.** The owner reported
 that the new release is uploaded in Play Console, after merging PR #18
 (`main` 7b0f6e3). The bundle is the one built on 2026-11-30
@@ -51,7 +107,7 @@ nothing in Settings was tapped. Evidence: 30 screenshots in
   strength changes; push/pull 82/58 = 1.41 and upper/lower 140/87 = 1.61;
   muscle shares sum to the 76,646 kg total and to 100%; training days sum
   to 11; 14 weeks in the 3-month range.
-- **Found, not fixed (owner to decide):** (1) the Settings footer, "Your
+- **Found** (fixed the same day, see the next entry): (1) the Settings footer, "Your
   training data never leaves this device unless you export it yourself"
   (`settingsStorageNote`), is shown unconditionally, also to a signed-in
   user who has uploaded a cloud backup; the Data heading says "stores

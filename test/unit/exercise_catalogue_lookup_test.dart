@@ -132,6 +132,25 @@ void main() {
       ];
     });
 
+    test(
+        'the kneeling barbell rollout kept its id when it lost the wheel '
+        'name, and the wheel is the Ab Roller', () {
+      // Renamed 2026-12-01: its photos, steps and equipment were always a
+      // barbell. A new id would have left logged sets on a stale row.
+      final Map<String, dynamic> rollout =
+          exercises.singleWhere((e) => e['id'] == 'ex_040');
+      expect(rollout['name'], 'Kneeling Barbell Rollout');
+      expect(rollout['slug'], 'kneeling-barbell-rollout');
+      expect(
+        (rollout['equipment'] as List<dynamic>)
+            .map((dynamic e) => (e as Map<String, dynamic>)['equipmentId']),
+        <String>['barbell'],
+      );
+      final Map<String, dynamic> wheel =
+          exercises.singleWhere((e) => e['name'] == 'Ab Roller');
+      expect(wheel['aliases'], contains('Ab Wheel Rollout'));
+    });
+
     test('no two exercises share a name or alias once normalized', () {
       // The builder refuses such a catalogue; this catches a hand edit.
       final Map<String, String> owner = <String, String>{};
