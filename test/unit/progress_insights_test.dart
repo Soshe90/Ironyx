@@ -435,4 +435,116 @@ void main() {
       );
     });
   });
+
+  group('training balance', () {
+    List<ProgressInsight> withBalance(BalanceRatios balance) =>
+        buildProgressInsights(
+          strengthChanges: const [],
+          volume: const [],
+          frequency: const [],
+          currentMuscleVolume: const [],
+          previousMuscleVolume: const [],
+          balance: balance,
+        );
+
+    test('push ahead of pull outside the band is named, with its sets', () {
+      // The phone's figures on 2026-12-01: 1.41 against a 1.33 ceiling.
+      final insights = withBalance(
+        const BalanceRatios(pushSets: 82, pullSets: 58, lowerSets: 87),
+      );
+      expect(insights, hasLength(1));
+      final insight = insights.single;
+      expect(insight.kind, InsightKind.balanceOff);
+      expect(insight.target, InsightTarget.balance);
+      expect(insight.severity, InsightSeverity.actionable);
+      expect(insight.balanceSide, BalanceSide.pushAhead);
+      expect(insight.aheadSets, 82);
+      expect(insight.behindSets, 58);
+    });
+
+    test('pull ahead of push is named the other way round', () {
+      final insight = withBalance(
+        const BalanceRatios(pushSets: 20, pullSets: 40, lowerSets: 40),
+      ).single;
+      expect(insight.balanceSide, BalanceSide.pullAhead);
+      expect(insight.aheadSets, 40);
+      expect(insight.behindSets, 20);
+    });
+
+    test('upper/lower is judged against its own, wider band', () {
+      // 1.8 would be "outside" on the push/pull band; here it is fine.
+      expect(
+        withBalance(
+          const BalanceRatios(pushSets: 45, pullSets: 45, lowerSets: 50),
+        ),
+        isEmpty,
+      );
+      // Above 2.0 the legs are behind.
+      final legsBehind = withBalance(
+        const BalanceRatios(pushSets: 50, pullSets: 50, lowerSets: 40),
+      ).single;
+      expect(legsBehind.balanceSide, BalanceSide.upperAhead);
+      expect(legsBehind.aheadSets, 100);
+      expect(legsBehind.behindSets, 40);
+      // Below 1.0 the upper body is.
+      final upperBehind = withBalance(
+        const BalanceRatios(pushSets: 15, pullSets: 15, lowerSets: 40),
+      ).single;
+      expect(upperBehind.balanceSide, BalanceSide.lowerAhead);
+    });
+
+    test('the band edges themselves are inside', () {
+      expect(
+        withBalance(
+          const BalanceRatios(pushSets: 30, pullSets: 40, lowerSets: 70),
+        ),
+        isEmpty,
+        reason: '0.75 push/pull and 1.0 upper/lower are on the band',
+      );
+      expect(
+        withBalance(
+          const BalanceRatios(pushSets: 40, pullSets: 30, lowerSets: 35),
+        ),
+        isEmpty,
+        reason: '1.33 push/pull and 2.0 upper/lower are on the band',
+      );
+    });
+
+    test('too few sets stay silent: one push day is not an imbalance', () {
+      expect(
+        withBalance(
+          const BalanceRatios(pushSets: 15, pullSets: 4, lowerSets: 10),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('a side with nothing to divide by stays silent, as the card does', () {
+      expect(
+        withBalance(
+          const BalanceRatios(pushSets: 30, pullSets: 0, lowerSets: 0),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('both ratios off gives two insights, and no balance gives none', () {
+      expect(
+        withBalance(
+          const BalanceRatios(pushSets: 60, pullSets: 20, lowerSets: 10),
+        ).map((i) => i.balanceSide),
+        [BalanceSide.pushAhead, BalanceSide.upperAhead],
+      );
+      expect(
+        buildProgressInsights(
+          strengthChanges: const [],
+          volume: const [],
+          frequency: const [],
+          currentMuscleVolume: const [],
+          previousMuscleVolume: const [],
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

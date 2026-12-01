@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_shimmer.dart';
 import '../../../library/domain/exercise_catalogue_l10n.dart';
+import '../../domain/balance_bands.dart';
 import '../../domain/progress_providers.dart';
 import '../../domain/progress_summaries.dart';
 import '../widgets/progress_charts.dart';
@@ -78,22 +79,8 @@ class VolumeSection extends ConsumerWidget {
   }
 }
 
-/// Reference band for push against pull, in sets: within a third of
-/// each other either way (0.75 is three sets to four, 1.33 four to three).
-const double _pushPullBandLow = 0.75;
-const double _pushPullBandHigh = 1.33;
-
-/// Reference band for upper against lower, in sets.
-///
-/// Not the push/pull band: the upper body is two kinds of movement
-/// (pushing and pulling) against one. At 1.0 the legs get as many sets as
-/// the whole upper body, which is an upper/lower split; at 2.0 they get as
-/// many as pushing or pulling alone, which is push/pull/legs. Both are
-/// ordinary programmes, so the band runs between them. Below it the upper
-/// body is behind, above it the legs are. Reasoned from how those splits
-/// divide their sets, not measured.
-const double _upperLowerBandLow = 1;
-const double _upperLowerBandHigh = 2;
+// The reference bands live in `domain/balance_bands.dart`, shared with
+// the insights.
 
 /// Right-hand end of the upper/lower gauge, so its band does not run to
 /// the edge of the track.
@@ -120,8 +107,8 @@ class BalanceSection extends ConsumerWidget {
                     ratio: b.pushPullRatio,
                     firstSets: b.pushSets,
                     secondSets: b.pullSets,
-                    bandLow: _pushPullBandLow,
-                    bandHigh: _pushPullBandHigh,
+                    bandLow: pushPullBandLow,
+                    bandHigh: pushPullBandHigh,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _RatioLine(
@@ -129,8 +116,8 @@ class BalanceSection extends ConsumerWidget {
                     ratio: b.upperLowerRatio,
                     firstSets: b.upperSets,
                     secondSets: b.lowerSets,
-                    bandLow: _upperLowerBandLow,
-                    bandHigh: _upperLowerBandHigh,
+                    bandLow: upperLowerBandLow,
+                    bandHigh: upperLowerBandHigh,
                     scaleMax: _upperLowerScaleMax,
                   ),
                 ],
@@ -211,7 +198,8 @@ class _RatioLine extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = context.l10n;
     final double? value = ratio;
-    final bool inBand = value != null && value >= bandLow && value <= bandHigh;
+    final bool inBand =
+        value != null && inBalanceBand(value, bandLow, bandHigh);
     final String status = value == null
         ? l10n.progressRatioInsufficient
         : inBand

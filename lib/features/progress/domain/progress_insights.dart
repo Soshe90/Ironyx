@@ -1,6 +1,7 @@
 import '../../../core/database/daos/workout_dao.dart';
 import '../../../core/formatters/date_formatters.dart';
 import '../../../core/formatters/week_start.dart';
+import 'balance_bands.dart';
 import 'consistency_calculators.dart';
 
 enum InsightSeverity { actionable, negative, positive }
@@ -12,7 +13,11 @@ enum InsightKind {
   consistencySlipping,
   volumeTrendingDown,
   neglectedMuscle,
+  balanceOff,
 }
+
+/// Which side of which ratio is ahead, for [InsightKind.balanceOff].
+enum BalanceSide { pushAhead, pullAhead, upperAhead, lowerAhead }
 
 enum InsightDirection { up, down }
 
@@ -32,6 +37,9 @@ class ProgressInsight {
     this.currentBestKg,
     this.averageSessionsPerWeek,
     this.sinceFirstSession = false,
+    this.balanceSide,
+    this.aheadSets,
+    this.behindSets,
   });
 
   final InsightSeverity severity;
@@ -51,6 +59,12 @@ class ProgressInsight {
   /// For a strength change: the comparison is with the lift's first
   /// session (see `StrengthChange.comparedWithFirstSession`).
   final bool sinceFirstSession;
+
+  /// For a balance insight: the side that is ahead, and the sets on it
+  /// and on the side behind.
+  final BalanceSide? balanceSide;
+  final int? aheadSets;
+  final int? behindSets;
 }
 
 /// Smallest change in a lift's estimated 1RM that the insights mention.
@@ -91,6 +105,7 @@ List<ProgressInsight> buildProgressInsights({
   DateTime? now,
   DateTime? rangeStart,
   DateTime? firstWorkoutAt,
+  BalanceRatios? balance,
 }) {
   final insights = <ProgressInsight>[];
   final DateTime currentWeek = DateFormatters.weekBucketStart(
@@ -245,6 +260,60 @@ List<ProgressInsight> buildProgressInsights({
         subjectId: group.muscleId,
         subjectName: group.muscleName,
       ),
+    );
+  }
+
+  // The balance card marks a ratio "outside reference band", and until
+  // 2026-12-01 no insight said so: push/pull at 1.41 (82 sets to 58) sat
+  // there unremarked on a real phone. Same bands as the card.
+  if (balance != null) {
+    void offBand({
+      required int first,
+      required int second,
+      required double low,
+      required double high,
+      required BalanceSide firstAhead,
+      required BalanceSide secondAhead,
+    }) {
+      if (second == 0 || first + second < minBalanceInsightSets) return;
+      final double ratio = first / second;
+      if (inBalanceBand(ratio, low, high)) return;
+      if (ratio > high) {
+        insights.add(ProgressInsight(
+          severity: InsightSeverity.actionable,
+          target: InsightTarget.balance,
+          kind: InsightKind.balanceOff,
+          balanceSide: firstAhead,
+          aheadSets: first,
+          behindSets: second,
+        ));
+      } else {
+        insights.add(ProgressInsight(
+          severity: InsightSeverity.actionable,
+          target: InsightTarget.balance,
+          kind: InsightKind.balanceOff,
+          balanceSide: secondAhead,
+          aheadSets: second,
+          behindSets: first,
+        ));
+      }
+    }
+
+    offBand(
+      first: balance.pushSets,
+      second: balance.pullSets,
+      low: pushPullBandLow,
+      high: pushPullBandHigh,
+      firstAhead: BalanceSide.pushAhead,
+      secondAhead: BalanceSide.pullAhead,
+    );
+    offBand(
+      first: balance.upperSets,
+      second: balance.lowerSets,
+      low: upperLowerBandLow,
+      high: upperLowerBandHigh,
+      firstAhead: BalanceSide.upperAhead,
+      secondAhead: BalanceSide.lowerAhead,
     );
   }
 

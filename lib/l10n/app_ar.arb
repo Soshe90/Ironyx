@@ -1098,6 +1098,8 @@
   "progressInsightNeglectedHeadline": "لم تحظَ عضلة {muscle} بالاهتمام الكافي",
   "@progressInsightNeglectedHeadline": { "placeholders": { "muscle": { "type": "String" } } },
   "progressInsightNeglectedFigure": "أقل من 10% من الحجم السابق",
+  "progressInsightBalanceHeadline": "{side, select, pushAhead{تدفع أكثر مما تسحب} pullAhead{تسحب أكثر مما تدفع} upperAhead{تمرّن الجزء العلوي أكثر من السفلي} lowerAhead{تمرّن الجزء السفلي أكثر من العلوي} other{تدريبك غير متوازن}}",
+  "progressInsightBalanceFigure": "{ahead, plural, =1{مجموعة واحدة مقابل {behind}} =2{مجموعتان مقابل {behind}} few{{ahead} مجموعات مقابل {behind}} other{{ahead} مجموعة مقابل {behind}}}",
   "progressInsightSubtitle": "{figure} · راجع قسم {target}",
   "@progressInsightSubtitle": { "placeholders": { "figure": { "type": "String" }, "target": { "type": "String" } } },
   "progressInsightSemantic": "{headline}. {figure}. راجع قسم {target}.",
