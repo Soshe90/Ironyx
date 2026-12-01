@@ -229,6 +229,40 @@ void main() {
     });
 
     testWidgets(
+        'About shows the version number, and the storage note names the '
+        'account backup as a way data leaves the device', (tester) async {
+      await pumpApp(
+        tester,
+        initialLocation: '/settings',
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Version'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      // The row is a plain label, the number beside it, no tap needed.
+      expect(find.text(kAppVersion), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.textContaining('stays on this device'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Seen on a signed-in phone with a cloud backup on 2026-12-01: the
+      // note said data "never leaves this device unless you export it",
+      // which the backup a few rows above contradicts.
+      expect(
+        find.textContaining('back it up to your account'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('never leaves'), findsNothing);
+    });
+
+    testWidgets(
         'About section shows the exercise-data credit and opens the '
         'license page', (tester) async {
       await pumpApp(
