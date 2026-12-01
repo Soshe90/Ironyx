@@ -61,8 +61,20 @@ bundle**; they need a new release.
   cases and a tap-through widget test, the rename). `check_ar.py` flags
   ex_040's slug change against HEAD, which is the intended rename; the
   catalogue test that compares the Arabic files with the seed passes.
-  **Not checked:** on a phone; the Arabic of the new strings by a native
-  speaker; iOS.
+  **Seen on a phone the same day** (owner's Samsung SM-N970F, debug copy
+  of e5d634a installed over the old one with `install -r`, Arabic, light,
+  signed in, the owner's own data; evidence in
+  `ironyx-phone-audit/2026-12-01-fixes`, 01 to 08): (1) the new storage
+  note and (2) the Version row reading 1.0.9 in Settings; (3) after
+  searching, opening a result and closing it with Back, the keyboard
+  stayed down and the search was kept; (5) seed 25 ran on real data:
+  "ab wheel" finds only the Ab Roller, "kneeling barbell" finds "دحرجة
+  البار على الركبتين" with the barbell tag and kneeling photos; (4) the
+  owner's data fires the new insight, "تدفع أكثر مما تسحب · 82 مجموعة
+  مقابل 58", and a tap lands on the balance card showing 1.41, 82 / 58.
+  Read only: nothing logged, edited or deleted. **Not checked:** English
+  on the phone; the Arabic of the new strings by a native speaker beyond
+  the owner seeing this pass; iOS.
 - Commits: one per fix, the docs here in the last one (fixes 1 to 4 went
   in without their docs; this entry covers them).
 
