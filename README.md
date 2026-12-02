@@ -34,7 +34,7 @@ confirmed by certificate fingerprint.)
 |---|---|---|
 | M0 | Repo, tooling, CI, ADRs | done |
 | M1 | Theme, router shell, shared widgets | done (teal brand — decision D3) |
-| M2 | Drift schema + Library (339 exercises: 335 public-domain, 4 written for the app; 34 barbell exercises added 2026-11-30; Single-Leg Hack Squat 2026-12-02; seed 26) | done |
+| M2 | Drift schema + Library (339 exercises: 335 public-domain, 4 written for the app; 34 barbell exercises added 2026-11-30; Single-Leg Hack Squat 2026-12-02; seed 27) | done |
 | M3 | Tracker: workouts, history, calendar, programs, XLSX/CSV import | done in code; real-device validation open |
 | M4 | Timer: wall-clock engine, presets, notifications, haptics, bundled sound cues | core done; cues confirmed on an emulator only; physical-device and iOS validation open |
 | M5 | Progress & analytics: insights, consistency, strength, RPE/rest | done |

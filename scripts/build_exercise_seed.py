@@ -769,6 +769,8 @@ ORIGINALS: list[Original] = [
         secondary=("glutes", "calves"),
         aliases=("One-Leg Hack Squat", "Unilateral Hack Squat"),
         is_unilateral=True,
+        # Owner's ChatGPT image, supplied 2026-12-02.
+        image_stem="single-leg-hack-squat",
         instructions=(
             "Set up in the hack squat machine with your back flat against "
             "the pad and your shoulders under the shoulder pads. Place one "
@@ -781,8 +783,8 @@ ORIGINALS: list[Original] = [
             "your back and hips on the pad, until your thigh is about "
             "parallel to the platform or as deep as you can control. Keep "
             "the knee in line with your toes.",
-            "Push through the whole foot, mostly the heel, to straighten "
-            "the leg as you breathe out.",
+            "Press up through the middle of the foot, keeping the heel "
+            "down, to straighten the leg as you breathe out.",
             "When the set is done, lock the safety handles, then switch legs "
             "and do the same number of repetitions with the other leg.",
         ),

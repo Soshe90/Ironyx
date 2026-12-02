@@ -10,15 +10,42 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Single-Leg Hack Squat pictures, 2026-12-02.** Same branch. **Not in
+the 1.0.9+10 bundle.** The owner supplied a ChatGPT infographic (two
+frames, start and bottom, with a title, captions, muscle callouts, a
+green arrow, form cues and a legend). Kept unmodified as
+`docs/asset-sources/single-leg-hack-squat.png` (SHA-256 and the tool, by
+the owner's statement since the pasted copy has no metadata, in
+`ASSETS-LICENSE.md`). `scripts/prepare_owner_images.py` gains what this
+kind of image needs: per-frame crops, erasing by measured shape, erasing
+the arrow by colour, refilling the two callouts that sat on the machine
+rails along the rails (plain inpainting left the rails ending in a square
+smudge), and padding with the frame's smoothed edge colour (repeating the
+edge pixels drew streaks). The six existing pictures come out byte for
+byte the same. The colour shading on the muscles stays, as on the other
+originals. Step 4 now says to press through the middle of the foot with
+the heel down, matching the picture's cue (owner's choice; English and
+Arabic). Seed 26 -> 27; the test of the originals' pictures now covers it.
+
+- **Checked:** gates clean; `flutter test` 1,284 passed, 2 skipped;
+  licence check 339 exercises, 678 images; `check_ar.py` OK. Both frames
+  looked at at the size and 16:9 crop the app uses: no text, callout or
+  arrow left; head and feet inside the box.
+- **Not checked:** not yet seen on the phone. The shoes carry a brand
+  logo as the tool drew them; left as is. The muscle shading marks the
+  glutes as primary, where the catalogue has them secondary (the legend
+  that said so is cropped out). ChatGPT's terms remain open, as for the
+  other originals.
+
 **Single-Leg Hack Squat added, 2026-12-02.** Owner's request; same
 branch `fix/release-walk-2026-12-01`. **Not in the 1.0.9+10 bundle.**
 free-exercise-db has no single-leg hack squat, so it is the fourth
 exercise written for the app (`ORIGINALS` in the seed builder): machine,
 knee-dominant, legs primary, glutes and calves secondary, one-sided, five
 steps of our own English and Arabic ("سكوات هاك بساق واحدة"), aliases
-"One-Leg Hack Squat" and "Unilateral Hack Squat". **No pictures**: it
-shows the no-picture fallback until the owner supplies an image (the
-route the other three originals took). It is a separate exercise, not an
+"One-Leg Hack Squat" and "Unilateral Hack Squat". **No pictures** at
+first: it showed the no-picture fallback. (Pictures added later the same
+day, seed 27; see the entry above.) It is a separate exercise, not an
 alias of Hack Squat, because one leg moves far less weight and sharing a
 row would drag down the two-leg PRs and 1RM trend. Seed 25 -> 26, ex_349,
 every existing id kept (builder run with `--reuse-images`; the seed diff
