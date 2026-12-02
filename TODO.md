@@ -40,7 +40,7 @@ Arabic). Seed 26 -> 27; the test of the originals' pictures now covers it.
   mid-foot cue. Read only: nothing logged or changed.
 - **Not checked:** English and dark mode on the phone, the zoomed
   picture view. The shoes carry a brand
-  logo as the tool drew them; left as is. The muscle shading marks the
+  logo as the tool drew them; left as is (owner's decision, 2026-12-02). The muscle shading marks the
   glutes as primary, where the catalogue has them secondary (the legend
   that said so is cropped out). ChatGPT's terms remain open, as for the
   other originals.
