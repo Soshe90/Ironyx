@@ -31,8 +31,16 @@ is the one new entry and the version).
   exercises, 676 images. `check_ar.py` flags the slug list of
   `exercise_instructions_ar_10.dart` against HEAD, which is the intended
   addition; the test comparing the Arabic files with the seed passes.
-- **Not checked:** not seen on a phone; the Arabic has not been read by a
-  native speaker. The last step's cue (lock the safety handles before
+- **Seen on a phone the same day** (owner's Samsung SM-N970F, debug copy
+  of 54d26dd installed over the old one with `install -r`, Arabic, light,
+  the owner's own data; evidence in
+  `ironyx-phone-audit/2026-12-02-single-leg-hack-squat`, 01 to 04): seed
+  26 ran on real data; Library search "hack" shows three exercises, the
+  new "سكوات هاك بساق واحدة" with the machine placeholder; its sheet shows
+  the legs, glutes/calves and machine tags, knee-dominant, and all five
+  Arabic steps without clipping. Read only: nothing logged or changed.
+- **Not checked:** English on the phone, logging a set on it; the Arabic
+  has not been read by a native speaker. The last step's cue (lock the safety handles before
   switching legs) and "use a much lighter load" are our own coaching
   advice, not from a source.
 
