@@ -328,6 +328,7 @@ const Map<String, String> kExerciseNamesAr = <String, String>{
   'behind-the-body-cable-curl': 'ثني الذراع بالكابل من خلف الجسم',
   'lean-in-lateral-raise': 'رفرفة جانبية مع الميل',
   'banded-hip-abduction': 'تبعيد الوركين بالحبل المطاطي',
+  'single-leg-hack-squat': 'سكوات هاك بساق واحدة',
   // Barbell additions, 2026-11-30.
   'power-clean': 'باور كلين',
   'hang-clean': 'هانغ كلين',

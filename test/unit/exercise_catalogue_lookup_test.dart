@@ -387,6 +387,34 @@ void main() {
       // And a programme name finds the exercise it is another name for.
       expect(await search('flat dumbbell'), contains('Dumbbell Bench Press'));
     });
+
+    test('the single-leg hack squat is its own one-sided exercise', () async {
+      final ExerciseDao dao = ExerciseDao(database);
+      final Map<String, String> lookup = await dao.exerciseIdsByLookupName();
+      final String? single = idByName['Single-Leg Hack Squat'];
+      expect(single, isNotNull);
+
+      for (final String name in <String>[
+        'Single-Leg Hack Squat',
+        'single leg hack squat',
+        'One-Leg Hack Squat',
+        'Unilateral Hack Squat',
+      ]) {
+        expect(lookup[normalizeExerciseName(name)], single, reason: name);
+      }
+      // Two-leg history stays on the two-leg machine exercise.
+      expect(
+          lookup[normalizeExerciseName('Hack Squat')], idByName['Hack Squat']);
+      expect(idByName['Hack Squat'], isNot(single));
+
+      final ExerciseDetail detail = (await dao.getWithDetails(single!))!;
+      expect(detail.exercise.isUnilateral, isTrue);
+      expect(
+        (await dao.searchByName('hack squat').first)
+            .map((s) => s.exercise.name),
+        containsAll(<String>['Hack Squat', 'Single-Leg Hack Squat']),
+      );
+    });
   });
 
   group('exerciseIdsByLookupName priority', () {

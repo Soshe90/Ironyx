@@ -754,6 +754,39 @@ ORIGINALS: list[Original] = [
             "Repeat for the prescribed number of repetitions.",
         ),
     ),
+    # Owner's request, 2026-12-02. Kept apart from Hack Squat rather than
+    # as an alias: one leg moves far less weight, so sharing a row would
+    # wreck the two-leg PRs and estimated 1RM trend.
+    Original(
+        name="Single-Leg Hack Squat",
+        pattern="kneeDominant",
+        category="strength",
+        difficulty="intermediate",
+        force="push",
+        mechanic="compound",
+        equipment="machine",
+        primary=("legs",),
+        secondary=("glutes", "calves"),
+        aliases=("One-Leg Hack Squat", "Unilateral Hack Squat"),
+        is_unilateral=True,
+        instructions=(
+            "Set up in the hack squat machine with your back flat against "
+            "the pad and your shoulders under the shoulder pads. Place one "
+            "foot in the middle of the platform and lift the other foot off "
+            "it, keeping it out of the way.",
+            "Release the safety handles and straighten the working leg "
+            "without locking the knee. Use a much lighter load than you "
+            "would on two legs.",
+            "Breathe in and lower yourself slowly by bending the knee, with "
+            "your back and hips on the pad, until your thigh is about "
+            "parallel to the platform or as deep as you can control. Keep "
+            "the knee in line with your toes.",
+            "Push through the whole foot, mostly the heel, to straighten "
+            "the leg as you breathe out.",
+            "When the set is done, lock the safety handles, then switch legs "
+            "and do the same number of repetitions with the other leg.",
+        ),
+    ),
 ]
 
 

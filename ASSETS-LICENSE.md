@@ -22,9 +22,9 @@ seed's `/` paths; fixed, and it now passes on both platforms.)
 dedication. No attribution required, no share-alike obligation, cleared
 for commercial redistribution.
 
-**Covers:** 335 of the 338 exercises in `assets/data/exercises_seed.json`
-(seed version 24; every one of them carries a
-`Public domain (Unlicense)` source record; the other three are ours, below) — their names, instructions,
+**Covers:** 335 of the 339 exercises in `assets/data/exercises_seed.json`
+(seed version 26; every one of them carries a
+`Public domain (Unlicense)` source record; the other four are ours, below) — their names, instructions,
 muscle and equipment classifications — and all 670 images in
 `assets/images/exercises/free_exercise_db/` (two per exercise).
 
@@ -54,10 +54,11 @@ the owner confirmed that setup on 2026-11-05.
 
 **Covers:** the exercises in `ORIGINALS` in `scripts/build_exercise_seed.py`:
 Behind-the-Body Cable Curl, Lean-In Lateral Raise and Banded Hip Abduction
-(added 2026-11-05, seed version 18). They are movements that appear in
+(added 2026-11-05, seed version 18), and Single-Leg Hack Squat (added
+2026-12-02, seed version 26, no pictures yet). They are movements that appear in
 programmes users import but that free-exercise-db does not have.
 
-**Images:** two frames (start and end) for each of the three, under
+**Images:** two frames (start and end) for each of the first three, under
 `assets/images/exercises/ironyx/`.
 
 Each comes from a single two-frame image the project owner generated on

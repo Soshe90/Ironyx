@@ -10,6 +10,32 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Single-Leg Hack Squat added, 2026-12-02.** Owner's request; same
+branch `fix/release-walk-2026-12-01`. **Not in the 1.0.9+10 bundle.**
+free-exercise-db has no single-leg hack squat, so it is the fourth
+exercise written for the app (`ORIGINALS` in the seed builder): machine,
+knee-dominant, legs primary, glutes and calves secondary, one-sided, five
+steps of our own English and Arabic ("سكوات هاك بساق واحدة"), aliases
+"One-Leg Hack Squat" and "Unilateral Hack Squat". **No pictures**: it
+shows the no-picture fallback until the owner supplies an image (the
+route the other three originals took). It is a separate exercise, not an
+alias of Hack Squat, because one leg moves far less weight and sharing a
+row would drag down the two-leg PRs and 1RM trend. Seed 25 -> 26, ex_349,
+every existing id kept (builder run with `--reuse-images`; the seed diff
+is the one new entry and the version).
+
+- **Checked:** gates clean; `flutter test` 1,284 passed, 2 skipped; a new
+  catalogue test: the name and both aliases resolve to the new exercise,
+  "Hack Squat" still resolves to the two-leg one, it is one-sided, and
+  Library search for "hack squat" finds both. Licence check: 339
+  exercises, 676 images. `check_ar.py` flags the slug list of
+  `exercise_instructions_ar_10.dart` against HEAD, which is the intended
+  addition; the test comparing the Arabic files with the seed passes.
+- **Not checked:** not seen on a phone; the Arabic has not been read by a
+  native speaker. The last step's cue (lock the safety handles before
+  switching legs) and "use a much lighter load" are our own coaching
+  advice, not from a source.
+
 **Fixes from the release walk, 2026-12-01.** Branch
 `fix/release-walk-2026-12-01`, on top of the docs for the 1.0.9 upload.
 The owner said "fix all one by one" for the five things the walk found
