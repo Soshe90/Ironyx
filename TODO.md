@@ -31,7 +31,15 @@ Arabic). Seed 26 -> 27; the test of the originals' pictures now covers it.
   licence check 339 exercises, 678 images; `check_ar.py` OK. Both frames
   looked at at the size and 16:9 crop the app uses: no text, callout or
   arrow left; head and feet inside the box.
-- **Not checked:** not yet seen on the phone. The shoes carry a brand
+- **Seen on a phone the same day** (owner's Samsung SM-N970F, debug copy
+  of 6bad95c installed with `install -r`, Arabic, light, the owner's own
+  data; same evidence folder, 05 to 10): seed 27 ran on real data; the
+  Library row shows the picture as its thumbnail; the sheet shows the
+  start and the end picture, whole figure inside the box, no text left,
+  announced as "وضعية البداية" and "وضعية النهاية"; step 4 reads the new
+  mid-foot cue. Read only: nothing logged or changed.
+- **Not checked:** English and dark mode on the phone, the zoomed
+  picture view. The shoes carry a brand
   logo as the tool drew them; left as is. The muscle shading marks the
   glutes as primary, where the catalogue has them secondary (the legend
   that said so is cropped out). ChatGPT's terms remain open, as for the
