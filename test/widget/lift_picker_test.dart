@@ -161,7 +161,7 @@ void main() {
       expect(find.textContaining('Lift number'), findsWidgets);
     });
 
-    testWidgets('a search with no match says only logged lifts are listed',
+    testWidgets('a search with no match says which lifts are listed',
         (tester) async {
       await open(tester, lifts(liftPickerSearchFrom + 1));
 
@@ -170,7 +170,9 @@ void main() {
 
       expect(find.text('No lift matches'), findsOneWidget);
       expect(
-        find.text('Only lifts you have logged are listed here.'),
+        find.text(
+            'A lift is listed here once you log a weighted set of 1 to 12 '
+            'reps.'),
         findsOneWidget,
       );
     });

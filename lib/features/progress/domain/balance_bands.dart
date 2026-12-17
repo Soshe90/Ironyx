@@ -21,7 +21,8 @@ const double pushPullBandHigh = 1.33;
 const double upperLowerBandLow = 1;
 const double upperLowerBandHigh = 2;
 
-/// Fewest sets, across both sides of a ratio, before an insight names it.
+/// Fewest sets, across both sides of a ratio, before it is judged: by an
+/// insight, and by the card, which called one push day "outside" the band.
 ///
 /// About one ordinary session. Below it a single workout decides the
 /// ratio: a push day logged alone would read as "more pushing than

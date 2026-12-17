@@ -12,6 +12,14 @@ void main() {
     expect(result.category, BmiCategory.overweight);
   });
 
+  test('the category goes with the figure as printed', () {
+    // 24.96 is shown as "25.0", which is not in the healthy range.
+    final result = calculateBmi(weightKg: 24.96 * 1.8 * 1.8, heightCm: 180);
+    expect(result!.category, BmiCategory.overweight);
+    final below = calculateBmi(weightKg: 24.94 * 1.8 * 1.8, heightCm: 180);
+    expect(below!.category, BmiCategory.healthy);
+  });
+
   test('returns null for missing or invalid measurements', () {
     expect(calculateBmi(weightKg: 80, heightCm: 0), isNull);
     expect(calculateBmi(weightKg: -1, heightCm: 180), isNull);

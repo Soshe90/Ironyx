@@ -10,6 +10,7 @@ import '../../../../core/database/database_providers.dart';
 import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
+import '../../../../core/services/clock.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -135,6 +136,13 @@ class RelativeStrengthSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final Map<String, String> slugsById = ref.watch(exerciseSlugsByIdProvider);
+    // The card used to disappear without a word a month after the last
+    // weigh-in. Someone who never logged a weight is not asked to here.
+    final bool stale = weighInIsStale(
+          ref.watch(progressLatestBodyMetricsProvider).value?.date,
+          now: ref.watch(localNowProvider),
+        ) &&
+        (ref.watch(strengthChangeProvider(range)).value?.isNotEmpty ?? false);
     return ref.watch(relativeStrengthsProvider(range)).when(
           // A supplement to the card above: nothing while it loads, rather
           // than a second shimmer.
@@ -148,7 +156,7 @@ class RelativeStrengthSection extends ConsumerWidget {
               onRetry: () => ref.invalidate(relativeStrengthsProvider(range)),
             ),
           ),
-          data: (rows) => rows.isEmpty
+          data: (rows) => rows.isEmpty && !stale
               ? const SizedBox.shrink()
               : Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -173,7 +181,9 @@ class RelativeStrengthSection extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          context.l10n.progressRelativeStrengthSubtitle,
+                          rows.isEmpty
+                              ? context.l10n.progressRelativeStrengthStale
+                              : context.l10n.progressRelativeStrengthSubtitle,
                           style: AppTypography.caption(Theme.of(context)),
                         ),
                         for (final row in rows.take(6))
@@ -512,12 +522,13 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
     );
   }
 
-  Widget _rangeEmpty(BuildContext context, Widget header) => ProgressChartCard(
+  Widget _rangeEmpty(BuildContext context, Widget header, String message) =>
+      ProgressChartCard(
         header: header,
         child: EmptyState(
           icon: Icons.show_chart,
           title: context.l10n.metricNoDataYet,
-          message: context.l10n.progressExerciseRangeEmpty,
+          message: message,
         ),
       );
 
@@ -537,7 +548,13 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
             onRetry: () => ref.invalidate(oneRmSeriesProvider(selected, range)),
           ),
           data: (points) {
-            if (points.isEmpty) return _rangeEmpty(context, header);
+            if (points.isEmpty) {
+              return _rangeEmpty(
+                context,
+                header,
+                l10n.progressOneRmRangeEmpty,
+              );
+            }
 
             // The DAO returns newest first; charts read left to right.
             final List<OneRMSeriesPoint> ordered = points.reversed.toList();
@@ -557,11 +574,19 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
                     UnitFormatters.estimate(first, unit, l10n),
                     ordered.length,
                   )
-                : l10n.progressOneRmMonthlyTrend(
-                    '${monthlySlope >= 0 ? '+' : ''}'
-                    '${UnitFormatters.weightRate(monthlySlope, unit, l10n)}',
-                    ordered.length,
-                  );
+                // "+0.0 kg/month" (or "-0.0") is no change.
+                : _rateDirection(monthlySlope, unit, l10n) ==
+                        TrendDirection.flat
+                    ? l10n.progressOneRmSteady(ordered.length)
+                    : l10n.progressOneRmMonthlyTrend(
+                        UnitFormatters.weightRate(
+                          monthlySlope,
+                          unit,
+                          l10n,
+                          signed: true,
+                        ),
+                        ordered.length,
+                      );
             // The badge points the way the caption beside it does. Taken
             // from the first and the latest session alone, one light day
             // at the end showed a down arrow next to "+2.0 kg/month".
@@ -615,7 +640,13 @@ class _LiftChartSectionState extends ConsumerState<LiftChartSection> {
                 ref.invalidate(sessionVolumeLoadProvider(selected, range)),
           ),
           data: (sessions) {
-            if (sessions.isEmpty) return _rangeEmpty(context, header);
+            if (sessions.isEmpty) {
+              return _rangeEmpty(
+                context,
+                header,
+                l10n.progressExerciseRangeEmpty,
+              );
+            }
 
             // Oldest first from the DAO, which is the order a chart wants;
             // the headline is the newest session.

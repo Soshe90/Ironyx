@@ -23,6 +23,11 @@ void main() {
           '${lri}101 kg$pdi');
       expect(
           UnitFormatters.weightRate(-2, WeightUnit.kg, ar), '$lri-2.0 kg$pdi');
+      // The plus inside the isolate too, or Arabic shows "5.5 kg+".
+      expect(
+        UnitFormatters.weightRate(5.5, WeightUnit.kg, ar, signed: true),
+        '$lri+5.5 kg$pdi',
+      );
     });
 
     test('a bare number needs no isolate', () {

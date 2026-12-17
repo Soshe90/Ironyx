@@ -13,6 +13,7 @@ import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/section_header.dart';
@@ -81,17 +82,34 @@ class BodyMetricsSection extends ConsumerWidget {
       ),
       data: (entries) {
         if (entries.isEmpty) {
+          // "No measurements yet" only when there are none at all; older
+          // ones than the range are said to exist, and linked to.
+          final bool older =
+              ref.watch(progressLatestBodyMetricsProvider).value != null;
           // EmptyState's own action, as every other empty card uses, rather
           // than a second button laid out beside it.
           return AppCard(
-            child: EmptyState(
-              icon: Icons.monitor_weight_outlined,
-              title: context.l10n.progressNoMeasurementsTitle,
-              message: range == ProgressRange.all
-                  ? context.l10n.progressNoMeasurementsMessage
-                  : context.l10n.progressNoMeasurementsInRange(range.name),
-              actionLabel: context.l10n.progressLogMeasurement,
-              onAction: () => showBodyMetricEditor(context, ref, unit: unit),
+            child: Column(
+              children: <Widget>[
+                EmptyState(
+                  icon: Icons.monitor_weight_outlined,
+                  title: older
+                      ? context.l10n.progressNoRecentMeasurementsTitle
+                      : context.l10n.progressNoMeasurementsTitle,
+                  message: older
+                      ? context.l10n.progressNoMeasurementsInRange(range.name)
+                      : context.l10n.progressNoMeasurementsMessage,
+                  actionLabel: context.l10n.progressLogMeasurement,
+                  onAction: () =>
+                      showBodyMetricEditor(context, ref, unit: unit),
+                ),
+                if (older)
+                  TextButton(
+                    onPressed: () =>
+                        context.pushNamed(Routes.bodyMetricsHistoryName),
+                    child: Text(context.l10n.progressOpenMeasurements),
+                  ),
+              ],
             ),
           );
         }
@@ -155,6 +173,15 @@ class BodyMetricsSection extends ConsumerWidget {
                     )
                   : const SizedBox.shrink(),
             ),
+            if (bmi != null &&
+                (bmi.category == BmiCategory.overweight ||
+                    bmi.category == BmiCategory.obesity)) ...<Widget>[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                context.l10n.progressBmiNote,
+                style: AppTypography.caption(Theme.of(context)),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             for (final BodyMetrics entry in shown)
               BodyMetricTile(entry: entry, unit: unit),

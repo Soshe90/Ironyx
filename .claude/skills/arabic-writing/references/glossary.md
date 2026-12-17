@@ -73,8 +73,11 @@ is not here, check how `exercise_instructions_ar_*.dart` already says it
 |---|---|
 | rep / reps | التكرار / التكرارات |
 | set | المجموعة |
-| one-rep max (estimated) | أقصى تكرار تقديري (short) / الوزن التقديري لأقصى تكرار واحد (long) |
+| one-rep max (estimated) | أقصى وزن تقديري (short) / الوزن التقديري لأقصى تكرار واحد (long) |
 | volume | الحجم التدريبي |
+| date range / period | الفترة (keep النطاق for rep ranges and bands) |
+| rest between sets | الراحة (not الاستشفاء, which is between sessions) |
+| weighted sets | مجموعات بأوزان (not موزونة, "balanced") |
 | warm-up / cool-down | الإحماء / التهدئة |
 | spotter | مراقب / زميل يناولك البار |
 | range of motion | مدى الحركة |

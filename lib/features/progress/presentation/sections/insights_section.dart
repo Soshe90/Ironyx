@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../library/domain/exercise_catalogue_l10n.dart';
 import '../../domain/progress_insights.dart';
 import '../../domain/progress_providers.dart';
+import '../../domain/progress_summaries.dart';
 import '../widgets/progress_charts.dart';
 import '../widgets/progress_visuals.dart';
 
@@ -103,7 +104,14 @@ class InsightsSection extends ConsumerWidget {
             const SizedBox(height: AppSpacing.xs),
             if (insights.isEmpty)
               Text(
-                context.l10n.progressInsightsEmpty,
+                _emptyMessage(
+                  context.l10n,
+                  workouts: summarizeWeeklyFrequency(
+                    frequency.value ?? const [],
+                  ).workouts,
+                  firstWorkoutAt: ref.watch(firstWorkoutAtProvider).value,
+                  now: ref.watch(localNowProvider),
+                ),
                 style: AppTypography.caption(Theme.of(context)),
               )
             else
@@ -138,6 +146,20 @@ class InsightsSection extends ConsumerWidget {
   }
 }
 
+/// Why there are no insights: nothing trained in the range, too short a
+/// history, or a history with nothing to flag in it.
+String _emptyMessage(
+  AppLocalizations l10n, {
+  required int workouts,
+  required DateTime? firstWorkoutAt,
+  required DateTime now,
+}) {
+  if (workouts == 0) return l10n.progressInsightsNoWorkouts;
+  final bool enough = firstWorkoutAt != null &&
+      now.difference(firstWorkoutAt).inDays >= insightHistoryDays;
+  return enough ? l10n.progressInsightsQuiet : l10n.progressInsightsEmpty;
+}
+
 class _InsightTile extends StatelessWidget {
   const _InsightTile({
     required this.insight,
@@ -161,6 +183,7 @@ class _InsightTile extends StatelessWidget {
     final String target = switch (insight.target) {
       InsightTarget.strength => l10n.progressInsightTargetStrength,
       InsightTarget.volume => l10n.progressInsightTargetVolume,
+      InsightTarget.muscles => l10n.progressInsightTargetMuscles,
       InsightTarget.consistency => l10n.progressInsightTargetConsistency,
       InsightTarget.balance => l10n.progressInsightTargetBalance,
     };

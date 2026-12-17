@@ -619,7 +619,11 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
         $whereSince
         $whereUntil
       GROUP BY m.id, m.display_name
-      HAVING total_volume_kg > 0
+      -- The sum spelled out, not its alias: `workouts_table` has a column
+      -- called total_volume_kg, and HAVING takes the column first. It read
+      -- one arbitrary workout's total, so a group whose picked workout was
+      -- bodyweight only (total 0) vanished from the chart.
+      HAVING SUM($kSqlSetVolume) > 0
       ORDER BY total_volume_kg DESC
       ''',
       variables: [

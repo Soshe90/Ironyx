@@ -10,6 +10,47 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Progress tab review fixed, 2026-12-17.** Branch
+`fix/progress-review-2026-12-17`, on top of PR 21's branch, uncommitted when
+written. **Not in the 1.0.9+10 bundle.**
+
+- **The whole tab was hidden from some people.** "Nothing logged" was asked
+  of `loggedExercisesProvider`, which lists only lifts with a weighted set of
+  1 to 12 reps. Twelve weeks of push-ups, or of 15-rep sets, read "Log your
+  first workout". It now asks `firstWorkoutAtProvider`.
+- **A muscle group could vanish** from "Volume by muscle group":
+  `HAVING total_volume_kg > 0` read `workouts_table`'s column of that name,
+  from one workout SQLite picked, not the sum. A bodyweight-only workout
+  there dropped the group, and could set off a false "far less volume" insight.
+- **Text that was untrue:** the empty insights card (three messages now: no
+  workouts, short history, nothing to flag), the empty 1RM chart, the lift
+  picker's rule, "PRs" (now "PR workouts"), "Most trained" (it ranks by
+  kilograms; the share is shown), body fat "over time", and "No measurements
+  yet" when there are older ones (now linked).
+- **Behaviour:** an insight about a muscle opens the muscle card; the balance
+  card says which side is ahead and does not judge under 20 sets, as the
+  insight already did; weekly volume's headline is a weekly average, over the
+  same weeks as sessions per week; relative strength says when the weigh-in
+  is over 30 days old; BMI's category follows the printed figure, with a note
+  about muscle; a rate that prints as 0.0 is "No change".
+- **Arabic:** one name for each form of the estimated 1RM, "الفترة" for the
+  date range, "الجهد والراحة", and "+5.5 kg" no longer shows as "5.5 kg+".
+- **Checked:** gates clean; `flutter test` 1,348 passed, 2 skipped; the page
+  rendered in English and Arabic (dark, substitute font) and read through.
+- **Seen on a phone the same day** (owner's SM-N970F, debug build, Arabic,
+  light, real data of 13 workouts; evidence in
+  `ironyx-phone-audit/2026-12-17-progress-review`, 01 to 21): the whole tab
+  under 3 months, the top and the body card under 2 weeks, the balance
+  insight's tap, and the volume and balance help. Nothing cut off. It showed
+  one thing to explain: 12,614 kg a week beside "7 of 14 weeks", because the
+  average starts at the first workout; the volume help now says so.
+- **Not checked:** the two bugs on a phone (the owner's data does not set
+  them off; tests cover both); English or dark on a phone; a native reader
+  other than the owner.
+- **Left as it is:** a lift's first session still counts as a record, as in
+  history (the 1RM explainer says so now); weighted pull-ups count only the
+  added weight in relative strength (explained, not changed).
+
 **Every finding of the exercise review fixed, 2026-12-17.** Branch
 `fix/exercise-review-2026-12-17`, on top of the branch of PR 20, uncommitted
 when written. **Not in the 1.0.9+10 bundle.** All 339 exercises were read in

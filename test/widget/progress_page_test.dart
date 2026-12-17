@@ -191,15 +191,18 @@ void main() {
       // Body metrics weren't seeded, so its empty state is expected — but
       // the 1RM, weekly-volume, frequency and muscle-group charts all have
       // data and must not fall back to their own empty states.
-      expect(find.text('Complete weighted sets to see strength trends.'),
-          findsNothing);
+      expect(
+        find.text("Log a weighted set of 1 to 12 reps to see a lift's strength "
+            'trend.'),
+        findsNothing,
+      );
       expect(find.text('Complete a workout to see volume.'), findsNothing);
       expect(
         find.text('Complete workouts to see your weekly frequency.'),
         findsNothing,
       );
       expect(
-        find.text('Complete a workout to see your muscle-group split.'),
+        find.textContaining('Bodyweight sets have no weight to add up'),
         findsNothing,
       );
 
@@ -250,7 +253,7 @@ void main() {
       final frequencyChart =
           tester.widget<BarChart>(find.byType(BarChart).at(1));
       expect(volumeChart.data.barGroups.length, greaterThanOrEqualTo(13));
-      expect(find.textContaining('active week'), findsOneWidget);
+      expect(find.textContaining('Weighted sets in 13 of'), findsOneWidget);
       expect(find.textContaining('trained in'), findsOneWidget);
 
       // Every rod is a real weekly bucket, and the bars were narrowed to fit
@@ -386,7 +389,11 @@ void main() {
       expect(find.text('Training balance'), findsOneWidget);
       expect(find.text('Rep-range distribution'), findsOneWidget);
       expect(find.text('Training days'), findsOneWidget);
-      expect(find.textContaining('/month'), findsOneWidget);
+      // Barbell Row, the same 20 kg in all thirteen sessions.
+      expect(
+        find.text('No change · 13 sessions in this period'),
+        findsOneWidget,
+      );
       // Rest shares a card with effort now, behind its switch.
       await tester.tap(find.text('Rest'));
       await tester.pumpAndSettle();

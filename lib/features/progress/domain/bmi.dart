@@ -20,7 +20,12 @@ BmiResult? calculateBmi({required double weightKg, required double heightCm}) {
   final heightM = heightCm / 100;
   final value = weightKg / (heightM * heightM);
   if (!value.isFinite) return null;
-  return BmiResult(value: value, category: bmiCategory(value));
+  // Judged on the figure as printed, to one decimal: 24.96 is shown as
+  // "25.0", which is not in the healthy range.
+  return BmiResult(
+    value: value,
+    category: bmiCategory((value * 10).round() / 10),
+  );
 }
 
 BmiCategory bmiCategory(double value) => switch (value) {

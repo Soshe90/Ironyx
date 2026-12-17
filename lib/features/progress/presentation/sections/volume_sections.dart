@@ -9,6 +9,7 @@ import '../../../../core/database/daos/workout_dao.dart';
 import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
+import '../../../../core/services/clock.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -17,6 +18,8 @@ import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/loading_shimmer.dart';
 import '../../../library/domain/exercise_catalogue_l10n.dart';
 import '../../domain/balance_bands.dart';
+import '../../domain/consistency_calculators.dart';
+import '../../domain/progress_insights.dart';
 import '../../domain/progress_providers.dart';
 import '../../domain/progress_summaries.dart';
 import '../widgets/progress_charts.dart';
@@ -50,8 +53,23 @@ class VolumeSection extends ConsumerWidget {
         final (:double totalKg, :int activeWeeks) =
             summarizeWeeklyVolume(points);
 
+        // A week's volume under "Weekly volume". The range's total stood
+        // here, repeating the summary card and reading as one week's.
+        // Divided by the same weeks as the sessions-per-week average.
+        final double? elapsed = elapsedTrainingWeeks(
+          weeks: ref.watch(workoutFrequencySeriesProvider(range)).value ??
+              const <WorkoutFrequency>[],
+          rangeDays: range.days,
+          now: ref.watch(localNowProvider),
+          firstWorkoutAt: ref.watch(firstWorkoutAtProvider).value,
+        );
+
         return ProgressChartCard(
-          headline: UnitFormatters.volume(totalKg, unit, context.l10n),
+          headline: context.l10n.progressAveragePerWeek(
+            elapsed == null
+                ? '—'
+                : UnitFormatters.volume(totalKg / elapsed, unit, context.l10n),
+          ),
           caption: context.l10n.progressVolumeActiveWeeks(
             activeWeeks,
             points.length,
@@ -109,6 +127,8 @@ class BalanceSection extends ConsumerWidget {
                     secondSets: b.pullSets,
                     bandLow: pushPullBandLow,
                     bandHigh: pushPullBandHigh,
+                    aboveBand: BalanceSide.pushAhead,
+                    belowBand: BalanceSide.pullAhead,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   _RatioLine(
@@ -118,6 +138,8 @@ class BalanceSection extends ConsumerWidget {
                     secondSets: b.lowerSets,
                     bandLow: upperLowerBandLow,
                     bandHigh: upperLowerBandHigh,
+                    aboveBand: BalanceSide.upperAhead,
+                    belowBand: BalanceSide.lowerAhead,
                     scaleMax: _upperLowerScaleMax,
                   ),
                 ],
@@ -181,6 +203,8 @@ class _RatioLine extends StatelessWidget {
     required this.secondSets,
     required this.bandLow,
     required this.bandHigh,
+    required this.aboveBand,
+    required this.belowBand,
     this.scaleMax = 2,
   });
   final String label;
@@ -191,6 +215,10 @@ class _RatioLine extends StatelessWidget {
   final int secondSets;
   final double bandLow;
   final double bandHigh;
+
+  /// The side that is ahead when the ratio is above the band, and below.
+  final BalanceSide aboveBand;
+  final BalanceSide belowBand;
   final double scaleMax;
 
   @override
@@ -198,13 +226,15 @@ class _RatioLine extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final AppLocalizations l10n = context.l10n;
     final double? value = ratio;
-    final bool inBand =
-        value != null && inBalanceBand(value, bandLow, bandHigh);
     final String status = value == null
         ? l10n.progressRatioInsufficient
-        : inBand
-            ? l10n.progressRatioBalanced
-            : l10n.progressRatioOutsideBand;
+        : firstSets + secondSets < minBalanceInsightSets
+            ? l10n.progressRatioTooFewSets
+            : inBalanceBand(value, bandLow, bandHigh)
+                ? l10n.progressRatioBalanced
+                : l10n.progressRatioAhead(
+                    (value > bandHigh ? aboveBand : belowBand).name,
+                  );
     final String? formattedRatio =
         value == null ? null : UnitFormatters.ratio(value);
     // What was divided, in words: a ratio of 1.50 is three sets to two as
@@ -353,12 +383,12 @@ class _MuscleGroupSectionState extends ConsumerState<MuscleGroupSection> {
 
         return ProgressChartCard(
           headline: nameOf(shown),
-          caption: shownIndex == 0
-              ? context.l10n.progressMostTrained(shownVolume)
-              : context.l10n.progressMuscleShare(
-                  shownVolume,
-                  total <= 0 ? 0 : (shown.totalVolumeKg / total * 100).round(),
-                ),
+          // Not "most trained": ranked by kilograms, so legs nearly always
+          // lead, whatever was trained most.
+          caption: context.l10n.progressMuscleShare(
+            shownVolume,
+            total <= 0 ? 0 : (shown.totalVolumeKg / total * 100).round(),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

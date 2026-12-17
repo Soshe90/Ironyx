@@ -215,6 +215,25 @@ double? averageSessionsPerWeek({
   required DateTime now,
   DateTime? firstWorkoutAt,
 }) {
+  final double? elapsed = elapsedTrainingWeeks(
+    weeks: weeks,
+    rangeDays: rangeDays,
+    now: now,
+    firstWorkoutAt: firstWorkoutAt,
+  );
+  if (elapsed == null) return null;
+  return weeks.fold<int>(0, (sum, w) => sum + w.workoutCount) / elapsed;
+}
+
+/// The weeks [averageSessionsPerWeek] divides by, so that the average
+/// weekly volume is over the same stretch of time. At least one; null when
+/// there is nothing to average.
+double? elapsedTrainingWeeks({
+  required List<WorkoutFrequency> weeks,
+  required int? rangeDays,
+  required DateTime now,
+  DateTime? firstWorkoutAt,
+}) {
   final int firstActive = weeks.indexWhere((w) => w.workoutCount > 0);
   if (firstActive == -1) {
     final bool aBreak = rangeDays != null &&
@@ -222,9 +241,8 @@ double? averageSessionsPerWeek({
           rangeStart: now.subtract(Duration(days: rangeDays)),
           firstWorkoutAt: firstWorkoutAt,
         );
-    return aBreak ? 0 : null;
+    return aBreak ? rangeDays / DateTime.daysPerWeek : null;
   }
-  final int total = weeks.fold(0, (sum, w) => sum + w.workoutCount);
   final bool wholeRange = rangeDays != null &&
       (firstActive == 0 ||
           trainedBeforeRange(
@@ -235,7 +253,7 @@ double? averageSessionsPerWeek({
       ? rangeDays / DateTime.daysPerWeek
       : now.difference(weeks[firstActive].weekStart).inMinutes /
           (Duration.minutesPerDay * DateTime.daysPerWeek);
-  return total / (elapsedWeeks < 1 ? 1 : elapsedWeeks);
+  return elapsedWeeks < 1 ? 1 : elapsedWeeks;
 }
 
 /// Whether training began before the range, so the range's weeks with

@@ -336,15 +336,15 @@ void main() {
       await disposeApp(tester);
     });
 
-    testWidgets('about a neglected group opens the balance card',
+    testWidgets('about a neglected group opens the muscle-group card',
         (tester) async {
       await pumpProgress(tester);
 
       await tapInPage(tester, insight('Legs: far less volume than before'));
-      // The balance card is inside the Volume chapter, well below its top.
+      // Not the balance card, which says nothing about one group.
       expect(activeChapter(tester), 'volume');
       expect(
-        tester.getTopLeft(find.text('Training balance')).dy,
+        tester.getTopLeft(find.text('Volume by muscle group')).dy,
         lessThan(400),
       );
       await disposeApp(tester);

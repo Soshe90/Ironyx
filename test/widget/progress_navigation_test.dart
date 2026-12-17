@@ -655,11 +655,15 @@ void main() {
       expect(tester.widget<ShareBarRow>(back).selected, isTrue);
       expect(tester.widget<ShareBarRow>(chest).selected, isFalse);
       final Finder card = cardOf(chest);
+      // By kilograms, so its share is stated, not that it was trained most.
       expect(
         find.descendant(
-            of: card, matching: find.textContaining('Most trained')),
+          of: card,
+          matching: find.text('4,260 kg · 58% of volume'),
+        ),
         findsOneWidget,
       );
+      expect(find.textContaining('Most trained'), findsNothing);
 
       await tester.tap(chest);
       await settle(tester);
