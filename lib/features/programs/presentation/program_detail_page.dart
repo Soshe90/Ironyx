@@ -212,6 +212,7 @@ class _ProgramDetailBody extends ConsumerWidget {
           targetSets: exercise.targetSets,
           isTimeBased: exercise.isTimeBased,
           supersetGroupId: exercise.supersetGroupId,
+          targetReps: exercise.targetReps,
         ),
     ]);
     if (context.mounted) {
@@ -258,11 +259,14 @@ class _DayCard extends StatelessWidget {
                     color: scheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  child: Text(
-                    '$position',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurfaceVariant,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$position',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
@@ -317,7 +321,7 @@ class _DayCard extends StatelessWidget {
               _DayExerciseLine(
                 exercise: day.exercises[i],
                 label: labels[i],
-                isRunStart: day.exercises[i].supersetGroupId != null &&
+                isRunStart: labels[i] != null &&
                     (i == 0 ||
                         day.exercises[i - 1].supersetGroupId !=
                             day.exercises[i].supersetGroupId),
@@ -427,11 +431,14 @@ class _DaySupersetChip extends StatelessWidget {
         color: scheme.secondaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: scheme.onSecondaryContainer,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: scheme.onSecondaryContainer,
+          ),
         ),
       ),
     );

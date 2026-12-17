@@ -12,6 +12,15 @@ abstract class WorkoutDraft with _$WorkoutDraft {
     required String id,
     required DateTime startedAt,
     required List<DraftExercise> exercises,
+
+    /// How long a saved workout lasted, while it is being edited. Null when
+    /// none was recorded, and always null for a workout still open, whose
+    /// duration is only known when it is finished.
+    int? durationSeconds,
+
+    /// False while a saved workout being edited has only the date its import
+    /// gave it; see `Workout.hasRecordedTime`.
+    @Default(true) bool hasRecordedTime,
   }) = _WorkoutDraft;
 }
 
@@ -33,11 +42,17 @@ abstract class DraftExercise with _$DraftExercise {
     /// Groups consecutive exercises into a superset. Null means standalone;
     /// exercises sharing a non-null value are performed back-to-back.
     String? supersetGroupId,
+
+    /// The reps its program asks for, as written there ("8-12"). Null for an
+    /// exercise added by hand, or with no target.
+    String? targetReps,
   }) = _DraftExercise;
 }
 
 @freezed
 abstract class DraftSet with _$DraftSet {
+  const DraftSet._();
+
   const factory DraftSet({
     required String id,
     @Default(0) double weightKg,
@@ -48,6 +63,10 @@ abstract class DraftSet with _$DraftSet {
     int? restSeconds,
     int? durationSeconds,
   }) = _DraftSet;
+
+  /// Whether the set holds any reps or held time: work that can be done.
+  /// A weight alone is not, it is the bar loaded for a set to come.
+  bool get hasWork => reps > 0 || (durationSeconds ?? 0) > 0;
 }
 
 /// A single exercise to preload when starting a workout from a template.
@@ -62,6 +81,7 @@ class TemplateExerciseInput {
     required this.targetSets,
     this.isTimeBased = false,
     this.supersetGroupId,
+    this.targetReps,
   });
 
   final String exerciseId;
@@ -75,4 +95,7 @@ class TemplateExerciseInput {
 
   /// Superset group, copied through to the preloaded [DraftExercise].
   final String? supersetGroupId;
+
+  /// The program's rep target, copied through to the [DraftExercise].
+  final String? targetReps;
 }

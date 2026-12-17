@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'core/error_reporting.dart';
 import 'core/l10n/locale_controller.dart';
@@ -47,6 +48,11 @@ class _IronyxAppState extends ConsumerState<IronyxApp> {
   @override
   void initState() {
     super.initState();
+    // Western digits in every date, as everywhere else in the app. Flutter's
+    // own date picker formats through `intl`, whose Arabic default is
+    // Arabic-Indic: its heading read "٣ ديسمبر" over a grid of 1, 2, 3 (seen
+    // on the phone, 2026-12-17). Set before the first localization loads.
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
     // Opens the new-password screen when a reset link is followed. Read on the
     // first frame so the service is already listening when the SDK hands over
     // the deep link; the pending flag covers a link that got there first.

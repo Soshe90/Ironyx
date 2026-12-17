@@ -79,8 +79,11 @@ void main() {
     await openWorkout(tester);
 
     await tester.enterText(repsField(1), '8');
-    // No pump past the 300 ms debounce: Finish straight away.
+    // No pump past the 300 ms debounce: Finish straight away. The set was
+    // not ticked, so Finish asks about it first.
     await tester.tap(find.text('Finish workout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tick and finish'));
     await tester.pumpAndSettle();
 
     expect(find.byType(ActiveWorkoutPage), findsNothing);
@@ -114,6 +117,9 @@ void main() {
       'a double-tapped Finish saves once, pops once and reports success',
       (tester) async {
     await openWorkout(tester);
+    await tester.enterText(repsField(1), '8');
+    await tester.tap(find.bySemanticsLabel('Set 1 complete'));
+    await tester.pumpAndSettle();
 
     // Two taps inside one frame: the second lands before the button has
     // rebuilt as disabled.
@@ -138,7 +144,7 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('editing a saved workout keeps reps typed just before Save',
+  testWidgets('editing a saved workout keeps reps typed just before Done',
       (tester) async {
     final DateTime start = DateTime.now().subtract(const Duration(hours: 2));
     await WorkoutDao(database).insertWorkout(
@@ -183,7 +189,7 @@ void main() {
     expect(find.byType(WorkoutEditPage), findsOneWidget);
 
     await tester.enterText(repsField(1), '9');
-    await tester.tap(find.text('Save changes'));
+    await tester.tap(find.text('Done'));
     // Well inside the 300 ms debounce: the save itself must carry the 9.
     // Checked here because the editor also auto-saves, so a late push would
     // still reach the database after "Workout updated" had been shown.

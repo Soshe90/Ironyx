@@ -8,7 +8,10 @@
 // standalone exercises get no letter.
 
 /// Maps each exercise's [groupIds] to a letter label ("A", "B", …) within
-/// its contiguous run, or null for standalone exercises.
+/// its contiguous run, or null for standalone exercises and for a run of
+/// one: removing or dragging away a partner leaves its id on the exercise
+/// that stays, and a superset of one was still tagged "SUPERSET A".
+/// The id itself is kept, so bringing the partner back restores the pair.
 ///
 /// [groupIds] is ordered the same way the exercises are displayed. A run is
 /// the maximal stretch of consecutive equal non-null ids; each run starts
@@ -30,7 +33,7 @@ List<String?> supersetLabels(List<String?> groupIds) {
         i + runLength < groupIds.length && groupIds[i + runLength] == groupId) {
       runLength++;
     }
-    for (var j = 0; j < runLength; j++) {
+    for (var j = 0; runLength > 1 && j < runLength; j++) {
       labels[i + j] = _letter(j);
     }
     i += runLength;

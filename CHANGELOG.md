@@ -8,6 +8,24 @@ Adding a version: bump `pubspec.yaml` and `kAppVersion`, add its section
 here, and paste its release notes into Play Console (500 characters at most
 per language).
 
+## Next build — not built yet
+
+These came after the 1.0.10 (11) files were built, so they are not in them.
+
+- Finishing a workout asks about sets you filled in but didn't tick, and
+  doesn't save a workout with nothing done.
+- Fixed: clearing a weight or reps field kept the old number.
+- The rest timer stays in view while you scroll. Choose its length; the phone
+  vibrates when it ends.
+- Mark a set as a warm-up, and see your program's target reps as you train.
+- Correct the date and duration of a saved workout, and undo removing an
+  exercise.
+- A workout's page shows time for planks, reps for bodyweight sets, and the
+  effort and rest you entered.
+- Programs: a name already in use is explained, and leaving with unsaved
+  changes asks first. Renaming a built-in program works in Arabic.
+- Imported workouts no longer show a time and duration the file didn't have.
+
 ## 1.0.10 (11) — not released yet
 
 - Set your own weekly workout goal, from 1 to 7, by tapping it on Home.

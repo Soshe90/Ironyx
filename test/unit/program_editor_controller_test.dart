@@ -1,11 +1,14 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/exercise_dao.dart';
 import 'package:ironyx/core/database/daos/program_dao.dart';
 import 'package:ironyx/core/database/database_providers.dart';
+import 'package:ironyx/core/l10n/l10n_provider.dart';
 import 'package:ironyx/core/theme/app_spacing.dart';
 import 'package:ironyx/features/programs/domain/program_editor_controller.dart';
+import 'package:ironyx/l10n/app_localizations.dart';
 
 void main() {
   late AppDatabase database;
@@ -14,7 +17,14 @@ void main() {
   setUp(() async {
     database = AppDatabase.forTesting();
     container = ProviderContainer(
-      overrides: [appDatabaseProvider.overrideWithValue(database)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        // The editor names new days, and shows built-in text, in the app's
+        // language.
+        appLocalizationsProvider.overrideWith(
+          (ref) => AppLocalizations.delegate.load(const Locale('en')),
+        ),
+      ],
     );
     final exerciseDao = ExerciseDao(database);
     await exerciseDao.upsertExercises([

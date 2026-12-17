@@ -16,12 +16,12 @@ import '../../../../core/set_volume.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
+import '../../../../core/widgets/drop_focus.dart';
 import '../../../library/domain/exercise_catalogue_l10n.dart';
 import '../../../library/presentation/widgets/exercise_detail_sheet.dart';
-import '../../../timer/domain/timer_engine.dart';
-import '../../../timer/domain/timer_preset.dart';
 import '../../../timer/domain/timer_settings_controller.dart';
 import '../../domain/draft_editor_controller.dart';
+import '../../domain/rest_countdown.dart';
 import '../../domain/workout_draft.dart';
 
 /// Largest weight, in kilograms, a set row will accept. Guards against a
@@ -80,8 +80,9 @@ class ExerciseDraftCard extends ConsumerWidget {
   final bool canGroupWithPrevious;
 
   /// Shows what this exercise's sets were last time, for someone trying to
-  /// match or beat them. On for a live session only: when editing a past
-  /// workout, the "last" session could be the one being edited.
+  /// match or beat them, and the rest button. On for a live session only:
+  /// when editing a past workout, the "last" session could be the one being
+  /// edited.
   final bool showPreviousPerformance;
 
   @override
@@ -165,11 +166,17 @@ class ExerciseDraftCard extends ConsumerWidget {
                           ),
                           style: AppTypography.caption(theme),
                         ),
+                        if (exercise.targetReps case final String target)
+                          Text(
+                            _target(context.l10n, target),
+                            style: AppTypography.caption(theme),
+                          ),
                       ],
                     ),
                   ),
                 ),
                 PopupMenuButton<_DraftCardAction>(
+                  onOpened: dropFocus,
                   tooltip: context.l10n.draftExerciseOptions(displayName),
                   icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
                   onSelected: (_DraftCardAction action) => switch (action) {
@@ -178,7 +185,7 @@ class ExerciseDraftCard extends ConsumerWidget {
                     _DraftCardAction.ungroup =>
                       controller.ungroupFromSuperset(exercise.id),
                     _DraftCardAction.remove =>
-                      controller.removeExercise(exercise.id),
+                      _removeWithUndo(context, displayName),
                   },
                   itemBuilder: (_) => <PopupMenuEntry<_DraftCardAction>>[
                     PopupMenuItem<_DraftCardAction>(
@@ -199,9 +206,9 @@ class ExerciseDraftCard extends ConsumerWidget {
                         contentPadding: EdgeInsets.zero,
                       ),
                     ),
-                    // Removal has no undo, so it lives behind the menu,
-                    // separated and in the error colour, rather than as a
-                    // one-tap ✕ beside it.
+                    // Behind the menu, separated and in the error colour,
+                    // rather than a one-tap ✕ beside it; and it can be
+                    // undone, since it takes every set with it.
                     const PopupMenuDivider(),
                     PopupMenuItem<_DraftCardAction>(
                       value: _DraftCardAction.remove,
@@ -231,10 +238,7 @@ class ExerciseDraftCard extends ConsumerWidget {
               ],
             ),
             if (showPreviousPerformance)
-              _PreviousPerformanceLine(
-                exerciseId: exercise.exerciseId,
-                isTimeBased: exercise.isTimeBased,
-              ),
+              _PreviousPerformanceLine(exerciseId: exercise.exerciseId),
             if (exercise.sets.isNotEmpty) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
               _SetTableHeader(unit: unit, isTimeBased: exercise.isTimeBased),
@@ -259,12 +263,16 @@ class ExerciseDraftCard extends ConsumerWidget {
                     label: Text(context.l10n.draftAddSet),
                   ),
                 ),
-                Container(
-                  width: 1,
-                  height: AppSpacing.xl,
-                  color: scheme.outlineVariant,
-                ),
-                const Expanded(child: InlineRestTimer()),
+                // Rest belongs to a workout under way, not to one being
+                // corrected afterwards.
+                if (showPreviousPerformance) ...<Widget>[
+                  Container(
+                    width: 1,
+                    height: AppSpacing.xl,
+                    color: scheme.outlineVariant,
+                  ),
+                  const Expanded(child: _RestButton()),
+                ],
               ],
             ),
           ],
@@ -272,6 +280,39 @@ class ExerciseDraftCard extends ConsumerWidget {
       ),
     );
   }
+
+  /// Removes the exercise and offers it back for [AppDuration.undoWindow].
+  ///
+  /// When editing a saved workout the removal is written within a second,
+  /// so a slip there used to cost the sets for good.
+  void _removeWithUndo(BuildContext context, String displayName) {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final int index = dragHandleIndex ?? (position ?? 1) - 1;
+    controller.removeExercise(exercise.id);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.draftExerciseRemoved(displayName)),
+          duration: AppDuration.undoWindow,
+          // See ActiveWorkoutPage: an action would keep it up for good.
+          persist: false,
+          action: SnackBarAction(
+            label: context.l10n.actionUndo,
+            onPressed: () => controller.restoreExercise(exercise, index),
+          ),
+        ),
+      );
+  }
+
+  /// The program's rep target, held left to right in Arabic ("8-12").
+  String _target(AppLocalizations l10n, String target) =>
+      UnitFormatters.ltrRanges(
+        exercise.isTimeBased
+            ? l10n.draftTargetTimed(target)
+            : l10n.draftTargetReps(target),
+        l10n,
+      );
 
   String _summary(
     AppLocalizations l10n,
@@ -284,7 +325,8 @@ class ExerciseDraftCard extends ConsumerWidget {
       return l10n.draftNoSetsYet;
     }
     final String sets = l10n.draftSetsProgress(completed, total);
-    return completed == 0
+    // No "0 kg": bodyweight and timed sets have no volume to show.
+    return volumeKg <= 0
         ? sets
         : '$sets · ${UnitFormatters.volume(volumeKg, unit, l10n)}';
   }
@@ -310,11 +352,15 @@ class _PositionChip extends StatelessWidget {
           color: scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: scheme.onSurfaceVariant,
+        // The chip does not grow with the text size, so the label must not.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ),
       ),
@@ -363,13 +409,9 @@ enum _DraftCardAction { groupWithAbove, ungroup, remove }
 /// into. Renders nothing while loading, on error, or with no history — it
 /// is a hint, and must never stand between someone and logging a set.
 class _PreviousPerformanceLine extends ConsumerWidget {
-  const _PreviousPerformanceLine({
-    required this.exerciseId,
-    required this.isTimeBased,
-  });
+  const _PreviousPerformanceLine({required this.exerciseId});
 
   final String exerciseId;
-  final bool isTimeBased;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -385,9 +427,13 @@ class _PreviousPerformanceLine extends ConsumerWidget {
     // through one ("90 kg ×" / "6").
     final String sets = previous.sets
         .map(
-          (PreviousSet s) => isTimeBased && s.durationSeconds != null
-              ? UnitFormatters.duration(Duration(seconds: s.durationSeconds!))
-              : UnitFormatters.setLine(s.weightKg, s.reps, unit, context.l10n),
+          (PreviousSet s) => UnitFormatters.setWork(
+            kg: s.weightKg,
+            reps: s.reps,
+            durationSeconds: s.durationSeconds,
+            unit: unit,
+            l10n: context.l10n,
+          ),
         )
         .join(' · ');
 
@@ -483,125 +529,24 @@ class _SetTableHeader extends StatelessWidget {
 const double _setNumberWidth = AppSpacing.xxl;
 const double _rowMenuWidth = AppSpacing.minTapTarget;
 
-/// A compact, local rest countdown.
-///
-/// It reuses the platform-independent [TimerEngine] but deliberately does not
-/// create a saved timer session or use notifications, audio, or wakelock.
-///
-/// Rendered once per exercise rather than between every pair of sets: the
-/// old placement repeated an identical control up to a dozen times per card
-/// and made the set list hard to read.
-class InlineRestTimer extends StatefulWidget {
-  const InlineRestTimer({this.duration = 60, super.key});
-
-  final int duration;
+/// Starts the workout's rest countdown, which `RestTimerBar` then shows.
+/// Names the length it will run for: the last one chosen there.
+class _RestButton extends ConsumerWidget {
+  const _RestButton();
 
   @override
-  State<InlineRestTimer> createState() => _InlineRestTimerState();
-}
-
-class _InlineRestTimerState extends State<InlineRestTimer> {
-  TimerEngine? _engine;
-  Timer? _ticker;
-  TimerSnapshot? _snapshot;
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    final ColorScheme scheme = theme.colorScheme;
-    final TimerSnapshot? snapshot = _snapshot;
-    final bool running = snapshot?.isRunning ?? false;
-    final bool complete = snapshot?.isComplete ?? false;
-
-    if (snapshot == null) {
-      return TextButton.icon(
-        onPressed: _start,
-        icon: const Icon(Icons.timer_outlined, size: 18),
-        label: Text(context.l10n.draftRest),
-      );
-    }
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        Flexible(
-          child: Text(
-            complete
-                ? context.l10n.actionDone
-                : UnitFormatters.duration(snapshot.remaining),
-            style: AppTypography.cardMetric(
-              scheme,
-              size: AppTypography.metricSizeSm,
-            ).copyWith(color: complete ? scheme.primary : scheme.onSurface),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (!complete)
-          IconButton(
-            onPressed: running ? _pause : _resume,
-            icon: Icon(running ? Icons.pause : Icons.play_arrow),
-            tooltip: running
-                ? context.l10n.draftPauseRest
-                : context.l10n.draftResumeRest,
-            visualDensity: VisualDensity.compact,
-          ),
-        IconButton(
-          onPressed: complete ? _start : _reset,
-          icon: Icon(complete ? Icons.refresh : Icons.stop),
-          tooltip: complete
-              ? context.l10n.draftRestartRest
-              : context.l10n.draftStopRest,
-          visualDensity: VisualDensity.compact,
-        ),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Watched so the length follows a change made in the bar.
+    ref.watch(restCountdownControllerProvider);
+    final RestCountdownController rest =
+        ref.read(restCountdownControllerProvider.notifier);
+    final String length =
+        UnitFormatters.duration(Duration(seconds: rest.restSeconds));
+    return TextButton.icon(
+      onPressed: rest.start,
+      icon: const Icon(Icons.timer_outlined, size: 18),
+      label: Text('${context.l10n.draftRest} · $length'),
     );
-  }
-
-  void _start() {
-    _ticker?.cancel();
-    _engine = TimerEngine(
-      phases: <TimerPhase>[
-        TimerPhase(type: TimerPhaseType.rest, durationSeconds: widget.duration),
-      ],
-    )..start();
-    _tick();
-    _ticker = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
-  }
-
-  void _pause() {
-    _engine?.pause();
-    _tick();
-  }
-
-  void _resume() {
-    _engine?.resume();
-    _tick();
-  }
-
-  void _reset() {
-    _ticker?.cancel();
-    _ticker = null;
-    setState(() {
-      _engine = null;
-      _snapshot = null;
-    });
-  }
-
-  void _tick() {
-    final TimerEngine? engine = _engine;
-    if (engine == null || !mounted) return;
-    final TimerSnapshot snapshot = engine.snapshot();
-    if (snapshot.isComplete) {
-      _ticker?.cancel();
-      _ticker = null;
-    }
-    setState(() => _snapshot = snapshot);
   }
 }
 
@@ -615,7 +560,7 @@ class _InlineRestTimerState extends State<InlineRestTimer> {
 /// a value typed less than [AppDuration.inputDebounce] before "Finish" was
 /// saved as whatever the field held before.
 Future<void> commitPendingSetEdits() async {
-  FocusManager.instance.primaryFocus?.unfocus();
+  dropFocus();
   await Future<void>.delayed(Duration.zero);
 }
 
@@ -657,6 +602,9 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
   late final TextEditingController _weightController;
   late final TextEditingController _repsController;
   late final TextEditingController _durationController;
+
+  /// Focus of the reps field, or the seconds one for a timed exercise.
+  final FocusNode _workFocus = FocusNode();
 
   /// The unit the text field currently holds a value in. When the user
   /// switches kg/lb mid-workout the displayed number has to be rewritten,
@@ -700,6 +648,79 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
     }
   }
 
+  /// What a field holds, read from its text rather than from [DraftSet],
+  /// which is one rebuild behind an edit just pushed. [stored] stands in for
+  /// text that is not a number.
+  static int _read(TextEditingController controller, int stored) =>
+      controller.text.trim().isEmpty
+          ? 0
+          : parseIntegerInput(controller.text) ?? stored;
+
+  /// Whether the row holds reps or held time. A timed exercise logged
+  /// before it was one can hold reps, and the other way round.
+  bool get _hasWork =>
+      (widget.isTimeBased
+              ? widget.set.reps
+              : _read(_repsController, widget.set.reps)) >
+          0 ||
+      (widget.isTimeBased
+              ? _read(_durationController, widget.set.durationSeconds ?? 0)
+              : widget.set.durationSeconds ?? 0) >
+          0;
+
+  /// When the row loses focus: pushes what is waiting, puts the stored
+  /// value back over text that is not a number ("8.5.5"), so the field
+  /// never shows something other than what will be saved, and unticks a set
+  /// whose reps were cleared.
+  void _onLeft() {
+    _flushPending();
+    if (!mounted) return;
+    if (_weightController.text.isNotEmpty &&
+        parseDecimalInput(_weightController.text) == null) {
+      _weightController.text = _weightText(widget.set.weightKg, _renderedUnit);
+    }
+    if (widget.set.isCompleted && !_hasWork) {
+      widget.controller.updateSet(
+        widget.exerciseId,
+        widget.set.id,
+        isCompleted: false,
+      );
+    }
+  }
+
+  /// Ticks or unticks the set. An empty one is not ticked: it was counted
+  /// as a completed set of 0 reps. The reps (or seconds) are asked for
+  /// instead, with the cursor put there.
+  void _setDone(bool value) {
+    _flushPending();
+    if (value && !_hasWork) {
+      _workFocus.requestFocus();
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.isTimeBased
+                  ? context.l10n.draftEnterSecondsFirst
+                  : context.l10n.draftEnterRepsFirst,
+            ),
+          ),
+        );
+      return;
+    }
+    // Logging a set is the most frequent action in the app; give it
+    // the tick HapticsService.impact() exists for. Same switch as
+    // the timer's cues, so "Haptics off" means off everywhere.
+    if (value && ref.read(timerSettingsControllerProvider).hapticsEnabled) {
+      unawaited(ref.read(hapticsServiceProvider).impact());
+    }
+    widget.controller.updateSet(
+      widget.exerciseId,
+      widget.set.id,
+      isCompleted: value,
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -726,6 +747,7 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
     _weightController.dispose();
     _repsController.dispose();
     _durationController.dispose();
+    _workFocus.dispose();
     super.dispose();
   }
 
@@ -749,7 +771,7 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
       canRequestFocus: false,
       skipTraversal: true,
       onFocusChange: (bool hasFocus) {
-        if (!hasFocus) _flushPending();
+        if (!hasFocus) _onLeft();
       },
       // A logged set reads as done at a glance, not only by its checkbox.
       child: Padding(
@@ -766,13 +788,24 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
             children: <Widget>[
               SizedBox(
                 width: _setNumberWidth,
-                child: Text(
-                  '$index',
-                  style: AppTypography.numeric(
-                    theme.textTheme.titleSmall ?? const TextStyle(),
-                  ).copyWith(
-                    color: done ? scheme.primary : scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
+                // "W" in place of the number for a warm-up, as lifting logs
+                // write it. Shrunk to fit: the Arabic word is longer.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    widget.set.isWarmup
+                        ? context.l10n.draftWarmupMark
+                        : '$index',
+                    semanticsLabel: widget.set.isWarmup
+                        ? context.l10n.draftWarmupSemantic(index)
+                        : null,
+                    style: AppTypography.numeric(
+                      theme.textTheme.titleSmall ?? const TextStyle(),
+                    ).copyWith(
+                      color: done ? scheme.primary : scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -783,8 +816,12 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
                   semanticLabel:
                       context.l10n.draftSetWeightSemantic(index, unit.label),
                   decimal: true,
+                  max: UnitFormatters.fromKg(_maxWeightKg, unit),
                   onChanged: (String value) {
-                    final double? entered = parseDecimalInput(value);
+                    // An emptied field is no weight. It kept the old one,
+                    // unseen, and saved it.
+                    final double? entered =
+                        value.isEmpty ? 0 : parseDecimalInput(value);
                     if (entered == null || !entered.isFinite || entered < 0) {
                       _cancelDebounce(_SetField.weight);
                       return;
@@ -810,10 +847,13 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
                 child: widget.isTimeBased
                     ? _NumberField(
                         controller: _durationController,
+                        focusNode: _workFocus,
+                        max: _maxDurationSeconds,
                         semanticLabel:
                             context.l10n.draftSetDurationSemantic(index),
                         onChanged: (String value) {
-                          final int? seconds = parseIntegerInput(value);
+                          final int? seconds =
+                              value.isEmpty ? 0 : parseIntegerInput(value);
                           if (seconds == null ||
                               seconds < 0 ||
                               seconds > _maxDurationSeconds) {
@@ -832,9 +872,12 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
                       )
                     : _NumberField(
                         controller: _repsController,
+                        focusNode: _workFocus,
+                        max: _maxReps,
                         semanticLabel: context.l10n.draftSetRepsSemantic(index),
                         onChanged: (String value) {
-                          final int? reps = parseIntegerInput(value);
+                          final int? reps =
+                              value.isEmpty ? 0 : parseIntegerInput(value);
                           if (reps == null || reps < 0 || reps > _maxReps) {
                             _cancelDebounce(_SetField.reps);
                             return;
@@ -854,30 +897,21 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
               _SetDoneButton(
                 done: done,
                 index: index,
-                onChanged: (bool value) {
-                  // Logging a set is the most frequent action in the app; give it
-                  // the tick HapticsService.impact() exists for. Same switch as
-                  // the timer's cues, so "Haptics off" means off everywhere.
-                  if (value &&
-                      ref
-                          .read(timerSettingsControllerProvider)
-                          .hapticsEnabled) {
-                    unawaited(ref.read(hapticsServiceProvider).impact());
-                  }
-                  widget.controller.updateSet(
-                    widget.exerciseId,
-                    widget.set.id,
-                    isCompleted: value,
-                  );
-                },
+                onChanged: _setDone,
               ),
               SizedBox(
                 width: _rowMenuWidth,
                 child: PopupMenuButton<_SetAction>(
+                  onOpened: dropFocus,
                   tooltip: context.l10n.draftSetOptionsSemantic(index),
                   icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
                   padding: EdgeInsets.zero,
                   onSelected: (_SetAction action) => switch (action) {
+                    _SetAction.warmup => widget.controller.updateSet(
+                        widget.exerciseId,
+                        widget.set.id,
+                        isWarmup: !widget.set.isWarmup,
+                      ),
                     _SetAction.details => _showSetDetails(),
                     _SetAction.duplicate => widget.controller
                         .duplicateSet(widget.exerciseId, widget.set.id),
@@ -885,6 +919,22 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
                         .removeSet(widget.exerciseId, widget.set.id),
                   },
                   itemBuilder: (_) => <PopupMenuEntry<_SetAction>>[
+                    PopupMenuItem<_SetAction>(
+                      value: _SetAction.warmup,
+                      child: ListTile(
+                        leading:
+                            const Icon(Icons.local_fire_department_outlined),
+                        title: Text(
+                          widget.set.isWarmup
+                              ? context.l10n.draftUnmarkWarmup
+                              : context.l10n.draftMarkWarmup,
+                        ),
+                        subtitle: widget.set.isWarmup
+                            ? null
+                            : Text(context.l10n.draftWarmupHint),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
                     PopupMenuItem<_SetAction>(
                       value: _SetAction.details,
                       child: ListTile(
@@ -957,7 +1007,7 @@ class _DraftSetRowState extends ConsumerState<DraftSetRow> {
   }
 }
 
-enum _SetAction { details, duplicate, remove }
+enum _SetAction { warmup, details, duplicate, remove }
 
 /// The "RPE and rest time" dialog of a [DraftSetRow]. Pops with
 /// `(rpeTimes10, restSeconds)`, or with nothing when cancelled. An empty
@@ -1099,10 +1149,17 @@ class _NumberField extends StatelessWidget {
     required this.controller,
     required this.semanticLabel,
     required this.onChanged,
+    required this.max,
+    this.focusNode,
     this.decimal = false,
   });
 
   final TextEditingController controller;
+  final FocusNode? focusNode;
+
+  /// The largest number the field takes; a digit that would pass it is not
+  /// typed. It used to appear and then be left out of what was saved.
+  final num max;
   final String semanticLabel;
   final ValueChanged<String> onChanged;
   final bool decimal;
@@ -1119,6 +1176,7 @@ class _NumberField extends StatelessWidget {
       label: semanticLabel,
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),
         textAlign: TextAlign.center,
         style: AppTypography.numeric(
@@ -1129,6 +1187,10 @@ class _NumberField extends StatelessWidget {
             const NumberInputFormatter.decimal()
           else
             const NumberInputFormatter.integer(),
+          TextInputFormatter.withFunction(
+            (TextEditingValue old, TextEditingValue typed) =>
+                (parseDecimalInput(typed.text) ?? 0) > max ? old : typed,
+          ),
         ],
         decoration: const InputDecoration(
           hintText: '0',

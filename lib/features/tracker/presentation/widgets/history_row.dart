@@ -57,13 +57,18 @@ class WorkoutHistoryTile extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
     final WeightUnit unit = ref.watch(weightUnitControllerProvider);
     final DateFormatters dates = DateFormatters.of(context);
-    final String time = dates.time(workout.startedAt);
-    final String duration = workout.durationSeconds == null
-        ? l10n.trackerNoDuration
-        : UnitFormatters.durationShort(
-            Duration(seconds: workout.durationSeconds!),
-            context.l10n,
-          );
+    // An imported workout's file held only its date, so there is no time of
+    // day to show, and "Imported" says why.
+    final String time = workout.hasRecordedTime
+        ? dates.time(workout.startedAt)
+        : l10n.trackerImportedWorkout;
+    final String? duration = switch (workout.durationSeconds) {
+      final int seconds => UnitFormatters.durationShort(
+          Duration(seconds: seconds),
+          context.l10n,
+        ),
+      null => workout.hasRecordedTime ? l10n.trackerNoDuration : null,
+    };
     // Named by what was trained; the start time is secondary. The screen
     // reader hears every exercise; the visible title is fitted by
     // [_HistoryTitle].
@@ -113,7 +118,7 @@ class WorkoutHistoryTile extends ConsumerWidget {
       label: <String>[
         if (title != null) title,
         summary,
-        '$time${l10n.listSeparator}$duration',
+        <String>[time, if (duration != null) duration].join(l10n.listSeparator),
       ].join('. '),
       button: true,
       excludeSemantics: true,
@@ -140,7 +145,10 @@ class WorkoutHistoryTile extends ConsumerWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              title == null ? duration : '$time · $duration',
+                              <String>[
+                                if (title != null) time,
+                                if (duration != null) duration,
+                              ].join(' · '),
                               style: AppTypography.caption(theme),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -191,7 +199,12 @@ class _MoreExercisesPill extends StatelessWidget {
         color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
-      child: Text(label, style: styleOf(theme)),
+      // The plus stays in front of its number in Arabic too.
+      child: Text(
+        label,
+        textDirection: TextDirection.ltr,
+        style: styleOf(theme),
+      ),
     );
   }
 

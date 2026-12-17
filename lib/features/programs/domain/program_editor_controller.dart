@@ -7,21 +7,28 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/program_dao.dart';
 import '../../../core/database/database_providers.dart';
+import '../../../core/error_reporting.dart';
+import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/l10n/l10n_provider.dart';
 import '../../../core/theme/app_spacing.dart';
+import 'program_catalogue_l10n.dart';
 import 'program_draft.dart';
 
 part 'program_editor_controller.g.dart';
 
 const _uuid = Uuid();
 
+/// Why a program cannot be saved as it stands.
+enum ProgramSaveProblem { noName, noDays, emptyDay, nameTaken }
+
 /// Owns the in-progress edit of a program: a brand new one when
 /// [programId] is null, or an existing one loaded from the DB. Built-in
 /// programs are editable; saving one converts it to a custom program.
 ///
 /// Auto-saves on a debounce once the draft is structurally valid (a named
-/// program with at least one day that each have at least one exercise) —
-/// the same rule [ProgramEditorPage._save] enforces before allowing an
-/// explicit save. A brand new program's first auto-save inserts a real row
+/// program, under a name no other has, with at least one day that each have
+/// at least one exercise): see [problem], which the page also asks before an
+/// explicit save and before leaving. A brand new program's first auto-save inserts a real row
 /// and remembers its id ([_persistedId]); every write after that, auto-save
 /// or explicit, updates that same row rather than inserting another.
 @riverpod
@@ -45,7 +52,25 @@ class ProgramEditorController extends _$ProgramEditorController {
   ProgramDraft? _latestDraft;
 
   Timer? _autoSaveTimer;
+
+  /// True from an edit until it is in the database. A draft that cannot be
+  /// saved yet stays dirty, which is how the page knows that leaving would
+  /// lose something.
   bool _dirty = false;
+
+  /// Writes run one after another. A save pressed while the first auto-save
+  /// of a new program was still inserting found no [_persistedId] and
+  /// inserted the program a second time.
+  Future<void> _writes = Future<void>.value();
+
+  /// The seeded English text behind what the editor shows translated, by
+  /// the translation. Text still the same on save is stored as it was, so a
+  /// built-in program edited in Arabic keeps both languages.
+  final Map<String, String> _storedByShown = <String, String>{};
+
+  String _stored(String shown) => _storedByShown[shown] ?? shown;
+
+  late AppLocalizations _l10n;
 
   @override
   Future<ProgramDraft> build(String? programId) async {
@@ -56,14 +81,9 @@ class ProgramEditorController extends _$ProgramEditorController {
       // The debounce window may not have elapsed yet when the user
       // navigates away right after an edit — flush whatever is pending
       // rather than silently dropping it.
-      if (_dirty) {
-        _dirty = false;
-        final draft = _latestDraft;
-        if (draft != null && _isSaveWorthy(draft)) {
-          unawaited(_persist(draft));
-        }
-      }
+      if (_dirty) unawaited(_autoSave());
     });
+    _l10n = await ref.read(appLocalizationsProvider.future);
 
     if (programId == null) {
       const draft = ProgramDraft(name: '', days: []);
@@ -78,14 +98,24 @@ class ProgramEditorController extends _$ProgramEditorController {
       return draft;
     }
     final draft = ProgramDraft(
-      name: detail.program.name,
-      description: detail.program.description,
+      name: _shown(
+        detail.program.name,
+        detail.program.shownName(_l10n),
+      ),
+      description: switch (detail.program.description) {
+        null => null,
+        final String stored => _shown(
+            stored,
+            detail.program.shownDescription(_l10n, detail.days.length) ??
+                stored,
+          ),
+      },
       splitType: detail.program.splitType,
       days: [
         for (final day in detail.days)
           ProgramDraftDay(
             id: _uuid.v4(),
-            dayName: day.dayName,
+            dayName: _shown(day.dayName, day.shownDayName(_l10n)),
             exercises: [
               for (final exercise in day.exercises)
                 ProgramDraftExercise(
@@ -104,6 +134,11 @@ class ProgramEditorController extends _$ProgramEditorController {
     return draft;
   }
 
+  String _shown(String stored, String shown) {
+    if (shown != stored) _storedByShown[shown] = stored;
+    return shown;
+  }
+
   void setName(String name) => _update((d) => d.copyWith(name: name));
 
   void setDescription(String? description) =>
@@ -115,7 +150,7 @@ class ProgramEditorController extends _$ProgramEditorController {
             ...d.days,
             ProgramDraftDay(
               id: _uuid.v4(),
-              dayName: 'Day ${d.days.length + 1}',
+              dayName: _l10n.programDefaultDayName(d.days.length + 1),
               exercises: const [],
             ),
           ],
@@ -276,40 +311,92 @@ class ProgramEditorController extends _$ProgramEditorController {
         },
       );
 
+  /// Whether an edit is not in the database yet. A new program with nothing
+  /// in it has nothing to lose.
+  bool get hasUnsavedChanges {
+    final ProgramDraft? draft = _latestDraft;
+    if (!_dirty || draft == null) return false;
+    return _persistedId != null ||
+        draft.name.trim().isNotEmpty ||
+        (draft.description ?? '').trim().isNotEmpty ||
+        draft.days.isNotEmpty;
+  }
+
+  /// What stops the draft from being saved as it stands, or null.
+  Future<ProgramSaveProblem?> problem() async {
+    final ProgramDraft? draft = _latestDraft;
+    return draft == null ? null : _problemWith(draft);
+  }
+
+  Future<ProgramSaveProblem?> _problemWith(ProgramDraft draft) async {
+    final String name = _stored(draft.name.trim());
+    if (name.isEmpty) return ProgramSaveProblem.noName;
+    if (draft.days.isEmpty) return ProgramSaveProblem.noDays;
+    if (draft.days.any((day) => day.exercises.isEmpty)) {
+      return ProgramSaveProblem.emptyDay;
+    }
+    // After any insert under way, whose row is this program's own.
+    await _writes;
+    return await _dao.isNameTaken(name, exceptId: _persistedId)
+        ? ProgramSaveProblem.nameTaken
+        : null;
+  }
+
   /// Explicit save: cancels any pending debounce and writes immediately, so
   /// the caller's returned id and the confirmation it shows both reflect
-  /// the true DB state rather than racing the debounce timer.
+  /// the true DB state rather than racing the debounce timer. Ask [problem]
+  /// first: a draft with one throws here.
   Future<String> save() async {
     _autoSaveTimer?.cancel();
-    _dirty = false;
     final ProgramDraft? draft = state.value;
     if (draft == null) throw StateError('Program draft is not loaded yet.');
     return _persist(draft);
   }
 
-  /// Same structural rule [ProgramEditorPage._save] validates before
-  /// allowing an explicit save — applied here silently, since auto-save has
-  /// no UI to surface a "give it a name" message to.
-  bool _isSaveWorthy(ProgramDraft draft) =>
-      draft.name.trim().isNotEmpty &&
-      draft.days.isNotEmpty &&
-      draft.days.every((day) => day.exercises.isNotEmpty);
-
   void _scheduleAutoSave() {
     _dirty = true;
     _autoSaveTimer?.cancel();
-    _autoSaveTimer = Timer(AppDuration.autoSaveDebounce, () {
-      _dirty = false;
-      final draft = _latestDraft;
-      if (draft == null || !_isSaveWorthy(draft)) return;
-      unawaited(_persist(draft));
-    });
+    _autoSaveTimer =
+        Timer(AppDuration.autoSaveDebounce, () => unawaited(_autoSave()));
+  }
+
+  /// A write nobody is waiting for: skipped while the draft has a
+  /// [problem], and reported when it fails. Either way the draft stays
+  /// dirty. Reads no provider, so it also runs from the dispose hook.
+  Future<void> _autoSave() async {
+    final ProgramDraft? draft = _latestDraft;
+    if (draft == null || _deleted) return;
+    try {
+      if (await _problemWith(draft) != null || _deleted) return;
+      await _persist(draft);
+    } on Object catch (error, stackTrace) {
+      reportError(
+        error,
+        stackTrace,
+        context: 'ProgramEditorController.autoSave',
+      );
+    }
+  }
+
+  bool _deleted = false;
+
+  Future<String> _persist(ProgramDraft draft) {
+    final Future<String> write = _writes.then((_) => _write(draft));
+    // One failed write must not fail every write after it.
+    _writes = write.then<void>((_) {}, onError: (Object _) {});
+    return write;
   }
 
   /// Inserts a new program on the first write, remembering [_persistedId]
   /// so every write after that — auto-save or explicit — updates the same
   /// row instead of inserting another one.
-  Future<String> _persist(ProgramDraft draft) async {
+  Future<String> _write(ProgramDraft draft) async {
+    final String id = await _writeRows(draft);
+    if (identical(draft, _latestDraft)) _dirty = false;
+    return id;
+  }
+
+  Future<String> _writeRows(ProgramDraft draft) async {
     final DateTime now = DateTime.now().toUtc();
     final List<ProgramDayInsert> days = [
       for (var i = 0; i < draft.days.length; i++)
@@ -321,8 +408,8 @@ class ProgramEditorController extends _$ProgramEditorController {
       final String newId = await _dao.insertProgram(
         ProgramsTableCompanion.insert(
           id: _uuid.v4(),
-          name: draft.name,
-          description: Value(draft.description),
+          name: _stored(draft.name.trim()),
+          description: Value(_storedDescription(draft)),
           splitType: Value(draft.splitType),
           createdAt: now,
           updatedAt: now,
@@ -336,13 +423,18 @@ class ProgramEditorController extends _$ProgramEditorController {
 
     await _dao.updateProgramWithDays(
       existingId,
-      name: draft.name,
-      description: draft.description,
+      name: _stored(draft.name.trim()),
+      description: _storedDescription(draft),
       splitType: draft.splitType,
       days: days,
     );
     return existingId;
   }
+
+  String? _storedDescription(ProgramDraft draft) => switch (draft.description) {
+        null => null,
+        final String shown => _stored(shown),
+      };
 
   ProgramDayInsert _buildDayInsert(
     ProgramDraftDay day, {
@@ -355,7 +447,7 @@ class ProgramEditorController extends _$ProgramEditorController {
     final String templateId = _uuid.v4();
     return ProgramDayInsert(
       id: _uuid.v4(),
-      dayName: day.dayName,
+      dayName: _stored(day.dayName),
       orderIndex: orderIndex,
       template: TemplatesTableCompanion.insert(
         id: templateId,
@@ -382,12 +474,18 @@ class ProgramEditorController extends _$ProgramEditorController {
 
   Future<void> delete() async {
     // Cancelled first: a pending auto-save must not resurrect the row a
-    // moment after this deletes it.
+    // moment after this deletes it. One already writing is waited for.
     _autoSaveTimer?.cancel();
-    _dirty = false;
-    final String? id = _persistedId;
-    if (id == null) return;
-    await _dao.deleteProgram(id);
+    _deleted = true;
+    try {
+      await _writes;
+      final String? id = _persistedId;
+      if (id != null) await _dao.deleteProgram(id);
+      _dirty = false;
+    } on Object {
+      _deleted = false;
+      rethrow;
+    }
   }
 
   void _update(ProgramDraft Function(ProgramDraft) fn) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,11 +8,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/database/tables/exercises.dart';
 import '../../../core/database/tables/templates.dart' show kMaxTargetSets;
+import '../../../core/error_reporting.dart';
 import '../../../core/formatters/number_input.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/superset_grouping.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/drop_focus.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
@@ -38,62 +42,123 @@ class ProgramEditorPage extends ConsumerWidget {
         ref.watch(programEditorControllerProvider(programId));
     final bool isEditing = programId != null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          isEditing
-              ? context.l10n.programEditTitle
-              : context.l10n.programNewTitle,
-        ),
-        actions: <Widget>[
-          if (isEditing)
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: context.l10n.programDeleteTooltip,
-              onPressed: () => _delete(context, ref),
-            ),
-          IconButton(
-            icon: const Icon(Icons.check),
-            tooltip: context.l10n.actionSave,
-            onPressed: draftAsync.value == null
-                ? null
-                : () => _save(context, ref, draftAsync.value!),
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop) unawaited(_leave(context, ref));
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            isEditing
+                ? context.l10n.programEditTitle
+                : context.l10n.programNewTitle,
           ),
-        ],
-      ),
-      body: draftAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => ErrorView(
-          title: context.l10n.programLoadFailed,
-          details: error.toString(),
+          actions: <Widget>[
+            if (isEditing)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                tooltip: context.l10n.programDeleteTooltip,
+                onPressed: () => _delete(context, ref),
+              ),
+            IconButton(
+              icon: const Icon(Icons.check),
+              tooltip: context.l10n.actionSave,
+              onPressed:
+                  draftAsync.value == null ? null : () => _save(context, ref),
+            ),
+          ],
         ),
-        data: (draft) => _EditorBody(programId: programId, draft: draft),
+        body: draftAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, _) => ErrorView(
+            title: context.l10n.programLoadFailed,
+            details: error.toString(),
+          ),
+          data: (draft) => _EditorBody(programId: programId, draft: draft),
+        ),
       ),
     );
   }
 
+  /// Back, by the arrow or the system gesture. Edits that can be saved are;
+  /// for the rest it asks, saying what is missing.
+  ///
+  /// A program with a day still empty is never auto-saved, so leaving one
+  /// dropped every change made since, a new name included, without a word.
+  Future<void> _leave(BuildContext context, WidgetRef ref) async {
+    final ProgramEditorController notifier =
+        ref.read(programEditorControllerProvider(programId).notifier);
+    final AppLocalizations l10n = context.l10n;
+    if (notifier.hasUnsavedChanges) {
+      String? reason;
+      try {
+        final ProgramSaveProblem? problem = await notifier.problem();
+        if (problem == null) {
+          await notifier.save();
+        } else {
+          reason = _explain(problem, l10n);
+        }
+      } on Object catch (error, stackTrace) {
+        reportError(error, stackTrace, context: 'ProgramEditorPage.leave');
+        reason = l10n.programSaveFailed;
+      }
+      if (!context.mounted) return;
+      if (reason != null) {
+        final bool? leave = await showDialog<bool>(
+          context: context,
+          builder: (BuildContext context) => AlertDialog(
+            title: Text(l10n.programLeaveTitle),
+            content: Text(l10n.programLeaveBody(reason!)),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.programLeave),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.programKeepEditing),
+              ),
+            ],
+          ),
+        );
+        if (leave != true || !context.mounted) return;
+      }
+    }
+    context.pop();
+  }
+
+  static String _explain(ProgramSaveProblem problem, AppLocalizations l10n) =>
+      switch (problem) {
+        ProgramSaveProblem.noName => l10n.programGiveName,
+        ProgramSaveProblem.noDays => l10n.programAddDayValidation,
+        ProgramSaveProblem.emptyDay => l10n.programDayNeedsExercise,
+        ProgramSaveProblem.nameTaken => l10n.programNameTaken,
+      };
+
   Future<void> _save(
     BuildContext context,
     WidgetRef ref,
-    ProgramDraft draft,
   ) async {
-    if (draft.name.trim().isEmpty) {
-      _showMessage(context, context.l10n.programGiveName);
-      return;
-    }
-    if (draft.days.isEmpty) {
-      _showMessage(context, context.l10n.programAddDayValidation);
-      return;
-    }
-    if (draft.days.any((day) => day.exercises.isEmpty)) {
-      _showMessage(context, context.l10n.programDayNeedsExercise);
-      return;
-    }
-
     final notifier =
         ref.read(programEditorControllerProvider(programId).notifier);
-    await notifier.save();
+    final ProgramSaveProblem? problem;
+    try {
+      problem = await notifier.problem();
+      if (problem == null) await notifier.save();
+    } on Object catch (error, stackTrace) {
+      // It escaped the tap: Save did nothing and said nothing.
+      reportError(error, stackTrace, context: 'ProgramEditorPage.save');
+      if (context.mounted) {
+        _showMessage(context, context.l10n.programSaveFailed);
+      }
+      return;
+    }
     if (!context.mounted) return;
+    if (problem != null) {
+      _showMessage(context, _explain(problem, context.l10n));
+      return;
+    }
     // Refreshing `programDetailProvider` is the detail page's job, done
     // once its `pushNamed` future resolves (see `_EditProgramAction`) —
     // not here. Invalidating it from this side races the pop transition:
@@ -122,9 +187,17 @@ class ProgramEditorPage extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    await ref
-        .read(programEditorControllerProvider(programId).notifier)
-        .delete();
+    try {
+      await ref
+          .read(programEditorControllerProvider(programId).notifier)
+          .delete();
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace, context: 'ProgramEditorPage.delete');
+      if (context.mounted) {
+        _showMessage(context, context.l10n.programSaveFailed);
+      }
+      return;
+    }
     if (!context.mounted) return;
     // Pop both the editor and the (now-deleted) detail page beneath it.
     context.pop();
@@ -285,6 +358,7 @@ class _DayEditorCardState extends ConsumerState<_DayEditorCard> {
               ),
               const Spacer(),
               PopupMenuButton<_DayAction>(
+                onOpened: dropFocus,
                 tooltip: context.l10n.programDayOptions(widget.position),
                 icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
                 onSelected: (_DayAction action) => switch (action) {
@@ -340,7 +414,7 @@ class _DayEditorCardState extends ConsumerState<_DayEditorCard> {
               canMoveUp: i > 0,
               canMoveDown: i < widget.day.exercises.length - 1,
               supersetLabel: labels[i],
-              isInSuperset: widget.day.exercises[i].supersetGroupId != null,
+              isInSuperset: labels[i] != null,
               canGroupWithPrevious: i > 0 &&
                   !(widget.day.exercises[i].supersetGroupId != null &&
                       widget.day.exercises[i].supersetGroupId ==
@@ -369,6 +443,7 @@ class _DayEditorCardState extends ConsumerState<_DayEditorCard> {
   }
 
   Future<void> _addExercise(BuildContext context) async {
+    dropFocus();
     final Exercise? exercise = await showModalBottomSheet<Exercise>(
       context: context,
       isScrollControlled: true,
@@ -485,11 +560,14 @@ class _ExerciseEditorRowState extends ConsumerState<_ExerciseEditorRow> {
                           color: scheme.secondaryContainer,
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),
-                        child: Text(
-                          widget.supersetLabel!,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSecondaryContainer,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.supersetLabel!,
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSecondaryContainer,
+                            ),
                           ),
                         ),
                       ),
@@ -506,6 +584,7 @@ class _ExerciseEditorRowState extends ConsumerState<_ExerciseEditorRow> {
                 ),
               ),
               PopupMenuButton<_ExerciseAction>(
+                onOpened: dropFocus,
                 tooltip: context.l10n.programExerciseOptions(displayName),
                 icon: Icon(Icons.more_vert, color: scheme.onSurfaceVariant),
                 onSelected: (_ExerciseAction action) => switch (action) {

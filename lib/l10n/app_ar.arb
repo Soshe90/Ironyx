@@ -281,9 +281,8 @@
   "workoutSetNotCompleted": "، غير مكتملة",
   "workoutSetWarmup": "، إحماء",
   "workoutNoExercisesLeft": "لم تعد هناك تمارين",
-  "workoutNoExercisesLeftMessage": "أضف تمرينًا واحدًا على الأقل قبل الحفظ.",
+  "workoutNoExercisesLeftMessage": "تحتاج الجلسة إلى تمرين واحد على الأقل. أضف تمرينًا، أو احذف الجلسة من صفحتها.",
   "workoutAddExercise": "إضافة تمرين",
-  "workoutSaveChanges": "حفظ التغييرات",
   "workoutUpdated": "تم تحديث الجلسة",
   "workoutSaveChangesFailed": "تعذّر حفظ تغييراتك. ما زالت هنا — حاول مرة أخرى.",
 
@@ -458,7 +457,7 @@
   "calendarDayWithWorkout": "{day}، فيه جلسة تدريبية",
   "@calendarDayWithWorkout": {
     "placeholders": {
-      "day": { "type": "int" }
+      "day": { "type": "String" }
     }
   },
 
@@ -1306,5 +1305,42 @@
   "progressMetricRest": "الراحة",
   "progressAverageRpe": "متوسط الجهد المدرك {rpe}",
   "progressMuscleShare": "{volume} · {percent}% من الحجم",
-  "progressChartSemantic": "مخطط من {from} إلى {to}. الأحدث: {latest}. الأدنى: {lowest}. الأعلى: {highest}."
+  "progressChartSemantic": "مخطط من {from} إلى {to}. الأحدث: {latest}. الأدنى: {lowest}. الأعلى: {highest}.",
+  "draftEnterRepsFirst": "اكتب التكرارات أولًا، ثم اضغط «تم».",
+  "draftEnterSecondsFirst": "اكتب المدة بالثواني أولًا، ثم اضغط «تم».",
+  "draftExerciseRemoved": "أُزيل التمرين: {name}",
+  "draftMarkWarmup": "تحديدها كمجموعة إحماء",
+  "draftUnmarkWarmup": "ليست مجموعة إحماء",
+  "draftWarmupHint": "لا تُحسب في الحجم التدريبي ولا في الأرقام القياسية",
+  "draftWarmupMark": "إحماء",
+  "draftWarmupSemantic": "المجموعة {index}، إحماء",
+  "draftTargetReps": "التكرارات المستهدفة: {target}",
+  "draftTargetTimed": "الهدف: {target}",
+  "restLess": "إنقاص 15 ثانية",
+  "restMore": "زيادة 15 ثانية",
+  "restOver": "انتهت الراحة",
+  "restRemainingSemantic": "الراحة، بقي {time}",
+  "finishNothingDoneTitle": "لم تُنجز أي مجموعة بعد",
+  "finishNothingDoneBody": "املأ المجموعات التي أدّيتها واضغط «تم» بجانب كل منها، ثم أنهِ الجلسة. وإن أردت الخروج بلا حفظ، فاختر «تجاهل الجلسة» من القائمة.",
+  "finishUntickedTitle": "{count, plural, zero{ضغطت «تم» على كل المجموعات} one{لم تضغط «تم» على مجموعة واحدة} two{لم تضغط «تم» على مجموعتين} few{لم تضغط «تم» على {count} مجموعات} many{لم تضغط «تم» على {count} مجموعةً} other{لم تضغط «تم» على {count} مجموعة}}",
+  "finishUntickedBody": "كتبت أرقامها فقط. أي مجموعة لا تضغط «تم» بجانبها لا تُحسب في حجمك التدريبي ولا في أرقامك القياسية.",
+  "finishTickAll": "احتسابها وإنهاء الجلسة",
+  "finishWithout": "الإنهاء من دونها",
+  "workoutDeleteFailed": "تعذّر حذف الجلسة. حاول مرة أخرى.",
+  "setRepsOnly": "{count, plural, zero{لا تكرارات} one{تكرار واحد} two{تكراران} few{{count} تكرارات} many{{count} تكرارًا} other{{count} تكرار}}",
+  "workoutSetSemanticPlain": "المجموعة {index}، {work}{completion}{warmup}",
+  "workoutSetRpe": "الجهد {value}",
+  "workoutSetRest": "راحة {time}",
+  "workoutEditStarted": "وقت البدء",
+  "workoutEditTimeInFuture": "اختر وقتًا مضى.",
+  "workoutDurationField": "المدة (بالدقائق)",
+  "workoutDurationInvalid": "أدخل من 1 إلى {max} دقيقة، أو اترك الحقل فارغًا",
+  "trackerImportedWorkout": "مستوردة",
+  "programNameTaken": "لديك برنامج بهذا الاسم.",
+  "programSaveFailed": "تعذّر حفظ البرنامج. تغييراتك ما زالت هنا، فحاول مرة أخرى.",
+  "programLeaveTitle": "الخروج بلا حفظ؟",
+  "programLeaveBody": "{reason} إذا خرجت الآن فستفقد تغييراتك التي لم تُحفظ.",
+  "programKeepEditing": "متابعة التعديل",
+  "programLeave": "خروج",
+  "programDefaultDayName": "اليوم {number}"
 }

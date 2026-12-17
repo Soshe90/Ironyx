@@ -10,6 +10,84 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Workouts tab review fixed, 2026-12-17.** Branch
+`fix/workouts-review-2026-12-17`, from `main` after PR 23 was merged;
+**Not in the 1.0.10+11 bundle**, which was
+built earlier that day: shipping this needs a new build.
+
+- **Logging.** A cleared weight, reps or seconds field kept the old value,
+  unseen, and saved it; it clears now. A number past the limit cannot be
+  typed (150 reps showed, 15 was stored). An empty set is not ticked: the
+  reps are asked for. A set whose reps are cleared is unticked on leaving
+  its row.
+- **Finish** asks when sets are filled in but not ticked, and saves nothing
+  when nothing was done. It saved "0 sets" and counted a workout.
+- **The workout page** follows the database (`WorkoutDao.watchWithDetails`):
+  after an edit that saved itself it mixed new and old sets. A timed set
+  shows its time and a bodyweight one its reps, not "0 kg × 0"
+  (`UnitFormatters.setWork`); RPE and rest are shown; sets stand in for a
+  volume of zero, also in the history's month headings.
+- **Editing a workout:** a removed exercise can be undone for ten seconds
+  (the live workout too), the button says Done, since changes save as they
+  are made, and the start and duration can be corrected (not into the
+  future, at most 6 hours). A failed auto-save is reported and tried again.
+- **Programs.** A taken name says so; Save threw and did nothing. Leaving
+  with something that cannot be saved asks first, naming what is missing; an
+  empty day dropped every change. Writes are queued, so one save cannot
+  insert a new program twice.
+- **Arabic programs:** a built-in is translated while its text is the seeded
+  one, so a rename shows and an edit no longer turns its days English. The
+  editor shows the Arabic text and stores the English behind it.
+- **Rest countdown:** one for the workout, in a bar above the list
+  (`RestTimerBar`, `RestCountdownController`), so it survives scrolling and
+  minimising; ±15 s, remembered, 15 s to 10 min; vibrates at the end unless
+  haptics are off. Still no sound and no notification: it counts only while
+  the app runs. `InlineRestTimer` is gone.
+- **New in a workout:** "Mark as warm-up" in a set's menu (nothing could set
+  the flag the volume and record rules already read), and the program's rep
+  target on each exercise.
+- **Imported workouts** show "Imported" in place of 12:00 UTC and one hour,
+  which the file never held. New imports store no duration; older ones are
+  recognised by their note, so nothing was migrated. Giving one a start time
+  makes it an ordinary workout.
+- **Also:** "SUPERSET" is not shown on an exercise left alone; the calendar,
+  the superset letters and the Arabic weekday names fit at large text; "+2"
+  no longer reads "2+" in Arabic; a calendar day is read once, with its
+  month; a failed delete says so.
+- **Checked:** gates clean; `flutter test` 1,427 passed, 2 skipped (58 new);
+  `check_ar.py` OK; the tab, a workout, its editor and an open workout
+  rendered in both languages, Arabic also at 180% text (substitute font).
+- **Tests changed because the behaviour did:** ticking and finishing now need
+  reps in the set (three in `draft_editor_widgets_test`, two in
+  `draft_save_test`), and "Save changes" is "Done".
+- **Seen on a phone the same day** (owner's SM-N970F, debug build, Arabic,
+  light, real data, nothing changed; evidence in
+  `ironyx-phone-audit/2026-12-17-workouts-review`, 01 to 25): the tab and its
+  calendar, a workout with its effort and rest times, its editor, a set's
+  menu, the date, time and duration editors (all cancelled), and Full Body,
+  which the owner had edited: its days read in Arabic again, in the editor
+  too. Two things fixed and seen again: Flutter's date picker wrote its
+  heading in Arabic-Indic digits ("٣ ديسمبر") over a grid of Western ones
+  (`DateFormat.useNativeDigitsByDefaultFor` in `app.dart`; the birth-date
+  picker had it too), and the chosen AM/PM was a blue no other screen uses.
+- **An open workout on the same phone** (one started from Full Body with the
+  owner's yes, then discarded; history unchanged; 26 to 48): rep targets, an
+  empty set refused, 150 reps stopping at 15, a warm-up left out of the
+  volume, the rest bar while scrolling and when over, both Finish questions,
+  Undo after removing an exercise, the workout kept across a reinstall. Two
+  things fixed: after a set's menu closed the keyboard came back by itself,
+  and the next digits went into that set's weight (`dropFocus`, before every
+  menu, dialog and sheet over these fields); and the rest ended with one beat
+  the length of a key press, now three. Android ran all three (its vibrator
+  log); whether they are felt is for the owner, since they follow the phone's
+  touch-vibration strength.
+- **Not checked:** planks and imports on a phone, which the owner's data does
+  not have; English or dark on a phone; TalkBack itself; the new Arabic by a
+  native reader.
+- **Left as it is:** a lift's first session counts as a record on the history
+  row while the workout page says "First time logged" (owner's earlier
+  choice); removing one set has no undo.
+
 **Release 1.0.10+11 built, 2026-12-17.** At the owner's request, from commit
 `206e497` (PR 23, open and its CI still running at the time). It holds
 everything since 1.0.9+10. **Not uploaded to Play.**
@@ -69,7 +147,8 @@ the same day (PR 23). In the 1.0.10+11 bundle, not in 1.0.9+10.
   TalkBack itself; a real planned-ahead workbook; a native reader other than
   the owner.
 - **Left as it is:** "↓100%" early in a week (the owner's choice), and a
-  workout's own page, which still shows "0 kg" for one without weight.
+  workout's own page, which still shows "0 kg" for one without weight (fixed
+  in the Workouts review above).
 
 **Progress tab review fixed, 2026-12-17.** Branch
 `fix/progress-review-2026-12-17`, on top of PR 21's branch, uncommitted when
