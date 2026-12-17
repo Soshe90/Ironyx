@@ -22,6 +22,22 @@ void main() {
 
   group('DateFormatters', () {
     group('relativeDay', () {
+      // Only bites where the clocks change (CI also runs in such a zone):
+      // the day they go forward has 23 hours, and counting them made
+      // yesterday "Today".
+      test('yesterday is yesterday on every day of the year', () {
+        for (int day = 1; day <= 365; day++) {
+          expect(
+            dates.relativeDay(
+              DateTime(2026, 1, day, 18),
+              now: DateTime(2026, 1, day + 1, 9),
+            ),
+            'Yesterday',
+            reason: 'day $day of the year',
+          );
+        }
+      });
+
       // Use a fixed reference time to avoid flakiness
       final now = DateTime(2024, 1, 15, 12, 0, 0); // Monday noon
 
@@ -172,6 +188,13 @@ void main() {
       expect(
         arabic.dayHeadline(DateTime(2024, 1, 15)),
         contains('الاثنين'),
+      );
+    });
+
+    test('separates the day from the date with the Arabic comma', () {
+      expect(
+        arabic.dayHeadline(DateTime(2024, 1, 15)),
+        'الاثنين، 15 يناير',
       );
     });
 

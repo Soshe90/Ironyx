@@ -12,6 +12,7 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(AppSpacing.lg),
     this.semanticLabel,
+    this.excludeChildSemantics = false,
     this.gradient,
     super.key,
   });
@@ -20,6 +21,12 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final String? semanticLabel;
+
+  /// Whether [semanticLabel] says everything the card shows, so the text
+  /// inside is not read as well. Without it a labelled card is heard twice:
+  /// "Body weight, 81 kg, Tuesday. BODY WEIGHT, 81 kg, Tuesday". Leave it
+  /// false when the card holds a control of its own.
+  final bool excludeChildSemantics;
   final Gradient? gradient;
 
   @override
@@ -33,7 +40,13 @@ class AppCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: radius,
       ),
-      child: Padding(padding: padding, child: child),
+      child: Padding(
+        padding: padding,
+        child: ExcludeSemantics(
+          excluding: excludeChildSemantics && semanticLabel != null,
+          child: child,
+        ),
+      ),
     );
 
     // One separation cue per theme, not three. Light: a white card lifted

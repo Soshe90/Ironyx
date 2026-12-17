@@ -10,7 +10,7 @@ per language).
 
 ## 1.0.10 (11) — not released yet
 
-- Set your own weekly session goal, from 1 to 7, by tapping it on Home.
+- Set your own weekly workout goal, from 1 to 7, by tapping it on Home.
 - Privacy policy and a contact address in Settings → About.
 - Clearer wording across the app in English and Arabic, including the steps
   of most exercises. Several exercises had steps that were wrong or unsafe;
@@ -26,6 +26,11 @@ per language).
   or high-rep sets, and a muscle group could go missing from its chart.
 - Progress says which side of your training is ahead, and shows weekly volume
   as an average per week.
+- Home counts sets when you train without weights, and says when an open
+  workout was started. A workout finished more than six hours after it was
+  started is saved without a duration.
+- Importing an Excel log leaves out workouts dated in the future.
+- Fixed: Home kept saying "Today" after midnight and could overstate a break.
 - Fixed: trend icons pointed the wrong way in Arabic; a dot could cover a
   number on the charts; the keyboard came back after closing an exercise in
   the Library; a server fault was reported as being signed out.
@@ -33,7 +38,7 @@ per language).
 Release notes, English:
 
 ```
-• Set your own weekly session goal: tap it on Home
+• Set your own weekly workout goal: tap it on Home
 • Clearer wording and exercise steps
 • New exercise: Single-Leg Hack Squat
 • Progress shows when your training is out of balance

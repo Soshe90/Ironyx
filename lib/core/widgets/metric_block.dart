@@ -82,6 +82,9 @@ class MetricBlock extends StatelessWidget {
               child: Text(
                 label.toUpperCase(),
                 style: AppTypography.eyebrow(theme),
+                // Two, so large system text wraps a tile's title instead of
+                // cutting it: "BODY WE…".
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -121,7 +124,7 @@ class MetricBlock extends StatelessWidget {
             Text(
               caption ?? emptyCaption ?? context.l10n.metricNoDataYet,
               style: AppTypography.caption(theme),
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
           ],

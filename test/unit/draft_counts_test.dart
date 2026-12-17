@@ -40,7 +40,8 @@ void main() {
     final String setId =
         container.read(activeWorkoutProvider)!.exercises.single.sets.last.id;
     final int before = heard.length;
-    expect(heard.last, (exercises: 1, completedSets: 0));
+    final DateTime startedAt = container.read(activeWorkoutProvider)!.startedAt;
+    expect(heard.last, (exercises: 1, completedSets: 0, startedAt: startedAt));
 
     // Typing a weight and reps changes the draft but not the counts.
     await notifier.updateSet(exerciseId, setId, weightKg: 100);
@@ -49,7 +50,7 @@ void main() {
 
     // Ticking the set does change them.
     await notifier.updateSet(exerciseId, setId, isCompleted: true);
-    expect(heard.last, (exercises: 1, completedSets: 1));
+    expect(heard.last, (exercises: 1, completedSets: 1, startedAt: startedAt));
     expect(heard, hasLength(before + 1));
 
     await notifier.discard();

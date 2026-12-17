@@ -73,6 +73,8 @@ is not here, check how `exercise_instructions_ar_*.dart` already says it
 |---|---|
 | rep / reps | التكرار / التكرارات |
 | set | المجموعة |
+| workout / session | الجلسة (an exercise is التمرين) |
+| x of y (a goal) | "2 من 3", never "2 / 3": right to left it shows as "3 / 2" |
 | one-rep max (estimated) | أقصى وزن تقديري (short) / الوزن التقديري لأقصى تكرار واحد (long) |
 | volume | الحجم التدريبي |
 | date range / period | الفترة (keep النطاق for rep ranges and bands) |

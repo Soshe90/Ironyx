@@ -15,7 +15,11 @@ final class DateFormatters {
       : _dayMonth = DateFormat('d MMM', _l10n.localeName),
         _dayMonthYear = DateFormat('d MMM yyyy', _l10n.localeName),
         _weekday = DateFormat('EEEE', _l10n.localeName),
-        _weekdayDayMonth = DateFormat('EEEE, d MMM', _l10n.localeName),
+        // The locale's own comma: "،" in Arabic, where a "," looks foreign.
+        _weekdayDayMonth = DateFormat(
+          'EEEE${_l10n.listSeparator}d MMM',
+          _l10n.localeName,
+        ),
         _weekdayShort = DateFormat('EEE', _l10n.localeName),
         _dayOfMonth = DateFormat('d', _l10n.localeName),
         _monthYear = DateFormat('MMMM yyyy', _l10n.localeName),
@@ -57,7 +61,7 @@ final class DateFormatters {
   /// `Today`, `Yesterday`, `Tuesday` within the last week, then a date.
   String relativeDay(DateTime date, {DateTime? now}) {
     final DateTime reference = now ?? DateTime.now();
-    final int days = _dateOnly(reference).difference(_dateOnly(date)).inDays;
+    final int days = calendarDaysBetween(date, reference);
 
     return switch (days) {
       0 => _l10n.commonToday,
@@ -164,5 +168,17 @@ final class DateFormatters {
         weekStart.day - DateTime.daysPerWeek,
       );
 
-  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+  /// Whole calendar days from [from]'s date to [to]'s: 0 the same day, 1 the
+  /// day after. By date, not by elapsed time, so a workout at 23:00 is
+  /// "1 day ago" at 07:00 the next morning.
+  ///
+  /// Counted on UTC dates, where every day is 24 hours. Between local
+  /// midnights the day the clocks go forward has 23, which counts as none:
+  /// [relativeDay] then called yesterday's workout "Today", and everything
+  /// before the change a day too recent for the rest of the week.
+  static int calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
+        to.year,
+        to.month,
+        to.day,
+      ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 }

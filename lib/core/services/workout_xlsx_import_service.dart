@@ -7,6 +7,7 @@ import '../database/app_database.dart';
 import '../database/daos/exercise_dao.dart';
 import '../database/daos/workout_dao.dart';
 
+import '../formatters/date_formatters.dart';
 import '../formatters/unit_formatters.dart';
 import '../set_volume.dart';
 
@@ -45,6 +46,7 @@ class WorkoutXlsxImportService {
     List<int> bytes,
     AppDatabase db, {
     required WeightUnit sourceUnit,
+    DateTime? now,
   }) async {
     if (bytes.length > kMaxWorkoutXlsxBytes) {
       throw WorkoutXlsxTooLargeException(bytes.length);
@@ -53,7 +55,20 @@ class WorkoutXlsxImportService {
     // UI isolate: the app froze while a workbook was read. It runs in the
     // background now and hands back plain values; matching names against
     // the database stays here.
-    final List<_RawSession> sessions = await compute(_readSessions, bytes);
+    final List<_RawSession> read = await compute(_readSessions, bytes);
+    // A workbook can plan ahead, and a session dated after today has not
+    // been done: it is left out and counted for the preview. Compared as
+    // calendar dates, since the workbook's are UTC midnights.
+    final DateTime today = now ?? DateTime.now();
+    bool isFuture(_RawSession s) =>
+        DateFormatters.calendarDaysBetween(today, s.date) > 0;
+    final List<_RawSession> sessions = <_RawSession>[
+      for (final _RawSession s in read)
+        if (!isFuture(s)) s,
+    ];
+    final int futureCount = read
+        .where((s) => isFuture(s) && s.exercises.any((e) => e.sets.isNotEmpty))
+        .length;
     // Names and aliases: the workbooks use coaching names ("Flat Dumbbell
     // Press") for catalogue exercises ("Dumbbell Bench Press"). The aliases
     // live in the seed, where the builder checks no two exercises share one.
@@ -104,6 +119,7 @@ class WorkoutXlsxImportService {
     return WorkoutXlsxImportResult(
       workouts: markedWorkouts,
       unknownExercises: unknown.toList()..sort(),
+      futureCount: futureCount,
       totalSets: markedWorkouts.fold(
         0,
         (sum, workout) =>
@@ -424,7 +440,11 @@ class WorkoutXlsxImportResult {
     required this.workouts,
     required this.unknownExercises,
     required this.totalSets,
+    this.futureCount = 0,
   });
+
+  /// Workouts dated after today, which are not in [workouts].
+  final int futureCount;
 
   final List<ImportedHistoricalWorkout> workouts;
   final List<String> unknownExercises;

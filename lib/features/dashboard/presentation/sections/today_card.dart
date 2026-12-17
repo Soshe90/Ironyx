@@ -110,13 +110,27 @@ class TodayCard extends ConsumerWidget {
                     ? l10n.dashboardReadyToTrainCaption
                     : l10n.dashboardLastTrained(
                         l10n.dashboardDaysAgo(
-                          calendarDaysBetween(lastWorkout.startedAt, today),
+                          DateFormatters.calendarDaysBetween(
+                            lastWorkout.startedAt,
+                            today,
+                          ),
                         ),
                       ),
             style: AppTypography.caption(theme).copyWith(
               color: AppColors.workoutHeroCaption,
             ),
           ),
+          // When it was started: a workout left open since yesterday looked
+          // the same as one from ten minutes ago.
+          if (inProgress)
+            Text(
+              l10n.dashboardDraftStarted(
+                _startedWhen(context, draft.startedAt.toLocal(), today),
+              ),
+              style: AppTypography.caption(theme).copyWith(
+                color: AppColors.workoutHeroCaption,
+              ),
+            ),
           const SizedBox(height: AppSpacing.xl),
           if (context.isAtLeast(Breakpoint.medium))
             Row(
@@ -171,6 +185,17 @@ class TodayCard extends ConsumerWidget {
         icon: const Icon(Icons.event_note_outlined),
         label: Text(l10n.dashboardStartFromProgram),
       );
+
+  /// The time alone for a workout started today, and the day before it
+  /// otherwise: "Yesterday, 6:10 PM".
+  String _startedWhen(BuildContext context, DateTime at, DateTime today) {
+    final DateFormatters dates = DateFormatters.of(context);
+    return <String>[
+      if (DateFormatters.calendarDaysBetween(at, today) != 0)
+        dates.relativeDay(at, now: today),
+      dates.time(at),
+    ].join(context.l10n.listSeparator);
+  }
 
   String _draftSummary(AppLocalizations l10n, int exercises, int sets) {
     if (exercises == 0) return l10n.dashboardNoExercisesYet;

@@ -10,9 +10,70 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Release 1.0.10+11 built, 2026-12-17.** At the owner's request, from commit
+`206e497` (PR 23, open and its CI still running at the time). It holds
+everything since 1.0.9+10. **Not uploaded to Play.**
+
+- Signed AAB and APK, checksums and symbols are in
+  `ironyx-releases/1.0.10+11`, next to the repo.
+- **Checked:** both carry the upload key (same SHA-256 as the 1.0.9+10
+  bundle); the APK reads 1.0.10 (11), package `com.soshe90.ironyx`, target
+  SDK 36, exercise seed 30; every native library is stripped.
+- **Not checked:** the release build has not been run on a device (SETUP.md
+  asks for that before an upload; the phone checks used debug builds).
+- Built with Flutter 3.47.5 on this machine; CI uses 3.47.9.
+
+**Home tab review fixed, 2026-12-17.** Branch
+`fix/home-review-2026-12-17`, from `main` after PRs 20, 21 and 22 were merged
+the same day (PR 23). In the 1.0.10+11 bundle, not in 1.0.9+10.
+
+- **Dates.** The Recent row and the body-weight tile kept saying "Today"
+  after midnight on an open app; they follow `todayProvider` now (Progress's
+  body card too). `relativeDay` counted local midnights, so after the clocks
+  go forward yesterday read "Today"; it counts calendar days now
+  (`DateFormatters.calendarDaysBetween`, moved from the dashboard).
+- **"No workouts for N weeks"** counted calendar weeks, the one just begun
+  included: "2 weeks" eight days after a workout. It is whole weeks since
+  the last workout now (`wholeWeeksSince`).
+- **Workouts dated in the future** gave "Last workout: -8 days ago" and a
+  tick on this week's strip. The XLSX import leaves them out and says how
+  many; every window on Home ends tonight, for data already there.
+- **Training without weight** read "0 kg". The week card counts completed
+  sets when the week has no weight in it, and the last workout shows its sets.
+- **An open workout** says when it was started. One finished more than six
+  hours after it was started is saved without a duration
+  (`recordedDurationSeconds`); the time it lay open was saved as training.
+- **Small chart:** captioned "Last 8 weeks", and its line no longer swings
+  past its points. **Tiles:** same height in a row, titles wrap at large
+  text, and a Recent figure no longer runs off the card at 200% text.
+- **Words:** the Est. 1RM tile asks for "a weighted set of 1 to 12 reps"
+  instead of "a lift"; "workout" for "session" on Home and in the goal sheet.
+  Arabic: "2 من 3" for the goal ("2 / 3" showed as "3 / 2"), "مساء الخير"
+  from noon, جلسة for a workout throughout, built-in timer names
+  translated, and no line break between a number and "kg" anywhere.
+- **Screen reader:** Home's tiles, rows and week figures are read once, the
+  change with its direction, and days to come as such.
+- **Checked:** gates clean; `flutter test` 1,369 passed, 2 skipped; Home
+  rendered in English and Arabic (dark, substitute font), at normal and 180%
+  text. The clock-change test only bites in a zone that has one: CI runs
+  that file in such zones, this machine cannot.
+- **Seen on a phone the same day** (owner's SM-N970F, debug build, Arabic,
+  light, real data; evidence in `ironyx-phone-audit/2026-12-17-home-review`,
+  01 to 08): the whole tab, the goal sheet (closed without a choice), the
+  labels a screen reader gets, and the last-workout and body-weight taps.
+  Nothing cut off. It showed one thing, fixed and seen again: the date on the
+  start card used a Latin comma in Arabic ("الخميس, 17").
+- **Not checked:** the states the owner's data does not have (a break, an
+  open workout, training without weight, a saved timer, a workout dated in
+  the future) on a phone, tests cover them; English or dark on a phone;
+  TalkBack itself; a real planned-ahead workbook; a native reader other than
+  the owner.
+- **Left as it is:** "↓100%" early in a week (the owner's choice), and a
+  workout's own page, which still shows "0 kg" for one without weight.
+
 **Progress tab review fixed, 2026-12-17.** Branch
 `fix/progress-review-2026-12-17`, on top of PR 21's branch, uncommitted when
-written. **Not in the 1.0.9+10 bundle.**
+written; merged to `main` the same day as PR 22 (PRs 20 and 21 before it). **Not in the 1.0.9+10 bundle.**
 
 - **The whole tab was hidden from some people.** "Nothing logged" was asked
   of `loggedExercisesProvider`, which lists only lifts with a weighted set of
@@ -103,7 +164,8 @@ both languages; seed 28 -> 30 (29 was only on the owner's debug copy), same ids,
   wordier than the Arabic. An old backup restores the old Full Body C.
 
 **Fixes from the release-readiness review, version 1.0.10+11, 2026-12-17.**
-Same branch, uncommitted when written. **No bundle has been built.**
+Same branch, uncommitted when written. No bundle had been built then; 1.0.10+11
+was built later the same day (entry above).
 
 - **Privacy policy and contact** rows in Settings → About
   (`core/config/support_links.dart`). Play asks for the policy in the app as

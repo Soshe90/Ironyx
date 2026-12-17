@@ -54,6 +54,9 @@ class Sparkline extends StatelessWidget {
                   FlSpot(i.toDouble(), values[i]),
               ],
               isCurved: true,
+              // A smoothed line swings past its points before a steep drop,
+              // which drew a rise that was never trained.
+              preventCurveOverShooting: true,
               color: lineColor,
               barWidth: 2,
               dotData: const FlDotData(show: false),

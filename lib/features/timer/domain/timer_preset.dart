@@ -102,6 +102,10 @@ CustomTimerProblem? checkCustomTimer({
 
 /// Built-in quick-start presets and the custom-builder factory.
 abstract final class TimerPresets {
+  /// The names saved with a session; shown through `timerSessionName`.
+  static const String strengthName = 'Strength';
+  static const String customName = 'Custom';
+
   static TimerPreset tabata() => TimerPreset(
         id: 'tabata',
         name: 'Tabata',
@@ -118,7 +122,7 @@ abstract final class TimerPresets {
 
   static TimerPreset strength() => TimerPreset(
         id: 'strength',
-        name: 'Strength',
+        name: strengthName,
         description: '60s work / 30s rest × 5',
         phases: _rounds(5, workSeconds: 60, restSeconds: 30),
       );
@@ -144,7 +148,7 @@ abstract final class TimerPresets {
     }
     return TimerPreset(
       id: 'custom',
-      name: 'Custom',
+      name: customName,
       description: '$workSeconds s work / $restSeconds s rest × $rounds',
       phases: [
         if (warmupSeconds > 0)

@@ -16,17 +16,18 @@ void main() {
   group('right-to-left locales', () {
     test('a measurement is one left-to-right run, so Arabic never shows "kg 0"',
         () {
-      expect(UnitFormatters.volume(0, WeightUnit.kg, ar), '${lri}0 kg$pdi');
+      // Joined by a no-break space: "kg" must not land on the next line.
+      expect(UnitFormatters.volume(0, WeightUnit.kg, ar), '${lri}0 kg$pdi');
       expect(
-          UnitFormatters.weight(85.5, WeightUnit.lb, ar), '${lri}188.5 lb$pdi');
+          UnitFormatters.weight(85.5, WeightUnit.lb, ar), '${lri}188.5 lb$pdi');
       expect(UnitFormatters.estimate(101.4, WeightUnit.kg, ar),
-          '${lri}101 kg$pdi');
+          '${lri}101 kg$pdi');
       expect(
-          UnitFormatters.weightRate(-2, WeightUnit.kg, ar), '$lri-2.0 kg$pdi');
+          UnitFormatters.weightRate(-2, WeightUnit.kg, ar), '$lri-2.0 kg$pdi');
       // The plus inside the isolate too, or Arabic shows "5.5 kg+".
       expect(
         UnitFormatters.weightRate(5.5, WeightUnit.kg, ar, signed: true),
-        '$lri+5.5 kg$pdi',
+        '$lri+5.5 kg$pdi',
       );
     });
 
