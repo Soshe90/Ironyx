@@ -927,69 +927,25 @@ void main() {
   });
 
   group('weeks without workouts', () {
-    // Tue 10 Nov 2026; weeks from Monday. This week is Mon 9 Nov.
-    final DateTime today = DateTime(2026, 11, 10);
-    DateTime week(int back) => DateTime(2026, 11, 9 - 7 * back);
+    final DateTime monday = DateTime(2026, 12, 14);
 
-    WeekSnapshot from(Map<int, int> sessionsByWeeksBack,
-        {Map<int, double> volumeByWeeksBack = const <int, double>{}}) {
-      final List<int> backs = sessionsByWeeksBack.keys.toList()
-        ..sort((int a, int b) => b.compareTo(a));
-      return WeekSnapshot.from(
-        volume: <WeeklyVolume>[
-          for (final int b in backs)
-            WeeklyVolume(
-              weekStart: week(b),
-              totalVolumeKg: volumeByWeeksBack[b] ??
-                  (sessionsByWeeksBack[b]! > 0 ? 100 : 0),
-            ),
-        ],
-        frequency: <WorkoutFrequency>[
-          for (final int b in backs)
-            WorkoutFrequency(
-              weekStart: week(b),
-              workoutCount: sessionsByWeeksBack[b]!,
-            ),
-        ],
-        weekStart: WeekStart.monday,
-        today: today,
-      );
-    }
-
-    test('counts the empty weeks in a row, this one included', () {
-      expect(
-        from(<int, int>{4: 1, 3: 2, 2: 0, 1: 0, 0: 0}).weeksWithoutWorkouts,
-        3,
-      );
-      expect(
-        from(<int, int>{3: 1, 2: 1, 1: 0, 0: 0}).weeksWithoutWorkouts,
-        2,
-      );
+    test('are whole weeks since the last workout, not calendar weeks', () {
+      // Sunday evening, then Monday of the week after next: two calendar
+      // weeks without a workout, but eight days.
+      expect(wholeWeeksSince(DateTime(2026, 12, 6, 18), monday), 1);
+      expect(wholeWeeksSince(DateTime(2026, 11, 30, 18), monday), 2);
+      expect(wholeWeeksSince(DateTime(2026, 11, 23, 18), monday), 3);
     });
 
-    test('this week alone empty is not a break', () {
-      expect(from(<int, int>{1: 2, 0: 0}).weeksWithoutWorkouts, 0);
+    test('within a week there is no break', () {
+      expect(wholeWeeksSince(DateTime(2026, 12, 14, 7), monday), 0);
+      expect(wholeWeeksSince(DateTime(2026, 12, 8, 23), monday), 0);
+      expect(wholeWeeksSince(DateTime(2026, 12, 7, 23), monday), 1);
     });
 
-    test('back this week is not a break any more', () {
-      expect(
-        from(<int, int>{3: 1, 2: 0, 1: 0, 0: 1}).weeksWithoutWorkouts,
-        0,
-      );
-    });
-
-    test('nothing trained in the window is the no-history case, not this', () {
-      expect(from(<int, int>{2: 0, 1: 0, 0: 0}).weeksWithoutWorkouts, 0);
-      expect(from(const <int, int>{}).weeksWithoutWorkouts, 0);
-    });
-
-    test('a workout of timed sets only still counts as a workout', () {
-      // Last week: one session, no volume (all timed sets).
-      expect(
-        from(<int, int>{2: 1, 1: 1, 0: 0},
-            volumeByWeeksBack: <int, double>{1: 0}).weeksWithoutWorkouts,
-        0,
-      );
+    test('never trained, or dated in the future, is no break', () {
+      expect(wholeWeeksSince(null, monday), 0);
+      expect(wholeWeeksSince(DateTime(2027, 1, 14), monday), 0);
     });
 
     test('is said in English and Arabic', () async {
@@ -999,13 +955,13 @@ void main() {
           await AppLocalizations.delegate.load(const Locale('ar'));
       expect(en.dashboardNoWorkoutsForWeeks(2), 'No workouts for 2 weeks');
       expect(en.dashboardNoWorkoutsForWeeks(5), 'No workouts for 5 weeks');
-      expect(ar.dashboardNoWorkoutsForWeeks(2), 'لا تمارين منذ أسبوعين');
+      expect(ar.dashboardNoWorkoutsForWeeks(2), 'لا جلسات منذ أسبوعين');
       expect(ar.dashboardNoWorkoutsForWeeks(3), contains('أسابيع'));
     });
   });
 
   group('workouts this month', () {
-    test('counts finished workouts from the given moment on', () async {
+    test('counts finished workouts in the period, its end left out', () async {
       Future<void> workout(String id, DateTime at, {bool ended = true}) =>
           workoutDao.insertWorkout(
             WorkoutsTableCompanion.insert(
@@ -1025,13 +981,19 @@ void main() {
 
       expect(
         await workoutDao
-            .watchFinishedWorkoutCountSince(DateTime(2026, 11))
+            .watchFinishedWorkoutCountBetween(
+              DateTime(2026, 11),
+              DateTime(2026, 11, 11),
+            )
             .first,
         2,
       );
       expect(
         await workoutDao
-            .watchFinishedWorkoutCountSince(DateTime(2026, 12))
+            .watchFinishedWorkoutCountBetween(
+              DateTime(2026, 11, 2),
+              DateTime(2026, 11, 9, 18),
+            )
             .first,
         0,
       );
@@ -1076,30 +1038,32 @@ void main() {
   group('calendarDaysBetween', () {
     test('counts dates, not hours', () {
       expect(
-          calendarDaysBetween(
+          DateFormatters.calendarDaysBetween(
               DateTime(2026, 11, 10, 8), DateTime(2026, 11, 10, 23)),
           0);
       // 23:00 to 07:00 is eight hours but the next day.
       expect(
-          calendarDaysBetween(
+          DateFormatters.calendarDaysBetween(
               DateTime(2026, 11, 9, 23), DateTime(2026, 11, 10, 7)),
           1);
       expect(
-          calendarDaysBetween(
+          DateFormatters.calendarDaysBetween(
               DateTime(2026, 11, 3, 18), DateTime(2026, 11, 10)),
           7);
-      expect(calendarDaysBetween(DateTime(2026, 10, 25), DateTime(2026, 11, 3)),
+      expect(
+          DateFormatters.calendarDaysBetween(
+              DateTime(2026, 10, 25), DateTime(2026, 11, 3)),
           9);
     });
 
     test('a clock change does not lose or add a day', () {
       // Only a zone that changes its clocks can tell: run with TZ=PST8PDT.
       expect(
-          calendarDaysBetween(
+          DateFormatters.calendarDaysBetween(
               DateTime(2026, 3, 7, 12), DateTime(2026, 3, 9, 12)),
           2);
       expect(
-          calendarDaysBetween(
+          DateFormatters.calendarDaysBetween(
               DateTime(2026, 10, 31, 12), DateTime(2026, 11, 2, 12)),
           2);
     });

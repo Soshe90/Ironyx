@@ -57,6 +57,16 @@ class ThisWeekSection extends ConsumerWidget {
     final WeightUnit unit = ref.watch(weightUnitControllerProvider);
     final DateTime today = ref.watch(todayProvider);
     final bool isNewUser = ref.watch(dashboardIsNewUserProvider);
+    final int weeksOff = wholeWeeksSince(
+      ref.watch(dashboardLastWorkoutProvider).value?.startedAt,
+      today,
+    );
+    final WeekSnapshot? snapshot = snapshotAsync.value;
+    // Asked for only by a card that leads with it.
+    final bool countsSets =
+        snapshot != null && snapshot.hasHistory && snapshot.countsSets;
+    final int? weekSets =
+        countsSets ? ref.watch(dashboardWeekSetCountProvider).value : null;
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final AppLocalizations l10n = context.l10n;
@@ -70,9 +80,13 @@ class ThisWeekSection extends ConsumerWidget {
         : snapshotAsync.when(
             loading: () => l10n.dashboardThisWeekSemanticLoading,
             error: (_, __) => l10n.dashboardThisWeekSemanticError,
-            data: (s) => l10n.dashboardThisWeekSemantic(
-              UnitFormatters.volume(s.volumeKg, unit, context.l10n),
-              l10n.sessionCount(s.sessions),
+            data: (s) => _spoken(
+              l10n,
+              s,
+              unit,
+              isNewUser: isNewUser,
+              sets: weekSets,
+              weeksOff: weeksOff,
             ),
           );
 
@@ -99,6 +113,8 @@ class ThisWeekSection extends ConsumerWidget {
                   data: (s) => _WeekBody(
                     snapshot: s,
                     isNewUser: isNewUser,
+                    weekSets: weekSets,
+                    weeksOff: weeksOff,
                     weeklyTarget: weeklyTarget,
                     weekdayAsync: weekdayAsync,
                     today: today,
@@ -110,6 +126,82 @@ class ThisWeekSection extends ConsumerWidget {
       ],
     );
   }
+
+  /// The card's figures as one sentence, the change and its direction
+  /// included: the badge alone was read as "18%", up or down unsaid. The
+  /// goal and the days below it speak for themselves.
+  static String _spoken(
+    AppLocalizations l10n,
+    WeekSnapshot s,
+    WeightUnit unit, {
+    required bool isNewUser,
+    required int? sets,
+    required int weeksOff,
+  }) {
+    if (!s.hasHistory) {
+      return <String>[
+        l10n.dashboardThisWeek,
+        if (isNewUser)
+          l10n.dashboardFirstWeek
+        else
+          l10n.dashboardNoRecentTraining(dashboardHeroWeeks),
+      ].join(l10n.listSeparator);
+    }
+    final double? change = s.countsSets ? null : s.volumeChange;
+    final String? context = _contextLine(l10n, s, unit, weeksOff);
+    return <String>[
+      l10n.dashboardThisWeek,
+      _headline(l10n, s, unit, sets),
+      l10n.progressWorkoutCount(s.sessions),
+      if (change != null)
+        l10n.dashboardWeekChangeSemantic(
+          change > 0
+              ? 'up'
+              : change < 0
+                  ? 'down'
+                  : 'flat',
+          s.volumeChangePercent!,
+        ),
+      if (context != null) context,
+    ].join(l10n.listSeparator);
+  }
+}
+
+/// The card's large figure: kilograms, or completed sets for a week without
+/// weight (see [WeekSnapshot.countsSets]). A dash until the sets are known.
+String _headline(
+  AppLocalizations l10n,
+  WeekSnapshot s,
+  WeightUnit unit,
+  int? sets,
+) =>
+    !s.countsSets
+        ? UnitFormatters.volume(s.volumeKg, unit, l10n)
+        : sets == null
+            ? '—'
+            : l10n.trackerSetCount(sets);
+
+/// What stands under the figure: what the badge's percentage is a
+/// percentage of; with no badge, last week's total; and with neither week
+/// lifted, how long the break has been. Null when there is nothing to say.
+String? _contextLine(
+  AppLocalizations l10n,
+  WeekSnapshot s,
+  WeightUnit unit,
+  int weeksOff,
+) {
+  final double? comparedWith = s.countsSets ? null : s.comparedWithKg;
+  if (comparedWith != null) {
+    return l10n.dashboardSamePointLastWeekVolume(
+      UnitFormatters.volume(comparedWith, unit, l10n),
+    );
+  }
+  if (s.previousVolumeKg > 0) {
+    return l10n.dashboardLastWeekVolume(
+      UnitFormatters.volume(s.previousVolumeKg, unit, l10n),
+    );
+  }
+  return weeksOff > 0 ? l10n.dashboardNoWorkoutsForWeeks(weeksOff) : null;
 }
 
 class _WeekLoading extends StatelessWidget {
@@ -130,6 +222,8 @@ class _WeekBody extends StatelessWidget {
   const _WeekBody({
     required this.snapshot,
     required this.isNewUser,
+    required this.weekSets,
+    required this.weeksOff,
     required this.weeklyTarget,
     required this.weekdayAsync,
     required this.today,
@@ -141,6 +235,13 @@ class _WeekBody extends StatelessWidget {
 
   /// No workout ever finished: welcomed, not told about a lapse.
   final bool isNewUser;
+
+  /// Completed sets this week, when the card leads with them and they have
+  /// loaded.
+  final int? weekSets;
+
+  /// Whole weeks since the last workout (see [wholeWeeksSince]).
+  final int weeksOff;
   final int weeklyTarget;
   final AsyncValue<List<WeekdayDistribution>> weekdayAsync;
   final DateTime today;
@@ -164,19 +265,27 @@ class _WeekBody extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            isNewUser
-                ? l10n.dashboardFirstWeek
-                : l10n.dashboardNoRecentTraining(dashboardHeroWeeks),
-            style: theme.textTheme.titleSmall,
-          ),
-          if (!isNewUser) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.dashboardNoRecentTrainingCaption,
-              style: AppTypography.caption(theme),
+          // Said by the card's own label.
+          ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  isNewUser
+                      ? l10n.dashboardFirstWeek
+                      : l10n.dashboardNoRecentTraining(dashboardHeroWeeks),
+                  style: theme.textTheme.titleSmall,
+                ),
+                if (!isNewUser) ...<Widget>[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.dashboardNoRecentTrainingCaption,
+                    style: AppTypography.caption(theme),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
           // The goal and the week strip stay visible: they are the invitation
           // to start, and hiding them makes a new user's dashboard look
           // broken rather than empty.
@@ -193,9 +302,8 @@ class _WeekBody extends StatelessWidget {
 
     // What is compared with what is the snapshot's rule (see
     // [WeekSnapshot.comparedWithKg]); this only draws it.
-    final double previous = snapshot.previousVolumeKg;
-    final double? comparedWith = snapshot.comparedWithKg;
-    final double? change = snapshot.volumeChange;
+    final double? change = snapshot.countsSets ? null : snapshot.volumeChange;
+    final String? contextLine = _contextLine(l10n, snapshot, unit, weeksOff);
     final TrendDirection? trend = change == null
         ? null
         : change > 0
@@ -207,7 +315,9 @@ class _WeekBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
+        // Said by the card's own label.
+        ExcludeSemantics(
+            child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Expanded(
@@ -216,7 +326,9 @@ class _WeekBody extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    l10n.dashboardVolumeEyebrow,
+                    snapshot.countsSets
+                        ? l10n.dashboardSetsEyebrow
+                        : l10n.dashboardVolumeEyebrow,
                     style: AppTypography.eyebrow(theme),
                   ),
                   const SizedBox(height: AppSpacing.xs),
@@ -224,8 +336,10 @@ class _WeekBody extends StatelessWidget {
                     children: <Widget>[
                       Flexible(
                         child: MetricValue(
-                          UnitFormatters.volume(
-                              snapshot.volumeKg, unit, context.l10n),
+                          // The line above already says "sets".
+                          snapshot.countsSets && weekSets != null
+                              ? '$weekSets'
+                              : _headline(l10n, snapshot, unit, weekSets),
                           style: AppTypography.cardMetric(
                             scheme,
                             size: AppTypography.metricSizeLg,
@@ -244,29 +358,9 @@ class _WeekBody extends StatelessWidget {
                       ],
                     ],
                   ),
-                  // What the badge's percentage is a percentage of; with no
-                  // badge, last week's total as context; and with neither
-                  // week trained, how long the break has been.
-                  if (comparedWith != null ||
-                      previous > 0 ||
-                      snapshot.weeksWithoutWorkouts > 0) ...<Widget>[
+                  if (contextLine != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      comparedWith != null
-                          ? l10n.dashboardSamePointLastWeekVolume(
-                              UnitFormatters.volume(
-                                  comparedWith, unit, context.l10n),
-                            )
-                          : previous > 0
-                              ? l10n.dashboardLastWeekVolume(
-                                  UnitFormatters.volume(
-                                      previous, unit, context.l10n),
-                                )
-                              : l10n.dashboardNoWorkoutsForWeeks(
-                                  snapshot.weeksWithoutWorkouts,
-                                ),
-                      style: AppTypography.caption(theme),
-                    ),
+                    Text(contextLine, style: AppTypography.caption(theme)),
                   ],
                 ],
               ),
@@ -279,14 +373,27 @@ class _WeekBody extends StatelessWidget {
                 width: context.breakpoint == Breakpoint.compact
                     ? _sparklineWidthCompact
                     : _sparklineWidthWide,
-                child: Sparkline(
-                  values: snapshot.volumeSeries,
-                  color: scheme.primary,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Sparkline(
+                      values: snapshot.volumeSeries,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(height: AppSpacing.xxs),
+                    Text(
+                      l10n.dashboardSparklineCaption(
+                        snapshot.volumeSeries.length,
+                      ),
+                      style: AppTypography.caption(theme),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
             ],
           ],
-        ),
+        )),
         const SizedBox(height: AppSpacing.sm),
         _SessionGoal(
           completed: snapshot.sessions,
@@ -397,15 +504,16 @@ class _WeekdayCell extends StatelessWidget {
       _ => 'sunday',
     };
 
-    final String summary = context.l10n.progressWeekdaySemantic(
-      context.l10n.progressWeekdayFull(key),
-      day.trainingDayCount,
-      day.workoutCount,
-    );
+    // A day still to come is said as one, not as a day without a workout.
+    final String name = context.l10n.progressWeekdayFull(key);
+    final String summary = isFuture && !trained
+        ? context.l10n.dashboardWeekdayToCome(name)
+        : context.l10n.dashboardWeekdayWorkouts(name, day.workoutCount);
     return Semantics(
       // The ring is the only visual sign of today, so it is said as well:
       // after the day's own summary, which is what the label is found by.
       label: isToday ? '$summary. ${context.l10n.commonToday}' : summary,
+      excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
         child: Column(

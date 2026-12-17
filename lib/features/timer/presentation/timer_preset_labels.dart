@@ -1,6 +1,18 @@
 import '../../../core/l10n/l10n_extension.dart';
 import '../domain/timer_preset.dart';
 
+/// The display name of a *saved session's* preset.
+///
+/// A session keeps only the name its preset had, and the built-ins are
+/// stored under their English names, so Home showed "Strength" in Arabic.
+/// Any other name is one the user typed and is shown as it is.
+String timerSessionName(String stored, AppLocalizations l10n) =>
+    switch (stored) {
+      TimerPresets.strengthName => l10n.timerPresetStrength,
+      TimerPresets.customName => l10n.timerCustomTitle,
+      _ => stored,
+    };
+
 /// Display names and descriptions for timer presets.
 ///
 /// Presets are persisted with the name they were created under, so the

@@ -72,7 +72,7 @@ class _SessionGoalSheet extends StatelessWidget {
                       sessions++)
                     RadioListTile<int>(
                       value: sessions,
-                      title: Text(l10n.sessionCount(sessions)),
+                      title: Text(l10n.progressWorkoutCount(sessions)),
                     ),
                 ],
               ),

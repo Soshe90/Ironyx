@@ -139,7 +139,11 @@ abstract final class UnitFormatters {
   /// left-to-right isolate: without it, Arabic renders "0 kg" as "kg 0".
   /// Left-to-right locales get the plain string, byte for byte.
   static String _measure(String n, WeightUnit unit, AppLocalizations l10n) =>
-      _isolateForRtl('$n ${unit.label}', l10n);
+      // No break between the two in Arabic: "kg" could be left alone on the
+      // next line, where right to left it no longer reads as the unit.
+      Bidi.isRtlLanguage(l10n.localeName)
+          ? _isolateForRtl('$n\u00A0${unit.label}', l10n)
+          : '$n ${unit.label}';
 
   static String _isolateForRtl(String text, AppLocalizations l10n) =>
       Bidi.isRtlLanguage(l10n.localeName) ? '\u2066$text\u2069' : text;

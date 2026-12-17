@@ -116,7 +116,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // No profile target is set, so the default of 3 applies.
-      expect(find.text('Weekly session goal'), findsOneWidget);
+      expect(find.text('Weekly workout goal'), findsOneWidget);
       expect(find.text('1 / 3'), findsOneWidget);
       // One completed workout marks exactly one day of the Mon-Sun strip.
       expect(find.byIcon(Icons.check), findsOneWidget);
@@ -137,7 +137,7 @@ void main() {
       // A stretched Row under a sliver throws on layout; assert it does not.
       expect(tester.takeException(), isNull);
       expect(find.text('Start workout'), findsOneWidget);
-      expect(find.text('Weekly session goal'), findsOneWidget);
+      expect(find.text('Weekly workout goal'), findsOneWidget);
       // Progress and Recent sit side by side, so both are on screen at once.
       expect(find.text('Progress'), findsWidgets);
       expect(find.text('Recent'), findsOneWidget);
@@ -438,7 +438,7 @@ void main() {
         // Nothing decorative beside the headline any more.
         expect(find.byIcon(Icons.bolt_rounded), findsNothing);
         expect(
-          find.text('Start a session and log your sets as you go.'),
+          find.text('Start a workout and log your sets as you go.'),
           findsNothing,
         );
         await disposeApp(tester);
@@ -466,7 +466,7 @@ void main() {
         await open(tester);
 
         final Color primary = Theme.of(
-          tester.element(find.text('Weekly session goal')),
+          tester.element(find.text('Weekly workout goal')),
         ).colorScheme.primary;
         // Default target of three, one session done.
         expect(segmentColour(tester, 0), primary);
@@ -497,7 +497,7 @@ void main() {
         await open(tester);
 
         final Color primary = Theme.of(
-          tester.element(find.text('Weekly session goal')),
+          tester.element(find.text('Weekly workout goal')),
         ).colorScheme.primary;
         expect(find.text('5 / 3'), findsOneWidget);
         for (int i = 0; i < 3; i++) {
@@ -530,7 +530,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         final ColorScheme scheme = Theme.of(
-          tester.element(find.text('Weekly session goal')),
+          tester.element(find.text('Weekly workout goal')),
         ).colorScheme;
 
         for (final String past in <String>['monday', 'tuesday']) {
@@ -713,34 +713,6 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      testWidgets('a break of two weeks or more is said under the volume',
-          (tester) async {
-        await openWith(
-          tester,
-          const WeekSnapshot(
-            volumeKg: 0,
-            previousVolumeKg: 0,
-            sessions: 0,
-            volumeSeries: <double>[100, 100, 0, 0, 0, 0, 0, 0],
-            hasHistory: true,
-            previousToDateVolumeKg: 0,
-            weeksWithoutWorkouts: 2,
-          ),
-        );
-
-        expect(find.text('No workouts for 2 weeks'), findsOneWidget);
-        expect(find.textContaining('Last week'), findsNothing);
-        final Finder weekCard = find.ancestor(
-          of: find.text('No workouts for 2 weeks'),
-          matching: find.byType(AppCard),
-        );
-        expect(
-          find.descendant(of: weekCard, matching: find.byType(TrendBadge)),
-          findsNothing,
-        );
-        await disposeApp(tester);
-      });
-
       testWidgets('a change past 999% is printed as 999%+', (tester) async {
         await openWith(
           tester,
@@ -897,14 +869,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Weekly session goal'), findsOneWidget);
+      expect(find.text('Weekly workout goal'), findsOneWidget);
       expect(find.text('0 / 3'), findsOneWidget);
       // Nothing trained, so no day carries a check mark.
       expect(find.byIcon(Icons.check), findsNothing);
       expect(find.text('Start workout'), findsOneWidget);
       // With no workout to date, the start card keeps its invitation.
       expect(
-        find.text('Start a session and log your sets as you go.'),
+        find.text('Start a workout and log your sets as you go.'),
         findsOneWidget,
       );
       expect(find.textContaining('Last workout:'), findsNothing);

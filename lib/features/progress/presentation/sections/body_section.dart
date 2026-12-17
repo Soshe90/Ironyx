@@ -12,6 +12,7 @@ import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../core/services/clock.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -130,7 +131,10 @@ class BodyMetricsSection extends ConsumerWidget {
               headline: UnitFormatters.bodyWeight(
                   latest.weightKg, unit, context.l10n),
               caption: [
-                DateFormatters.of(context).relativeDay(latest.date),
+                DateFormatters.of(context).relativeDay(
+                  latest.date,
+                  now: ref.watch(todayProvider),
+                ),
                 if (latest.bodyFatPercentage != null)
                   context.l10n.progressBodyFatValue(
                     UnitFormatters.oneDecimal(latest.bodyFatPercentage!),

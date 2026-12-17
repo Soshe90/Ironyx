@@ -426,6 +426,37 @@ void main() {
     expect(again.workouts.single.isDuplicate, isTrue);
   });
 
+  test('a session dated after today is counted but not imported', () async {
+    final database = AppDatabase.forTesting();
+    addTearDown(database.close);
+    await seedExercise(database, 'bench');
+    Future<WorkoutXlsxImportResult> read(DateTime now) => service.parse(
+          buildWorkbook(
+            date: DateTime.utc(2026, 3, 10),
+            exerciseName: 'bench',
+            reps: 5,
+            weight: 60,
+          ),
+          database,
+          sourceUnit: WeightUnit.kg,
+          now: now,
+        );
+
+    final WorkoutXlsxImportResult dayBefore =
+        await read(DateTime(2026, 3, 9, 23, 59));
+    expect(dayBefore.workouts, isEmpty);
+    expect(dayBefore.totalSets, 0);
+    expect(dayBefore.futureCount, 1);
+    await service.apply(database, dayBefore);
+    expect(await database.select(database.workoutsTable).get(), isEmpty);
+
+    // On the day itself it is a workout like any other.
+    final WorkoutXlsxImportResult sameDay =
+        await read(DateTime(2026, 3, 10, 0, 1));
+    expect(sameDay.workouts, hasLength(1));
+    expect(sameDay.futureCount, 0);
+  });
+
   test('a workbook over the size limit is refused before it is read', () async {
     final database = AppDatabase.forTesting();
     await expectLater(

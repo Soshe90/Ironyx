@@ -32,10 +32,15 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   // future fixed query parameters.
   static const _setQueryChunkSize = 500;
 
-  /// Watch all workouts, newest first.
-  Stream<List<Workout>> watchAll({int? limit}) {
+  /// Watch all workouts, newest first; only those that started before
+  /// [startedBefore] when it is given (Home passes tomorrow, so a workout
+  /// dated in the future is not its "last" one).
+  Stream<List<Workout>> watchAll({int? limit, DateTime? startedBefore}) {
     final query = select(workoutsTable)
       ..orderBy([(t) => OrderingTerm.desc(t.startedAt)]);
+    if (startedBefore != null) {
+      query.where((t) => t.startedAt.isSmallerThanValue(startedBefore));
+    }
     if (limit != null) query.limit(limit);
     return query.watch().map(
           (rows) => rows.map<Workout>(Workout.fromDrift).toList(),
@@ -220,13 +225,14 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
         .watchSingle();
   }
 
-  /// How many finished workouts started at or after [from].
-  Stream<int> watchFinishedWorkoutCountSince(DateTime from) {
+  /// How many finished workouts started in [from, until).
+  Stream<int> watchFinishedWorkoutCountBetween(DateTime from, DateTime until) {
     final Expression<int> count = workoutsTable.id.count();
     return (selectOnly(workoutsTable)
           ..addColumns(<Expression<Object>>[count])
           ..where(workoutsTable.endedAt.isNotNull() &
-              workoutsTable.startedAt.isBiggerOrEqualValue(from)))
+              workoutsTable.startedAt.isBiggerOrEqualValue(from) &
+              workoutsTable.startedAt.isSmallerThanValue(until)))
         .map((TypedResult row) => row.read(count) ?? 0)
         .watchSingle();
   }
@@ -234,17 +240,20 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   /// Weekly volume aggregation — computed in SQL (ADR-1).
   /// Returns (week_start, total_volume_kg) for completed workouts, with
   /// untrained weeks zero-filled — see [_fillWeekGaps].
-  /// `since` is null for all-time (no lower bound). [weekStart] and
+  /// `since` is null for all-time (no lower bound); `until`, when given, is
+  /// exclusive and keeps future-dated workouts out. [weekStart] and
   /// [utcOffset] decide which week a workout belongs to; see [_weekBucket].
   /// [now] is where the series ends; see [_fillWeekGaps].
   Stream<List<WeeklyVolume>> watchWeeklyVolume({
     DateTime? since,
+    DateTime? until,
     WeekStart weekStart = WeekStart.monday,
     Duration utcOffset = Duration.zero,
     bool fillEmptyRange = false,
     DateTime? now,
   }) {
     final whereSince = since == null ? '' : 'AND started_at >= ?';
+    final whereUntil = until == null ? '' : 'AND started_at < ?';
 
     return customSelect(
       '''
@@ -254,10 +263,14 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
       FROM workouts_table
       WHERE ended_at IS NOT NULL
         $whereSince
+        $whereUntil
       GROUP BY week_start
       ORDER BY week_start ASC
       ''',
-      variables: since == null ? [] : [Variable.withDateTime(since)],
+      variables: [
+        if (since != null) Variable.withDateTime(since),
+        if (until != null) Variable.withDateTime(until),
+      ],
       readsFrom: {workoutsTable},
     ).watch().map(
           (rows) => _fillWeekGaps<WeeklyVolume>(
@@ -283,17 +296,20 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
 
   /// Workout frequency by week — computed in SQL (ADR-1), with untrained
   /// weeks zero-filled (see [_fillWeekGaps]).
-  /// `since` is null for all-time (no lower bound). [weekStart] and
+  /// `since` is null for all-time (no lower bound); `until`, when given, is
+  /// exclusive and keeps future-dated workouts out. [weekStart] and
   /// [utcOffset] decide which week a workout belongs to; see [_weekBucket].
   /// [now] is where the series ends; see [_fillWeekGaps].
   Stream<List<WorkoutFrequency>> watchWorkoutFrequency({
     DateTime? since,
+    DateTime? until,
     WeekStart weekStart = WeekStart.monday,
     Duration utcOffset = Duration.zero,
     bool fillEmptyRange = false,
     DateTime? now,
   }) {
     final whereSince = since == null ? '' : 'AND started_at >= ?';
+    final whereUntil = until == null ? '' : 'AND started_at < ?';
 
     return customSelect(
       '''
@@ -303,10 +319,14 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
       FROM workouts_table
       WHERE ended_at IS NOT NULL
         $whereSince
+        $whereUntil
       GROUP BY week_start
       ORDER BY week_start ASC
       ''',
-      variables: since == null ? [] : [Variable.withDateTime(since)],
+      variables: [
+        if (since != null) Variable.withDateTime(since),
+        if (until != null) Variable.withDateTime(until),
+      ],
       readsFrom: {workoutsTable},
     ).watch().map(
           (rows) => _fillWeekGaps<WorkoutFrequency>(
@@ -493,6 +513,28 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
               r.read<String>('workout_id'): r.read<int>('set_count'),
           },
         );
+  }
+
+  /// Completed sets of the finished workouts that started in
+  /// [from, until): [watchCompletedSetCountByWorkout]'s rule over a period.
+  ///
+  /// Home's week card leads with it when the week holds no weight at all,
+  /// where "0 kg" read as nothing done.
+  Stream<int> watchCompletedSetCountBetween(DateTime from, DateTime until) {
+    return customSelect(
+      '''
+      SELECT COUNT(*) AS set_count
+      FROM workout_sets_table ws
+      JOIN workout_exercises_table we ON ws.workout_exercise_id = we.id
+      JOIN workouts_table w ON we.workout_id = w.id
+      WHERE ws.is_completed = 1
+        AND w.ended_at IS NOT NULL
+        AND w.started_at >= ?
+        AND w.started_at < ?
+      ''',
+      variables: [Variable.withDateTime(from), Variable.withDateTime(until)],
+      readsFrom: {workoutSetsTable, workoutExercisesTable, workoutsTable},
+    ).watchSingle().map((r) => r.read<int>('set_count'));
   }
 
   /// The working sets of [exerciseId] from the most recent finished
@@ -843,22 +885,26 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   /// midnight on the transition week.)
   Stream<List<WeekdayDistribution>> watchWeekdayDistribution({
     DateTime? since,
+    DateTime? until,
     WeekStart weekStart = WeekStart.monday,
     Duration utcOffset = Duration.zero,
   }) {
     final whereSince = since == null ? '' : 'AND started_at >= ?';
+    final whereUntil = until == null ? '' : 'AND started_at < ?';
     final shifted = 'started_at + ${utcOffset.inSeconds}';
-    return customSelect(
-        '''
+    return customSelect('''
       SELECT CASE CAST(strftime('%w', $shifted, 'unixepoch') AS INTEGER)
                WHEN 0 THEN 7 ELSE CAST(strftime('%w', $shifted, 'unixepoch') AS INTEGER) END AS weekday,
         COUNT(*) AS workout_count,
         COUNT(DISTINCT date($shifted, 'unixepoch')) AS training_day_count
-      FROM workouts_table WHERE ended_at IS NOT NULL $whereSince
+      FROM workouts_table WHERE ended_at IS NOT NULL $whereSince $whereUntil
       GROUP BY weekday ORDER BY weekday
-    ''',
-        variables: since == null ? [] : [Variable.withDateTime(since)],
-        readsFrom: {workoutsTable}).watch().map((rows) {
+    ''', variables: [
+      if (since != null) Variable.withDateTime(since),
+      if (until != null) Variable.withDateTime(until),
+    ], readsFrom: {
+      workoutsTable
+    }).watch().map((rows) {
       final byDay = {
         for (var day = 1; day <= 7; day++)
           day: WeekdayDistribution(

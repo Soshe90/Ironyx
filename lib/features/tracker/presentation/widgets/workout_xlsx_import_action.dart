@@ -223,6 +223,10 @@ class WorkoutXlsxImportPreview extends StatelessWidget {
             ),
           ),
         ],
+        if (result.futureCount > 0) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Text(l10n.importXlsxFutureNote(result.futureCount)),
+        ],
         if (result.unknownExercises.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           Text(l10n.importXlsxUnknownExercises),

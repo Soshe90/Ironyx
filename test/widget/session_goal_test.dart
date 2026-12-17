@@ -57,7 +57,7 @@ void main() {
     await openSheet(tester);
     // Home stays put: the tap is the goal's, not the card's.
     expect(find.byType(RadioListTile<int>), findsNWidgets(7));
-    await tester.tap(find.text('5 sessions'));
+    await tester.tap(find.text('5 workouts'));
     await tester.pumpAndSettle();
 
     expect(find.byType(RadioListTile<int>), findsNothing);
@@ -77,7 +77,7 @@ void main() {
     await openHome(tester);
 
     await openSheet(tester);
-    await tester.tap(find.text('1 session'));
+    await tester.tap(find.text('1 workout'));
     await tester.pumpAndSettle();
 
     final profile = (await ProfileDao(database).get())!;
@@ -105,7 +105,7 @@ void main() {
     await openHome(tester, profiles: _FailingProfileDao(database));
 
     await openSheet(tester);
-    await tester.tap(find.text('5 sessions'));
+    await tester.tap(find.text('5 workouts'));
     await tester.pumpAndSettle();
 
     expect(
@@ -127,7 +127,7 @@ void main() {
     expect(tester.getSize(goal).height, greaterThanOrEqualTo(48));
     expect(
       tester.getSemantics(
-        find.bySemanticsLabel('Weekly session goal, 0 of 3'),
+        find.bySemanticsLabel('Weekly workout goal, 0 of 3'),
       ),
       isSemantics(isButton: true, hasTapAction: true, hint: 'Change goal'),
     );

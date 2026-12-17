@@ -23,10 +23,19 @@ part 'dashboard_providers.g.dart';
 /// One independent provider per card (rather than a single combined
 /// dashboard future) so a failure in one query never blanks the others.
 @riverpod
-Stream<Workout?> dashboardLastWorkout(Ref ref) =>
-    ref.watch(workoutDaoProvider).watchAll(limit: 1).map(
-          (rows) => rows.isEmpty ? null : rows.first,
-        );
+Stream<Workout?> dashboardLastWorkout(Ref ref) => ref
+    .watch(workoutDaoProvider)
+    .watchAll(limit: 1, startedBefore: _dayAfter(ref.watch(todayProvider)))
+    .map((rows) => rows.isEmpty ? null : rows.first);
+
+/// The midnight after [today]: where every window on Home ends.
+///
+/// A workout can be dated in the future, by an import of a spreadsheet that
+/// plans ahead or by a wrong device clock. Without an upper bound Home said
+/// "Last workout: -8 days ago" and ticked this Friday for a workout on the
+/// next one.
+DateTime _dayAfter(DateTime today) =>
+    DateTime(today.year, today.month, today.day + 1);
 
 /// Most recent timer session, for the "Last timer" card.
 @riverpod
@@ -64,10 +73,11 @@ Future<StrengthHeadline?> dashboardStrengthHeadline(Ref ref) async {
 Stream<BodyMetrics?> dashboardLatestBodyMetrics(Ref ref) =>
     ref.watch(bodyMetricsDaoProvider).watchLatest();
 
-/// The two numbers the start card shows for an open draft.
-typedef DraftCounts = ({int exercises, int completedSets});
+/// What the start card shows for an open draft.
+typedef DraftCounts = ({int exercises, int completedSets, DateTime startedAt});
 
-/// [draft]'s exercise count and completed-set count; null with no draft.
+/// [draft]'s exercise count, completed-set count and start; null with no
+/// draft.
 ///
 /// The start card selects these rather than watching the draft: the draft
 /// changes on every keystroke of a weight and every rep typed, while the
@@ -83,6 +93,7 @@ DraftCounts? draftCounts(WorkoutDraft? draft) => draft == null
           (int total, DraftExercise e) =>
               total + e.sets.where((DraftSet s) => s.isCompleted).length,
         ),
+        startedAt: draft.startedAt,
       );
 
 /// Whether it is known that no workout has ever been finished: someone
@@ -109,20 +120,23 @@ bool dashboardIsNewUser(Ref ref) {
 @riverpod
 Stream<int> dashboardWorkoutsThisMonth(Ref ref) {
   final DateTime today = ref.watch(todayProvider);
-  return ref
-      .watch(workoutDaoProvider)
-      .watchFinishedWorkoutCountSince(DateTime(today.year, today.month));
+  return ref.watch(workoutDaoProvider).watchFinishedWorkoutCountBetween(
+        DateTime(today.year, today.month),
+        _dayAfter(today),
+      );
 }
 
-/// Whole calendar days from [from]'s date to [to]'s: 0 the same day, 1 the
-/// day after. By date, not by elapsed time, so a workout at 23:00 is
-/// "1 day ago" at 07:00 the next morning. Counted on UTC dates so a
-/// daylight-saving day of 23 or 25 hours is still one day.
-int calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
-      to.year,
-      to.month,
-      to.day,
-    ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+/// Whole weeks since [lastWorkoutAt], for "No workouts for N weeks": 8 days
+/// is one week. 0 within the first week, and with no workout to count from.
+///
+/// It used to count calendar weeks without a workout, the one just begun
+/// included, so on a Monday, eight days after a Sunday workout, the card
+/// said "2 weeks" under a start card saying "8 days ago".
+int wholeWeeksSince(DateTime? lastWorkoutAt, DateTime today) {
+  if (lastWorkoutAt == null) return 0;
+  final int days = DateFormatters.calendarDaysBetween(lastWorkoutAt, today);
+  return days < 0 ? 0 : days ~/ DateTime.daysPerWeek;
+}
 
 /// Profile settings used by dashboard targets.
 @riverpod
@@ -146,8 +160,21 @@ Stream<List<WeekdayDistribution>> dashboardWeekdayDistribution(Ref ref) {
   final WeekStart weekStart = ref.watch(weekStartControllerProvider);
   return ref.watch(workoutDaoProvider).watchWeekdayDistribution(
         since: DateFormatters.startOfWeek(today, weekStart),
+        until: _dayAfter(today),
         weekStart: weekStart,
         utcOffset: today.timeZoneOffset,
+      );
+}
+
+/// Completed sets this week, which the week card leads with when the week
+/// has no weight in it (see [WeekSnapshot.countsSets]).
+@riverpod
+Stream<int> dashboardWeekSetCount(Ref ref) {
+  final DateTime today = ref.watch(todayProvider);
+  return ref.watch(workoutDaoProvider).watchCompletedSetCountBetween(
+        DateFormatters.startOfWeek(
+            today, ref.watch(weekStartControllerProvider)),
+        _dayAfter(today),
       );
 }
 
@@ -174,6 +201,7 @@ Stream<List<WeeklyVolume>> dashboardWeeklyVolume(Ref ref) {
   final WeekStart weekStart = ref.watch(weekStartControllerProvider);
   return ref.watch(workoutDaoProvider).watchWeeklyVolume(
         since: _heroWindowStart(today, weekStart),
+        until: _dayAfter(today),
         weekStart: weekStart,
         utcOffset: today.timeZoneOffset,
         now: today,
@@ -188,6 +216,7 @@ Stream<List<WorkoutFrequency>> dashboardWeeklyFrequency(Ref ref) {
   final WeekStart weekStart = ref.watch(weekStartControllerProvider);
   return ref.watch(workoutDaoProvider).watchWorkoutFrequency(
         since: _heroWindowStart(today, weekStart),
+        until: _dayAfter(today),
         weekStart: weekStart,
         utcOffset: today.timeZoneOffset,
         now: today,
@@ -311,7 +340,6 @@ class WeekSnapshot {
     required this.volumeSeries,
     required this.hasHistory,
     this.previousToDateVolumeKg,
-    this.weeksWithoutWorkouts = 0,
   });
 
   /// Builds the snapshot from the two weekly series.
@@ -353,26 +381,6 @@ class WeekSnapshot {
       return 0;
     }
 
-    // Weeks in a row without a workout, ending with this one. Counted by
-    // sessions, not volume: a workout of timed sets has no volume but is
-    // still a workout. Only a break of two weeks or more is one (this week
-    // alone is just a week not yet begun), and only inside the window: with
-    // nothing in it at all, the card says "No training in the last 8 weeks"
-    // instead.
-    int idle = 0;
-    if (frequency.isNotEmpty) {
-      DateTime oldest = frequency.first.weekStart;
-      for (final WorkoutFrequency f in frequency) {
-        if (f.weekStart.isBefore(oldest)) oldest = f.weekStart;
-      }
-      DateTime cursor = thisWeek;
-      while (!cursor.isBefore(oldest) && sessionsFor(cursor) == 0) {
-        idle++;
-        cursor = DateFormatters.previousWeek(cursor);
-      }
-      if (cursor.isBefore(oldest)) idle = 0;
-    }
-
     final List<double> finished = <double>[
       for (final WeeklyVolume w in volume)
         if (w.weekStart.isBefore(thisWeek) && !_sameDay(w.weekStart, thisWeek))
@@ -394,7 +402,6 @@ class WeekSnapshot {
           : finished,
       hasHistory: volume.isNotEmpty,
       previousToDateVolumeKg: previousToDateVolumeKg,
-      weeksWithoutWorkouts: idle >= 2 ? idle : 0,
     );
   }
 
@@ -408,13 +415,6 @@ class WeekSnapshot {
   /// compared with. Null when not known, and then the card falls back to
   /// [previousVolumeKg].
   final double? previousToDateVolumeKg;
-
-  /// Weeks in a row without a workout, this one included, when that is
-  /// two or more and something was trained earlier in the window; 0
-  /// otherwise. The card says "No workouts for N weeks" with it: a break of
-  /// two to seven weeks used to leave the card silent, with no badge (both
-  /// weeks zero) and no caption (last week's total zero).
-  final int weeksWithoutWorkouts;
 
   /// The largest change the badge prints as a number; past it, "999%+". A
   /// first workout against a few kilos at the same point last week read
@@ -457,6 +457,15 @@ class WeekSnapshot {
   /// last point it dipped every Monday whatever the training. This week's
   /// figure is [volumeKg], printed beside the line.
   final List<double> volumeSeries;
+
+  /// Whether the card counts sets instead of kilograms: this week has no
+  /// weight in it although there were workouts, or nothing in the whole
+  /// window has any. Push-ups, pull-ups and timed sets have no volume, so
+  /// someone who trains only with them read a large "0 kg" every week.
+  ///
+  /// A week not yet begun by someone who does lift stays "0 kg".
+  bool get countsSets =>
+      volumeKg <= 0 && (sessions > 0 || !volumeSeries.any((double v) => v > 0));
 
   /// Whether [volumeSeries] is worth drawing: two weeks or more, and some
   /// volume in them. A flat line along zero (someone whose first workout

@@ -17,6 +17,23 @@ part 'active_workout_notifier.g.dart';
 
 const _uuid = Uuid();
 
+/// The longest a workout is taken to have lasted. Past it, the workout was
+/// left open and finished later.
+const Duration maxRecordedWorkoutDuration = Duration(hours: 6);
+
+/// Seconds from [startedAt] to [endedAt], or null ("no duration") when that
+/// cannot be the length of the workout: over [maxRecordedWorkoutDuration],
+/// or negative after the device clock was set back.
+///
+/// Finishing a workout forgotten overnight used to save the night as
+/// training: "14h 20m" on Home and in the history.
+int? recordedDurationSeconds(DateTime startedAt, DateTime endedAt) {
+  final Duration elapsed = endedAt.difference(startedAt);
+  return elapsed.isNegative || elapsed > maxRecordedWorkoutDuration
+      ? null
+      : elapsed.inSeconds;
+}
+
 /// Owns the active workout draft and persists every mutation.
 @Riverpod(keepAlive: true)
 class ActiveWorkoutNotifier extends _$ActiveWorkoutNotifier
@@ -192,7 +209,7 @@ class ActiveWorkoutNotifier extends _$ActiveWorkoutNotifier
     }
 
     final endedAt = DateTime.now().toUtc();
-    final durationSeconds = endedAt.difference(draft.startedAt).inSeconds;
+    final durationSeconds = recordedDurationSeconds(draft.startedAt, endedAt);
     final workoutExercises = <WorkoutExercisesTableCompanion>[];
     final workoutSets = <WorkoutSetsTableCompanion>[];
     var totalVolumeKg = 0.0;

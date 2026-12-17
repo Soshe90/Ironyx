@@ -1,5 +1,5 @@
-/// Home's progress tiles: Est. 1RM, body weight, streak and average
-/// duration, each with its own loading and error state.
+/// Home's progress tiles: Est. 1RM, body weight, streak and workouts this
+/// month, each with its own loading and error state.
 library;
 
 import 'package:flutter/material.dart';
@@ -14,6 +14,7 @@ import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/router/routes.dart';
+import '../../../../core/services/clock.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/trend_badge.dart';
@@ -47,26 +48,33 @@ class ProgressSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         SectionHeader(title: context.l10n.navProgress),
-        const Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(child: _OneRmCard()),
-            SizedBox(width: AppSpacing.md),
-            Expanded(child: _BodyWeightCard()),
-          ],
-        ),
+        const _TileRow(_OneRmCard(), _BodyWeightCard()),
         const SizedBox(height: AppSpacing.md),
-        const Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(child: _StreakCard()),
-            SizedBox(width: AppSpacing.md),
-            Expanded(child: _ThisMonthCard()),
-          ],
-        ),
+        const _TileRow(_StreakCard(), _ThisMonthCard()),
       ],
     );
   }
+}
+
+/// Two tiles of the same height: a caption that wraps on one used to leave
+/// the other shorter beside it.
+class _TileRow extends StatelessWidget {
+  const _TileRow(this.first, this.second);
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Expanded(child: first),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(child: second),
+          ],
+        ),
+      );
 }
 
 class _OneRmCard extends ConsumerWidget {
@@ -100,7 +108,7 @@ class _OneRmCard extends ConsumerWidget {
               headline.exerciseId,
               headline.exerciseName,
             ),
-      emptyCaption: context.l10n.dashboardLogALiftToSeeThis,
+      emptyCaption: context.l10n.dashboardEstOneRmEmpty,
       trend: switch (headline?.trend) {
         null => null,
         OneRMTrend.up => TrendDirection.up,
@@ -149,7 +157,7 @@ class _ThisMonthCard extends ConsumerWidget {
       onTap: () => context.goNamed(Routes.trackerName),
       isLoading: countAsync.isLoading,
       error: countAsync.error,
-      metric: count == 0 ? null : context.l10n.sessionCount(count),
+      metric: count == 0 ? null : context.l10n.progressWorkoutCount(count),
       emptyCaption: context.l10n.dashboardWorkoutsThisMonthEmpty,
     );
   }
@@ -179,7 +187,11 @@ class _BodyWeightCard extends ConsumerWidget {
               metricsAsync.value!.weightKg, unit, context.l10n),
       caption: metricsAsync.value == null
           ? null
-          : DateFormatters.of(context).relativeDay(metricsAsync.value!.date),
+          : DateFormatters.of(context).relativeDay(
+              metricsAsync.value!.date,
+              // Watched, so "Today" does not outlive the day.
+              now: ref.watch(todayProvider),
+            ),
       emptyCaption: context.l10n.dashboardNotRecorded,
     );
   }

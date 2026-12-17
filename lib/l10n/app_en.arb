@@ -635,6 +635,8 @@
       "total": { "type": "int" }
     }
   },
+  "importXlsxFutureNote": "{count, plural, =1{1 workout is dated in the future and won't be imported.} other{{count} workouts are dated in the future and won't be imported.}}",
+  "@importXlsxFutureNote": { "description": "In the import preview: planned sessions in the workbook, left out.", "placeholders": { "count": { "type": "int" } } },
   "importXlsxUnknownExercises": "These exercises aren't in the library and will be added as your own:",
   "importXlsxConfirmAction": "Import",
 
@@ -787,7 +789,7 @@
   "dashboardInProgressBadge": "IN PROGRESS",
   "dashboardWorkoutInProgress": "Workout in progress",
   "dashboardReadyToTrain": "Ready to train",
-  "dashboardReadyToTrainCaption": "Start a session and log your sets as you go.",
+  "dashboardReadyToTrainCaption": "Start a workout and log your sets as you go.",
   "dashboardResumeWorkout": "Resume workout",
   "dashboardStartWorkout": "Start workout",
   "dashboardStartFromProgram": "Start from a program",
@@ -802,14 +804,6 @@
   },
   "dashboardThisWeek": "This week",
   "dashboardThisWeekLoadFailed": "Couldn't load this week",
-  "dashboardThisWeekSemantic": "This week, {volume}, {sessions}",
-  "@dashboardThisWeekSemantic": {
-    "description": "Screen-reader label for the weekly summary card.",
-    "placeholders": {
-      "volume": { "type": "String", "example": "12,400 kg" },
-      "sessions": { "type": "String", "example": "4 sessions" }
-    }
-  },
   "dashboardThisWeekSemanticLoading": "This week, loading",
   "dashboardThisWeekSemanticError": "This week, couldn't load",
   "dashboardNoRecentTraining": "{weeks, plural, =1{No training in the last week} other{No training in the last {weeks} weeks}}",
@@ -820,10 +814,10 @@
   },
   "dashboardNoRecentTrainingCaption": "Log a workout and your weekly volume, streak and trends will appear here. Older history is on the Progress tab.",
   "dashboardFirstWeek": "Your first week starts here",
-  "@dashboardFirstWeek": {"description": "Heading of the dashboard's This week card for someone who has never finished a workout, above the session goal and the day strip."},
+  "@dashboardFirstWeek": {"description": "Heading of the dashboard's This week card for someone who has never finished a workout, above the workout goal and the day strip."},
   "dashboardVolumeEyebrow": "VOLUME",
-  "dashboardSessionGoal": "Weekly session goal",
-  "dashboardSessionGoalSemantic": "Weekly session goal, {completed} of {target}",
+  "dashboardSessionGoal": "Weekly workout goal",
+  "dashboardSessionGoalSemantic": "Weekly workout goal, {completed} of {target}",
   "@dashboardSessionGoalSemantic": {
     "placeholders": {
       "completed": { "type": "int" },
@@ -842,6 +836,20 @@
     }
   },
   "dashboardStatStreak": "Streak",
+  "dashboardSetsEyebrow": "SETS",
+  "@dashboardSetsEyebrow": {"description": "Above the week card's figure when the week has no weight in it and completed sets are counted instead of volume."},
+  "dashboardSparklineCaption": "{weeks, plural, =1{Last week} other{Last {weeks} weeks}}",
+  "@dashboardSparklineCaption": { "description": "Under the small volume line on the week card: the finished weeks it shows.", "placeholders": { "weeks": { "type": "int" } } },
+  "dashboardDraftStarted": "Started: {when}",
+  "@dashboardDraftStarted": { "description": "On the start card for a workout in progress. A time today, or a day and a time.", "placeholders": { "when": { "type": "String", "example": "Yesterday, 6:10 PM" } } },
+  "dashboardWeekChangeSemantic": "{direction, select, up{up {percent} percent} down{down {percent} percent} other{unchanged}}",
+  "@dashboardWeekChangeSemantic": { "description": "Screen reader: this week's volume against the same point last week, which is said after it.", "placeholders": { "direction": { "type": "String" }, "percent": { "type": "int" } } },
+  "dashboardTrendSemantic": "{direction, select, up{up} down{down} other{unchanged}}",
+  "@dashboardTrendSemantic": { "description": "Screen reader: the arrow on a Home tile.", "placeholders": { "direction": { "type": "String" } } },
+  "dashboardWeekdayWorkouts": "{weekday}: {workouts, plural, =0{no workouts} =1{1 workout} other{{workouts} workouts}}",
+  "@dashboardWeekdayWorkouts": { "description": "Screen reader: a day of this week, up to today.", "placeholders": { "weekday": { "type": "String" }, "workouts": { "type": "int" } } },
+  "dashboardWeekdayToCome": "{weekday}: still to come",
+  "@dashboardWeekdayToCome": { "description": "Screen reader: a day of this week after today.", "placeholders": { "weekday": { "type": "String" } } },
   "dashboardLastWeekVolume": "Last week {volume}",
   "@dashboardLastWeekVolume": {"description": "Caption under this week's volume on the dashboard: last week's total, already formatted with its unit.", "placeholders": {"volume": {"type": "String"}}},
   "dashboardSamePointLastWeekVolume": "Same point last week: {volume}",
@@ -867,22 +875,13 @@
   "dashboardLastWorkout": "Last workout",
   "dashboardLastTimer": "Last timer",
   "dashboardEstOneRm": "Est. 1RM",
-  "dashboardLogALiftToSeeThis": "Log a lift to see this",
+  "dashboardEstOneRmEmpty": "Log a weighted set of 1 to 12 reps",
   "dashboardBodyWeight": "Body weight",
   "dashboardWorkoutsThisMonth": "This month",
   "dashboardWorkoutsThisMonthEmpty": "No workouts yet this month",
   "@dashboardWorkoutsThisMonthEmpty": {"description": "Caption of the This month tile when no workout has been finished since the 1st."},
   "@dashboardWorkoutsThisMonth": {"description": "Title of the dashboard tile counting finished workouts since the 1st of this month."},
   "dashboardNotRecorded": "Not recorded",
-  "dashboardRowSemantic": "{title}, {value}, {caption}",
-  "@dashboardRowSemantic": {
-    "description": "Screen-reader label for a dashboard row or tile.",
-    "placeholders": {
-      "title": { "type": "String" },
-      "value": { "type": "String" },
-      "caption": { "type": "String" }
-    }
-  },
   "dashboardRowSemanticLoading": "{title}, loading",
   "@dashboardRowSemanticLoading": {
     "placeholders": {
@@ -1395,7 +1394,7 @@
   "explainerBalanceCaveat": "These ranges are the app's own guide, not a standard. A deliberate imbalance is fine for a training block. Core, rotation and carrying work, and a few isolation exercises, are on neither side.",
 
   "explainerConsistencySummary": "How regularly you train. A streak counts consecutive weeks with at least one workout.",
-  "explainerConsistencyPoint1": "Adherence is the share of weeks in which you reached your weekly session goal. You can change the goal on Home.",
+  "explainerConsistencyPoint1": "Adherence is the share of weeks in which you reached your weekly workout goal. You can change the goal on Home.",
   "explainerConsistencyPoint2": "Both streaks count across your whole history, not only the range selected above. The week in progress does not break a streak before it is over.",
   "explainerConsistencyCaveat": "Training regularly over months counts for more than any single session.",
 

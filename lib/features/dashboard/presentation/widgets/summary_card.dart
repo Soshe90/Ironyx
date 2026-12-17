@@ -55,6 +55,7 @@ class SummaryCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.lg),
       semanticLabel: _semanticLabel(context.l10n),
+      excludeChildSemantics: true,
       child: MetricBlock(
         label: title,
         icon: icon,
@@ -76,10 +77,15 @@ class SummaryCard extends StatelessWidget {
     if (isLoading) {
       return l10n.dashboardRowSemanticLoading(title);
     }
-    return l10n.dashboardRowSemantic(
+    return <String>[
       title,
       metric ?? l10n.dashboardRowSemanticNoData,
-      caption ?? '',
-    );
+      // The badge is an arrow and a colour; this is what they say.
+      if (trend != null) l10n.dashboardTrendSemantic(trend!.name),
+      if (metric == null)
+        emptyCaption ?? l10n.metricNoDataYet
+      else if (caption != null)
+        caption!,
+    ].join(l10n.listSeparator);
   }
 }

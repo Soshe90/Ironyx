@@ -62,6 +62,26 @@ void main() {
     expect(text, contains('4 Nov 2026'));
   });
 
+  testWidgets('says how many workouts are dated in the future', (tester) async {
+    await summaryIn(
+      tester,
+      const Locale('en'),
+      const WorkoutXlsxImportResult(
+        workouts: <ImportedHistoricalWorkout>[],
+        unknownExercises: <String>[],
+        totalSets: 0,
+        futureCount: 2,
+      ),
+    );
+    expect(
+      find.text("2 workouts are dated in the future and won't be imported."),
+      findsOneWidget,
+    );
+
+    await summaryIn(tester, const Locale('en'), range);
+    expect(find.textContaining('dated in the future'), findsNothing);
+  });
+
   testWidgets('and in Arabic, in Arabic', (tester) async {
     final String text = await summaryIn(tester, const Locale('ar'), range);
 

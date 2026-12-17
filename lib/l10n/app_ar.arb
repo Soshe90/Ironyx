@@ -583,6 +583,7 @@
       "total": { "type": "int" }
     }
   },
+  "importXlsxFutureNote": "{count, plural, zero{لا جلسات بتاريخ لم يأتِ بعد.} one{جلسة واحدة تاريخها لم يأتِ بعد، ولن تُستورد.} two{جلستان تاريخهما لم يأتِ بعد، ولن تُستوردا.} few{{count} جلسات تاريخها لم يأتِ بعد، ولن تُستورد.} many{{count} جلسةً تاريخها لم يأتِ بعد، ولن تُستورد.} other{{count} جلسة تاريخها لم يأتِ بعد، ولن تُستورد.}}",
   "importXlsxUnknownExercises": "هذه التمارين غير موجودة في المكتبة، وستُضاف إلى تمارينك الخاصة:",
   "importXlsxConfirmAction": "استيراد",
 
@@ -712,7 +713,7 @@
   },
 
   "greetingMorning": "صباح الخير",
-  "greetingAfternoon": "طاب يومك",
+  "greetingAfternoon": "مساء الخير",
   "greetingEvening": "مساء الخير",
 
   "dashboardInProgressBadge": "قيد التنفيذ",
@@ -732,13 +733,6 @@
   },
   "dashboardThisWeek": "هذا الأسبوع",
   "dashboardThisWeekLoadFailed": "تعذّر تحميل بيانات هذا الأسبوع",
-  "dashboardThisWeekSemantic": "هذا الأسبوع، {volume}، {sessions}",
-  "@dashboardThisWeekSemantic": {
-    "placeholders": {
-      "volume": { "type": "String" },
-      "sessions": { "type": "String" }
-    }
-  },
   "dashboardThisWeekSemanticLoading": "هذا الأسبوع، جارٍ التحميل",
   "dashboardThisWeekSemanticError": "هذا الأسبوع، تعذّر التحميل",
   "dashboardNoRecentTraining": "{weeks, plural, zero{لا تدريب مؤخّرًا} one{لا تدريب خلال الأسبوع الماضي} two{لا تدريب خلال الأسبوعين الماضيين} few{لا تدريب خلال آخر {weeks} أسابيع} many{لا تدريب خلال آخر {weeks} أسبوعًا} other{لا تدريب خلال آخر {weeks} أسبوع}}",
@@ -747,7 +741,7 @@
       "weeks": { "type": "int" }
     }
   },
-  "dashboardNoRecentTrainingCaption": "سجّل تمرينًا وستظهر هنا حصيلتك الأسبوعية وسلسلة مواظبتك واتجاهاتك. السجلّ الأقدم موجود في تبويب التقدّم.",
+  "dashboardNoRecentTrainingCaption": "سجّل جلسة ليظهر هنا حجمك التدريبي الأسبوعي وسلسلة مواظبتك. أما جلساتك الأقدم فتجدها في تبويب التقدّم.",
   "dashboardFirstWeek": "أسبوعك الأول يبدأ من هنا",
   "dashboardVolumeEyebrow": "الحجم التدريبي",
   "dashboardSessionGoal": "الهدف الأسبوعي للجلسات",
@@ -755,7 +749,7 @@
   "dashboardSessionGoalChange": "تغيير الهدف",
   "dashboardSessionGoalNote": "يُقاس التزامك في تبويب التقدّم بهذا الهدف، حتى في الأسابيع الماضية.",
   "dashboardSessionGoalSaveFailed": "تعذّر حفظ هدفك. حاول مرة أخرى.",
-  "dashboardSessionGoalProgress": "{completed} / {target}",
+  "dashboardSessionGoalProgress": "{completed} من {target}",
   "@dashboardSessionGoalProgress": {
     "description": "الجلسات المكتملة مقارنة بالهدف الأسبوعي للمستخدم.",
     "placeholders": {
@@ -764,9 +758,16 @@
     }
   },
   "dashboardStatStreak": "سلسلة المواظبة",
+  "dashboardSetsEyebrow": "المجموعات",
+  "dashboardSparklineCaption": "{weeks, plural, zero{الأسابيع الماضية} one{الأسبوع الماضي} two{آخر أسبوعين} few{آخر {weeks} أسابيع} many{آخر {weeks} أسبوعًا} other{آخر {weeks} أسبوع}}",
+  "dashboardDraftStarted": "بدأت: {when}",
+  "dashboardWeekChangeSemantic": "{direction, select, up{أعلى بنسبة {percent} بالمئة} down{أقل بنسبة {percent} بالمئة} other{دون تغيير}}",
+  "dashboardTrendSemantic": "{direction, select, up{في ارتفاع} down{في انخفاض} other{دون تغيير}}",
+  "dashboardWeekdayWorkouts": "{weekday}: {workouts, plural, zero{لا جلسات} one{جلسة واحدة} two{جلستان} few{{workouts} جلسات} many{{workouts} جلسةً} other{{workouts} جلسة}}",
+  "dashboardWeekdayToCome": "{weekday}: لم يحن بعد",
   "dashboardLastWeekVolume": "الأسبوع الماضي {volume}",
   "dashboardSamePointLastWeekVolume": "في مثل هذا الوقت الأسبوع الماضي: {volume}",
-  "dashboardNoWorkoutsForWeeks": "{weeks, plural, zero{لا تمارين مؤخّرًا} one{لا تمارين منذ أسبوع} two{لا تمارين منذ أسبوعين} few{لا تمارين منذ {weeks} أسابيع} many{لا تمارين منذ {weeks} أسبوعًا} other{لا تمارين منذ {weeks} أسبوع}}",
+  "dashboardNoWorkoutsForWeeks": "{weeks, plural, zero{لا جلسات مؤخّرًا} one{لا جلسات منذ أسبوع} two{لا جلسات منذ أسبوعين} few{لا جلسات منذ {weeks} أسابيع} many{لا جلسات منذ {weeks} أسبوعًا} other{لا جلسات منذ {weeks} أسبوع}}",
   "dashboardLastTrained": "آخر جلسة: {when}",
   "dashboardDaysAgo": "{days, plural, zero{اليوم} one{أمس} two{قبل يومين} few{قبل {days} أيام} many{قبل {days} يومًا} other{قبل {days} يوم}}",
   "dashboardStreakEmpty": "تمرّن هذا الأسبوع لتبدأ سلسلة",
@@ -782,19 +783,11 @@
   "dashboardLastWorkout": "آخر جلسة",
   "dashboardLastTimer": "آخر مؤقّت",
   "dashboardEstOneRm": "أقصى وزن تقديري",
-  "dashboardLogALiftToSeeThis": "سجّل تمرينًا بالأوزان لعرض هذا",
+  "dashboardEstOneRmEmpty": "سجّل مجموعة بوزن، من 1 إلى 12 تكرارًا",
   "dashboardBodyWeight": "وزن الجسم",
   "dashboardWorkoutsThisMonth": "هذا الشهر",
   "dashboardWorkoutsThisMonthEmpty": "لا جلسات بعد هذا الشهر",
   "dashboardNotRecorded": "غير مسجَّل",
-  "dashboardRowSemantic": "{title}، {value}، {caption}",
-  "@dashboardRowSemantic": {
-    "placeholders": {
-      "title": { "type": "String" },
-      "value": { "type": "String" },
-      "caption": { "type": "String" }
-    }
-  },
   "dashboardRowSemanticLoading": "{title}، جارٍ التحميل",
   "@dashboardRowSemanticLoading": {
     "placeholders": {
