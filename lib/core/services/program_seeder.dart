@@ -24,13 +24,15 @@ typedef _SeedDay = ({
 /// Seeds built-in training programs (Full Body, Upper/Lower, Push/Pull/
 /// Legs) so a new user sees real, startable programs immediately.
 ///
-/// Idempotent via a SharedPreferences version key. Built-in programs are
-/// deleted and re-inserted when the seed version advances; user-created
+/// Idempotent via a SharedPreferences version key. A fresh install gets all
+/// of them. An install that already has them is corrected in place: deleting
+/// and re-inserting would bring back a built-in the user deleted, and would
+/// fail on the id of one they edited and renamed. User-created and edited
 /// programs are never touched.
 @Riverpod(keepAlive: true)
 class ProgramSeeder extends _$ProgramSeeder {
   static const String _versionKey = 'program_seed_version';
-  static const int _currentVersion = 1;
+  static const int _currentVersion = 2;
 
   @override
   Future<void> build() async {
@@ -43,6 +45,18 @@ class ProgramSeeder extends _$ProgramSeeder {
     if (stored >= _currentVersion) return;
 
     final dao = ref.read(programDaoProvider);
+    if (stored > 0) {
+      // Version 2: Full Body C had the Front Squat, an advanced lift, in the
+      // program offered to beginners.
+      await dao.replaceBuiltInExercise(
+        templateId: 'builtin_fb_c',
+        fromExerciseId: 'ex_026',
+        toExerciseId: 'ex_027',
+        targetReps: '8-12',
+      );
+      await prefs.setInt(_versionKey, _currentVersion);
+      return;
+    }
     await dao.deleteBuiltInPrograms();
 
     // Editing a built-in converts it to a custom program (keeping its name),
@@ -172,7 +186,7 @@ List<_SeedDay> _fullBodyDays() => [
         templateName: 'Full Body C',
         dayName: 'Workout C',
         exercises: [
-          ('ex_026', 3, '6-8'),
+          ('ex_027', 3, '8-12'),
           ('ex_014', 3, '8-10'),
           ('ex_012', 3, '10-12'),
           ('ex_019', 3, '10-15'),

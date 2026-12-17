@@ -13,7 +13,9 @@ per language).
 - Set your own weekly session goal, from 1 to 7, by tapping it on Home.
 - Privacy policy and a contact address in Settings → About.
 - Clearer wording across the app in English and Arabic, including the steps
-  of most exercises.
+  of most exercises. Several exercises had steps that were wrong or unsafe;
+  they are corrected.
+- Full Body, workout C: Goblet Squat in place of the Front Squat.
 - New exercise: Single-Leg Hack Squat. Push Press, Side Plank and One-Arm
   Kettlebell Swings now have instructions. "Ab Wheel Rollout" is now
   "Kneeling Barbell Rollout", which is what it shows; logged sets stay on it.

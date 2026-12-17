@@ -59,6 +59,9 @@ is not here, check how `exercise_instructions_ar_*.dart` already says it
 | neutral / hammer | قبضة محايدة / قبضة المطرقة |
 | mixed grip | القبضة المختلطة |
 | hook grip | قبضة الخطّاف |
+| lifting straps | أحزمة الرفع (not أحزمة الرسغ, which are wrist wraps) |
+| kneeling (in a name) | من الجثو (not من الركوع, which is bowing) |
+| lift the bar off the rack | ارفع البار عن الحامل (not أنزل) |
 | shoulder-width | بعرض الكتفين |
 | squat (the position) | القرفصاء |
 | lunge position | وضع الطعن |

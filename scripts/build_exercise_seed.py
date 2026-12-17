@@ -486,14 +486,14 @@ CURATION: list[Pick] = [
     Pick("External Rotation", "other", "Shoulder External Rotation"),
     Pick("Barbell Rear Delt Row", "horizontalPull"),
     # -- Arms -----------------------------------------------------------------
-    Pick("Close-Grip Standing Barbell Curl", "other"),
-    Pick("Standing Dumbbell Reverse Curl", "other", "Standing Reverse Dumbbell Curl"),
-    Pick("Dumbbell Alternate Bicep Curl", "other", "Alternating Standing Dumbbell Curl"),
-    Pick("Incline Hammer Curls", "other", "Incline Hammer Curl"),
-    Pick("Parallel Bar Dip", "other"),
-    Pick("Weighted Bench Dip", "other"),
-    Pick("Standing Overhead Barbell Triceps Extension", "other"),
-    Pick("Kneeling Cable Triceps Extension", "other"),
+    Pick("Close-Grip Standing Barbell Curl", "horizontalPull"),
+    Pick("Standing Dumbbell Reverse Curl", "horizontalPull", "Standing Reverse Dumbbell Curl"),
+    Pick("Dumbbell Alternate Bicep Curl", "horizontalPull", "Alternating Standing Dumbbell Curl"),
+    Pick("Incline Hammer Curls", "horizontalPull", "Incline Hammer Curl"),
+    Pick("Parallel Bar Dip", "horizontalPush"),
+    Pick("Weighted Bench Dip", "horizontalPush"),
+    Pick("Standing Overhead Barbell Triceps Extension", "horizontalPush"),
+    Pick("Kneeling Cable Triceps Extension", "horizontalPush"),
     Pick("Wrist Circles", "other"),
     Pick("Seated Palms-Down Barbell Wrist Curl", "other", "Seated Barbell Wrist Curl"),
     # -- Legs / glutes ------------------------------------------------------
@@ -584,6 +584,83 @@ RENAMED: dict[str, str] = {
     # equipment are a barbell, but it was named after the ab wheel, which
     # is "Ab Roller". Seen on a phone on 2026-12-01.
     "Kneeling Barbell Rollout": "Ab Wheel Rollout",
+}
+
+# --- Tag corrections ---------------------------------------------------------
+# Upstream's tags that are wrong for the exercise, keyed by display name
+# (review of 2026-12-17). None of them changes how a set is logged. The time
+# flag does, so it is not corrected here: a set already logged in reps would
+# stop showing them.
+DIFFICULTY_FIXES: dict[str, str] = {
+    "Pull-Up": "intermediate",
+    "Chin-Up": "intermediate",
+    "JM Press": "intermediate",
+    "Barbell Walking Lunge": "intermediate",
+    "Feet-Elevated Push-Up": "intermediate",
+    "Decline EZ Bar Triceps Extension": "intermediate",
+    "One-Arm Long Bar Row": "intermediate",
+    "Elliptical Trainer": "beginner",
+    "Floor Glute-Ham Raise": "advanced",
+    "Natural Glute Ham Raise": "advanced",
+    "Muscle Up": "advanced",
+    "Snatch": "advanced",
+    "Barbell Guillotine Bench Press": "advanced",
+}
+
+EQUIPMENT_FIXES: dict[str, str] = {
+    "Dip": "bodyweight",
+    "Decline Push-Up": "bodyweight",
+    "Inverted Row": "bodyweight",
+    "Scapular Pull-Up": "bodyweight",
+    "Bodyweight Walking Lunge": "bodyweight",
+    "Floor Glute-Ham Raise": "bodyweight",
+    "Mountain Climbers": "bodyweight",
+    "World's Greatest Stretch": "bodyweight",
+    "Muscle Up": "bodyweight",
+    "Parallel Bar Dip": "bodyweight",
+    "Donkey Calf Raises": "machine",
+    "Band Seated Leg Curl": "band",
+    "Sissy Squat": "other",
+}
+
+# One side at a time, which UNILATERAL_HINTS cannot tell from the name.
+ALSO_UNILATERAL: frozenset[str] = frozenset(
+    {
+        "Lunge",
+        "Dumbbell Lunges",
+        "Barbell Walking Lunge",
+        "Bodyweight Walking Lunge",
+        "Dumbbell Rear Lunge",
+        "Elevated Back Lunge",
+        "Step-Up",
+        "Barbell Step Ups",
+        "Split Squat with Dumbbells",
+        "Barbell Side Split Squat",
+        "Smith Machine Pistol Squat",
+        "Single-Leg Dumbbell Calf Raise",
+        "Hip Extension with Bands",
+        "Platform Hamstring Slides",
+        "Glute Kickback",
+        "External Rotation with Band",
+        "Cable Internal Rotation",
+        "Front Cable Raise",
+        "Shoulder External Rotation",
+        "Side Plank",
+        "Pallof Press",
+        "Pallof Press With Rotation",
+        "Standing Cable Wood Chop",
+        "Standing Cable Lift",
+        "Plate Pinch",
+    }
+)
+
+# "Alternate" in the name, but both sides make one rep.
+NOT_UNILATERAL: frozenset[str] = frozenset({"Alternate Heel Touchers"})
+
+# Muscles upstream leaves out.
+MORE_SECONDARY: dict[str, tuple[str, ...]] = {
+    "Barbell Hack Squat": ("glutes",),
+    "Barbell Side Split Squat": ("glutes",),
 }
 
 # --- Extra aliases -----------------------------------------------------------
@@ -775,9 +852,9 @@ ORIGINALS: list[Original] = [
             "the pad and your shoulders under the shoulder pads. Place one "
             "foot in the middle of the platform and lift the other foot off "
             "it, keeping it out of the way.",
-            "Release the safety handles and straighten the working leg "
-            "without locking the knee. Use a much lighter load than you "
-            "would on two legs.",
+            "Straighten the working leg to lift the weight, then release "
+            "the safety handles. Don't lock your knee. Use a much lighter "
+            "load than you would on two legs.",
             "Breathe in and lower yourself slowly by bending the knee, with "
             "your back and hips on the pad, until your thigh is about "
             "parallel to the platform or as deep as you can control. Keep "
@@ -981,10 +1058,15 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
         for muscle_id in dict.fromkeys(secondary):
             if muscle_id not in primary:
                 muscles.append({"muscleId": muscle_id, "role": "secondary"})
+        for muscle_id in MORE_SECONDARY.get(display, ()):
+            if all(m["muscleId"] != muscle_id for m in muscles):
+                muscles.append({"muscleId": muscle_id, "role": "secondary"})
         if not muscles:
             notes.append(f"{display}: upstream lists no muscles")
 
-        equipment_id = EQUIPMENT[source.get("equipment")]
+        equipment_id = EQUIPMENT_FIXES.get(
+            display, EQUIPMENT[source.get("equipment")]
+        )
         lowered = pick.upstream.lower()
 
         # The upstream name is kept as an alias whenever we rename, so
@@ -1009,11 +1091,15 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
                 "name": display,
                 "description": "",
                 "category": CATEGORIES[source["category"]],
-                "difficulty": LEVELS[source["level"]],
+                "difficulty": DIFFICULTY_FIXES.get(display, LEVELS[source["level"]]),
                 "movementPattern": pick.pattern,
                 "forceType": FORCES[source.get("force")],
                 "mechanic": MECHANICS[source.get("mechanic")],
-                "isUnilateral": any(h in lowered for h in UNILATERAL_HINTS),
+                "isUnilateral": display not in NOT_UNILATERAL
+                and (
+                    display in ALSO_UNILATERAL
+                    or any(h in lowered for h in UNILATERAL_HINTS)
+                ),
                 "isBodyweight": equipment_id == "bodyweight",
                 "isTimeBased": pick.is_time_based,
                 "muscles": muscles,
@@ -1041,9 +1127,21 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
             }
         )
 
-    unknown_targets = sorted(set(EXTRA_ALIASES) - {e["name"] for e in exercises})
+    unknown_targets = sorted(
+        (
+            set(EXTRA_ALIASES)
+            | set(DIFFICULTY_FIXES)
+            | set(EQUIPMENT_FIXES)
+            | ALSO_UNILATERAL
+            | NOT_UNILATERAL
+            | set(MORE_SECONDARY)
+        )
+        - {e["name"] for e in exercises}
+    )
     if unknown_targets:
-        raise SystemExit(f"EXTRA_ALIASES names no curated exercise: {unknown_targets}")
+        raise SystemExit(
+            f"EXTRA_ALIASES or a tag correction names no curated exercise: {unknown_targets}"
+        )
 
     for original in ORIGINALS:
         if original.name in seen_display:

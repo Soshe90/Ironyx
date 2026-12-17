@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/daos/exercise_dao.dart';
 import 'package:ironyx/core/database/database_providers.dart';
 import 'package:ironyx/core/database/tables/equipment.dart';
+import 'package:ironyx/core/database/tables/exercise_instructions.dart';
 import 'package:ironyx/core/database/tables/exercises.dart';
 import 'package:ironyx/features/library/presentation/widgets/exercise_detail_sheet.dart';
 import 'package:ironyx/l10n/app_localizations.dart';
@@ -94,6 +95,64 @@ void main() {
     // Nor has a user's own exercise any steps: no heading over nothing.
     expect(find.text('Instructions'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'a bodyweight exercise says so once, and a range in an Arabic step '
+      'reads low to high', (tester) async {
+    final DateTime now = DateTime(2026, 12, 17);
+    await pumpTarget(
+      tester,
+      locale: const Locale('ar'),
+      load: () async => ExerciseDetail(
+        exercise: Exercise(
+          id: 'bench',
+          slug: 'not-in-the-arabic-table',
+          name: 'Dip',
+          description: '',
+          category: ExerciseCategory.strength,
+          difficulty: Difficulty.beginner,
+          movementPattern: MovementPattern.other,
+          isUnilateral: false,
+          isBodyweight: true,
+          isTimeBased: false,
+          seedVersion: 29,
+          isCustom: false,
+          createdAt: now,
+          updatedAt: now,
+        ),
+        muscles: const [],
+        equipment: const [
+          (
+            equipment: Equipment(id: 'bodyweight', name: 'bodyweight'),
+            isRequired: true
+          ),
+        ],
+        instructions: const [
+          ExerciseInstruction(
+            id: 's1',
+            exerciseId: 'bench',
+            stepNumber: 1,
+            instruction: 'على بعد 2–3 سم',
+          ),
+        ],
+        aliases: const [],
+        media: const [],
+        tags: const [],
+      ),
+    );
+
+    await tester.tap(find.text('Bench Press'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.byType(ListView).last, const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('وزن الجسم'), findsOneWidget);
+    expect(
+      find.text('على بعد \u20662–3\u2069 سم', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('an exercise that no longer exists shows not-found, not a crash',

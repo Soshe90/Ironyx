@@ -242,6 +242,28 @@ class ProgramDao extends DatabaseAccessor<AppDatabase> with _$ProgramDaoMixin {
     });
   }
 
+  /// Swaps one exercise of a built-in day for another, keeping its place and
+  /// its sets. Does nothing if the user deleted the program, or edited it:
+  /// an edit gives the days new template ids.
+  Future<void> replaceBuiltInExercise({
+    required String templateId,
+    required String fromExerciseId,
+    required String toExerciseId,
+    required String targetReps,
+  }) =>
+      (update(templateExercisesTable)
+            ..where(
+              (t) =>
+                  t.templateId.equals(templateId) &
+                  t.exerciseId.equals(fromExerciseId),
+            ))
+          .write(
+        TemplateExercisesTableCompanion(
+          exerciseId: Value(toExerciseId),
+          targetReps: Value(targetReps),
+        ),
+      );
+
   /// Deletes all built-in programs and their day-templates, leaving
   /// user-created programs untouched. Used by the seeder when the built-in
   /// seed version advances.
