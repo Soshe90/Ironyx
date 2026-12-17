@@ -7,6 +7,7 @@ import '../../../../core/database/daos/exercise_dao.dart';
 import '../../../../core/database/database_providers.dart';
 import '../../../../core/database/tables/exercise_media.dart';
 import '../../../../core/database/tables/exercise_muscles.dart';
+import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/youtube.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -175,7 +176,8 @@ class _ExerciseDetailBody extends StatelessWidget {
       context,
       exercise.slug,
       detail.instructions.map((step) => step.instruction).toList(),
-    );
+      // Numeric ranges read low to high in Arabic too; see ltrRanges.
+    ).map((step) => UnitFormatters.ltrRanges(step, context.l10n)).toList();
 
     return ListView(
       controller: scrollController,
@@ -293,7 +295,9 @@ class _ExerciseDetailBody extends StatelessWidget {
               label: exercise.movementPattern.localizedLabel(context.l10n),
               color: scheme.outline,
             ),
-            if (exercise.isBodyweight)
+            // The equipment chip already says it for a catalogue exercise.
+            if (exercise.isBodyweight &&
+                detail.equipment.every((e) => e.equipment.id != 'bodyweight'))
               _MetadataChip(
                 icon: Icons.accessibility_new,
                 label: context.l10n.libraryBodyweight,

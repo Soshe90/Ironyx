@@ -10,6 +10,57 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Every finding of the exercise review fixed, 2026-12-17.** Branch
+`fix/exercise-review-2026-12-17`, on top of the branch of PR 20, uncommitted
+when written. **Not in the 1.0.9+10 bundle.** All 339 exercises were read in
+both languages; seed 28 -> 30 (29 was only on the owner's debug copy), same ids, names, step counts and pictures.
+
+- **Wrong or unsafe steps rewritten in English and Arabic:** Single-Leg
+  Dumbbell Calf Raise (it asked for a dumbbell that rolls), Cable Crunch,
+  Hang Clean (no catch), Power Clean (breathing in mid-pull), Turkish Get-Up
+  (order), Handstand Push-Ups, Suspended Row, Seated Barbell Wrist Curl,
+  Chair Squat (never named the Smith machine), Rowing, One Leg Barbell Squat,
+  Tire Flip, Box Jump, Rope Climb and others. Breathing corrected in six.
+  "Switch sides" added where it was missing.
+- **Arabic:** racking "أنزله عن الحامل" is now "ارفعه"; "أحزمة الرفع" for
+  lifting straps; glutes are "الأرداف" in names, steps and the filter; about
+  30 Arabic names reworded; breathing cues back in the newest exercises.
+- **How the English edits are kept:** `scripts/exercise_text_en.py` gained
+  `EDITS` (a correction inside a step; the build stops if the wrong text is
+  no longer there) and `ADDED` (a sentence at the end of a step).
+- **Tags** (tables in `build_exercise_seed.py`): difficulty of 13 exercises,
+  equipment of 13, the one-sided flag, glutes on two squats. Eight arm
+  exercises now count as push or pull like the rest of the arm work, so the
+  push/pull balance of someone who logged them can move a little.
+- **Full Body C** has the Goblet Squat (3 x 8-12) in place of the Front Squat,
+  which the app marks advanced. `ProgramSeeder` version 2 swaps that one row
+  in place. Deleting and re-inserting the programs, as before, would have
+  brought back one the user deleted and failed at startup on the id of one
+  they edited and renamed.
+- **Tests:** `exercise_text_test.dart` (the corrected points, so a rebuild
+  cannot lose them) and three for the program swap.
+- **Checked:** gates clean; `flutter test` 1,336 passed, 2 skipped;
+  `check_ar.py` OK; 47 exercises, most of the rewritten ones, compared with their
+  pictures. That comparison showed Incline Bench Pull does use a barbell, so
+  its steps were changed and its name and tag kept.
+- **Seen on a phone the same day** (owner's SM-N970F, debug build, Arabic,
+  light; evidence in `ironyx-phone-audit/2026-12-17-exercise-review`, 01 to
+  21): the new glute names in search, seven changed exercises, and the owner's
+  own edited Full Body, which the program swap left alone. It showed three
+  things, fixed and seen again: steps 3 and 4 of the Single-Leg Dumbbell Calf
+  Raise still rolled the dumbbell; ranges in Arabic steps read "90–60"
+  (now through `ltrRanges`); "bodyweight" was shown twice on an exercise.
+  Re-reading also fixed One Arm Dumbbell Bench Press (it never lay back) and
+  Split Squat (no switch of legs).
+- **Not checked:** the Goblet Squat swap on a phone (the owner's Full Body is
+  their own version; tests cover the swap); English or dark; by a coach; by a
+  native reader other than the owner.
+- **Left as it is:** English names, because a user's history carries them.
+  Cable Lateral Raise, Rear Delt Fly and Bulgarian Split Squat say in step 1
+  which version they show. Stomach Vacuum and Plate Pinch still log reps, not
+  time: the flag would hide reps already logged. Much of the English is still
+  wordier than the Arabic. An old backup restores the old Full Body C.
+
 **Fixes from the release-readiness review, version 1.0.10+11, 2026-12-17.**
 Same branch, uncommitted when written. **No bundle has been built.**
 

@@ -11,6 +11,8 @@ free-exercise-db and passes them through `edit_steps`, in this order:
 3. `STEPS`: single steps replaced whole. Most are closers: upstream ends
    about 170 exercises with "Repeat for the recommended amount of
    repetitions.", and each now carries the cue its Arabic step already had.
+4. `EDITS` and `ADDED`: corrections inside a step, and sentences added to
+   the end of one (2026-12-17).
 
 Step counts never change. `exercise_instructions_ar_*.dart` has to match
 them, or the app falls back to English for the whole exercise.
@@ -28,6 +30,9 @@ KNEES = (
 RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(pattern), replacement)
     for pattern, replacement in [
+        (r"\bthe amount of calories\b", "the number of calories"),
+        (r"\bAfter a second pause\b", "After a one-second pause"),
+        (r"as you perform this (?:portion|part) of the (?:movement|motion)", "during this part"),
         # The step itself is the starting position; saying so adds nothing.
         (
             r"\s*\bThis (?:will be|is) (?:your|the) starting position"
@@ -147,6 +152,9 @@ STEPS: dict[str, dict[int, str]] = {
     "wide-grip-barbell-bench-press": {4: "Keep your shoulder blades pulled together on the bench, and don't bounce the bar off your chest."},
     "smith-machine-decline-press": {5: "After your last rep, rotate the bar to lock it back in place before you let go."},
     "one-arm-dumbbell-bench-press": {
+        1: "Sit on a flat bench with a dumbbell in one hand resting on your thigh.",
+        2: "Lie back, using your thigh to help bring the dumbbell up in front of your shoulder. Use your other hand to help place it.",
+        3: "Rotate your wrist so your palm faces away from you.",
         6: "Finish your reps with this arm, keeping your hips on the bench so your body doesn't tip toward the dumbbell.",
         7: "Switch arms and do the same number of reps.",
     },
@@ -166,31 +174,50 @@ STEPS: dict[str, dict[int, str]] = {
     "smith-machine-bent-over-row": {6: "After your last rep, lock the bar into the rack before you stand up."},
     "inverted-row": {5: "Keep your body as straight as a plank, and don't let your hips drop."},
     "lat-pulldown": {6: "Don't lean back further than the angle you started at to pull the bar down."},
-    "close-grip-front-lat-pulldown": {6: "Pull the bar only as far as your upper chest, not down to your stomach."},
+    "close-grip-front-lat-pulldown": {
+        2: "Grab the bar with your palms facing forward and your hands closer than shoulder width.",
+        6: "Pull the bar only as far as your upper chest, not down to your stomach.",
+    },
     "underhand-cable-pulldowns": {6: "Start each rep with your arms straight, and don't cut the range short at the top."},
     "v-bar-pulldown": {6: "Use a weight you can hold for a second at the bottom. If you can't, go lighter."},
-    "pull-up": {5: "Don't kick or swing to reach the bar. Stop when you can't do another clean rep."},
+    "pull-up": {5: "Don't kick or swing to reach the bar. Stop when you can't do another clean rep. If you can't do one yet, use the Band Assisted Pull-Up or the Lat Pulldown."},
     "chin-up": {5: "If you can't reach the bar, use a resistance band or an assisted pull-up machine."},
     "straight-arm-pulldown": {5: "Don't bend your elbows to pull the weight. If you need to, go lighter."},
     "back-extension": {6: "If you can't come up without swinging, put the plate down and use only your body weight."},
     "elevated-cable-rows": {7: "Don't swing your torso back to pull. If you need to, use less weight."},
-    "inverted-row-with-straps": {4: "Keep your hips up in line with your body. If that is hard, move your feet closer to the anchor point so you lean less."},
-    "incline-bench-pull": {7: "If you have to lift your chest off the bench to finish the rep, use less weight."},
+    "inverted-row-with-straps": {4: "Keep your hips up in line with your body. If that is hard, bend your knees and bring your feet back toward you, so you are more upright."},
+    "incline-bench-pull": {
+        1: "Lie face down on an incline bench set to about 30 degrees, with a barbell on the floor under it.",
+        2: "Let your arms hang straight toward the floor.",
+        3: "Take the bar with an overhand grip, about shoulder width or a little wider.",
+        7: "If you have to lift your chest off the bench to finish the rep, use less weight.",
+    },
     "seated-one-arm-cable-row": {6: "Finish your reps with your left hand, then do the same number with your right."},
     "superman": {4: "Look at the floor with your neck in line with your back, and don't throw your head up."},
     "reverse-hyperextension": {5: "Move the weight with your glutes and hamstrings, and don't let it swing on momentum."},
     "two-arm-long-bar-row": {6: "Don't raise your torso to help the pull. If you need to, use less weight."},
     "bent-arm-barbell-pullover": {5: "Don't go further behind your head than your shoulders can take without pain."},
     # Shoulders
-    "overhead-press": {6: "Keep your stomach and glutes tight for the whole set, and don't lean back to press the bar."},
+    "overhead-press": {
+        2: "Bend your knees slightly and rest the bar on the front of your shoulders. Lift it off the rack, take a step back and stand with your feet shoulder width apart.",
+        3: "Press the bar over your head until your arms are straight, and hold it above your shoulders, slightly in front of your head.",
+        6: "Keep your stomach and glutes tight for the whole set, and don't lean back to press the bar.",
+    },
     "dumbbell-overhead-press": {6: "Keep your back against the pad and your stomach tight, and don't arch your lower back to press the weight."},
     "seated-dumbbell-press": {6: "Lower the dumbbells to shoulder level on every rep to get the full range."},
     "arnold-press": {5: "Make the turn and the press one smooth movement, without stopping halfway."},
     "machine-shoulder-military-press": {5: "Keep your back on the pad for the whole set, and don't let the weights bang between reps."},
-    "handstand-push-ups": {5: "If you lose control on the way down, end the set. Don't chase reps at the risk of your head and neck."},
+    "handstand-push-ups": {
+        1: "Stand with your back to the wall, bend down and put both hands on the floor at shoulder width.",
+        2: "Walk your feet up the wall and your hands toward it until your body is as close to vertical as you can control, with your arms straight and your chest facing the wall. Keep your head in line with your body. If it is your first time, have a spotter help you.",
+        5: "If you lose control on the way down, end the set. Don't chase reps at the risk of your head and neck.",
+    },
     "lateral-raise": {4: "If you have to swing your body to lift, the weight is too heavy."},
     "seated-side-lateral-raise": {4: "Don't shrug your shoulders toward your ears as you lift. Let the sides of your shoulders do the work."},
-    "cable-lateral-raise": {7: "Throughout the exercise, keep your upper arms perpendicular to your torso and your elbows bent at the same angle, between 10 and 30 degrees."},
+    "cable-lateral-raise": {
+        1: "You do this version seated and bent forward, with the cables crossed. Stand midway between two low pulleys and place a flat bench behind you, with its narrow end toward you. Select the weight on each pulley.",
+        7: "Throughout the exercise, keep your upper arms perpendicular to your torso and your elbows bent at the same angle, between 10 and 30 degrees.",
+    },
     "front-dumbbell-raise": {4: "Keep alternating until you have done the same number of reps with each arm."},
     "rear-delt-fly-bent-over-dumbbell": {6: "Use a light weight you can control. If you lift your chest off the bench to finish the rep, it is too heavy."},
     "upright-row": {4: "Don't lift the bar above your chin. If your shoulder hurts, end the set and use less weight."},
@@ -198,11 +225,14 @@ STEPS: dict[str, dict[int, str]] = {
     "lateral-raise-with-bands": {4: "If you have to sway your torso to lift, stand so the band has less tension."},
     "front-cable-raise": {5: "Finish your reps with this arm, then switch to the right."},
     "cable-internal-rotation": {5: "Finish your reps, then switch sides and do the same number with the other arm."},
-    "cuban-press": {5: "Use a light weight, because the rotation loads small muscles in the shoulder."},
+    "cuban-press": {
+        2: "Keeping your upper arms where they are, rotate your shoulders outward so your forearms swing up in a half circle, until your wrists are directly above your elbows.",
+        5: "Use a light weight, because the rotation loads small muscles in the shoulder.",
+    },
     "seated-barbell-overhead-press": {5: "Keep your back against the pad, and don't arch your lower back to press the bar."},
     "plate-front-raise": {4: "If your torso leans back to get the plate up, choose a lighter plate."},
     "cable-rear-delt-row": {6: "Don't lean back to finish the pull. Keep your torso still and let your shoulders and arms work."},
-    "lying-rear-delt-raise": {5: "Finish your reps. If you are working one arm at a time, switch and do the same number."},
+    "lying-rear-delt-raise": {5: "If your torso lifts off the bench to finish the rep, use less weight."},
     "shoulder-external-rotation": {6: "Finish your reps, then lie on your other side and switch arms. Keep your upper arm against your side for the whole set."},
     "barbell-rear-delt-row": {5: "Hold the same torso angle for the whole set. If you rise with every pull, the weight is too heavy."},
     "behind-the-neck-press": {6: "If you feel pressure at the front of your shoulder, press from in front of your head instead."},
@@ -252,7 +282,7 @@ STEPS: dict[str, dict[int, str]] = {
     "lying-dumbbell-tricep-extension": {4: "Use a weight you can control near your head. If you have to move your upper arms to lift it, go lighter."},
     "reverse-grip-triceps-pushdown": {5: "Start lighter than you would with an overhand grip, and keep your wrists straight."},
     "tate-press": {5: "If you can't lower the weight this slowly, it is too heavy."},
-    "parallel-bar-dip": {4: "If the front of your shoulder hurts at the bottom, don't go that deep."},
+    "parallel-bar-dip": {4: "If the front of your shoulder hurts at the bottom, don't go as deep."},
     "weighted-bench-dip": {5: "Keep your back close to the bench as you lower, and don't let it drift away."},
     "standing-overhead-barbell-triceps-extension": {5: "If your elbows flare out, the weight is too heavy."},
     "kneeling-cable-triceps-extension": {7: "Keep your upper arms on the bench. If they move to finish the rep, use less weight."},
@@ -267,6 +297,7 @@ STEPS: dict[str, dict[int, str]] = {
     "hack-squat": {7: "After your last rep, put the safety handles back in place before you get out of the machine."},
     "smith-machine-squat": {6: "At the end of the set, rotate the bar until it catches on the hooks before you let go."},
     "one-leg-barbell-squat": {
+        2: "Step under the bar, rest it on your upper back behind your shoulders, below the neck, and hold it with an overhand grip wider than your shoulders.",
         6: "If balance is hard, start with less weight until you are steady.",
         7: "Finish your reps, then switch legs.",
     },
@@ -300,7 +331,10 @@ STEPS: dict[str, dict[int, str]] = {
     },
     "sissy-squat": {4: "Use a shorter range at first if you feel pressure in your knees, and go deeper over time."},
     "chair-squat": {6: "Lower at the same speed on every rep, and don't drop to the bottom to bounce out of it."},
-    "barbell-hack-squat": {4: "Keep the bar against your legs the whole time. If it drifts away, it pulls you backward."},
+    "barbell-hack-squat": {
+        1: "Stand with a barbell on a low rack, or on the floor, just behind your heels, and your feet at shoulder width. Squat down, take the bar behind you with a shoulder width grip and your palms facing back, and stand up with it. Lifting straps can help your grip.",
+        4: "Keep the bar against your legs the whole time. If it drifts away, it pulls you backward.",
+    },
     "barbell-side-split-squat": {4: "Finish your reps, then switch sides."},
     # Hamstrings and glutes
     "leg-curl": {4: "Bring your legs back to the start under control as you inhale, then go on to the next rep."},
@@ -321,10 +355,19 @@ STEPS: dict[str, dict[int, str]] = {
     "thigh-abductor": {4: "If your torso leans forward to push the weight, use less."},
     # Core
     "crunches": {6: "If your neck feels strained, you are pulling your head with your hands. Relax them and let your abs lift you."},
-    "sit-up": {5: "Lower under control instead of dropping to the floor, then start the next rep."},
+    "sit-up": {
+        2: "Place your fingertips lightly at the sides of your head. Don't pull on your neck.",
+        5: "Lower under control instead of dropping to the floor, then start the next rep.",
+    },
     "decline-crunch": {6: "The steeper the bench, the harder the exercise. Start with a slight angle and raise it once the movement feels solid."},
-    "reverse-crunch": {5: "Lift your hips with your abs, and lower your legs slowly without swinging."},
-    "cable-crunch": {6: "Don't sit back on your heels to pull the weight. Your hips stay still and your abs curl your torso."},
+    "reverse-crunch": {
+        2: "Bend your knees and lift your legs until your thighs are vertical and your shins are parallel to the floor.",
+        5: "Lift your hips with your abs, and lower your legs slowly without swinging.",
+    },
+    "cable-crunch": {
+        3: "Let the weight lift your torso until your back is straight, without arching your lower back.",
+        6: "Don't sit back on your heels to pull the weight. Your hips stay still and your abs curl your torso.",
+    },
     "hanging-leg-raise": {4: "If you start to swing, pause at the bottom until you are still before the next rep."},
     "russian-twist": {5: "Turn your shoulders and arms together, and do the same number of reps on each side."},
     "standing-cable-wood-chop": {7: "Keep going until you can't do another rep with good form."},
@@ -352,7 +395,13 @@ STEPS: dict[str, dict[int, str]] = {
     "donkey-calf-raises": {5: "Keep your back straight under the pad, and let only your ankles lift the weight."},
     "standing-dumbbell-calf-raise": {4: "If you lose your balance, hold one dumbbell and steady yourself with the other hand on a wall or rack."},
     "seated-barbell-calf-raise": {6: "Move slowly, and don't bounce out of the bottom."},
-    "single-leg-dumbbell-calf-raise": {5: "Finish your reps, then switch feet and do the same number."},
+    "single-leg-dumbbell-calf-raise": {
+        1: "Hold on to something fixed, such as a bar on a rack, and stand with the ball of one foot on the handle of a dumbbell that can't roll, such as a hex dumbbell.",
+        2: "Let your heel drop slowly until you feel a good stretch in the calf.",
+        3: "Rise onto your toes as high as you can as you breathe out. Squeeze the calf hard at the top and hold for a second.",
+        4: "Breathe in and lower slowly until your heel is below the handle.",
+        5: "Finish your reps, then switch feet and do the same number.",
+    },
     # Traps, forearms and neck
     "shrug": {4: "Move your shoulders straight up and down, without rolling them."},
     "dumbbell-shrug": {4: "Keep your head still and look ahead, and don't push your neck forward as you lift."},
@@ -371,6 +420,437 @@ STEPS: dict[str, dict[int, str]] = {
     "wrist-circles": {3: "Make the circles slow and wide, and lower your arms if your shoulders tire before your wrists."},
     # Olympic lifts
     "power-clean": {24: "Before the next lift, set your feet, grip and back again."},
+    # Rewritten in the review of 2026-12-17: steps that were unsafe, out of
+    # order, or described another exercise.
+    "incline-cable-chest-press": {
+        1: "Set the bench of the cable machine to an incline and choose a weight. Sit back against it and grasp the handles, with your upper arms about 45 degrees from your body, your elbows bent to about 90 degrees, and your head and chest up.",
+        2: "Straighten your elbows to press the handles up and together, in front of your upper chest. Keep your shoulder blades pulled back.",
+    },
+    "suspended-row": {2: "Bend your elbows to pull your body up to the handles, and pull your shoulder blades together as you go."},
+    "turkish-get-up": {
+        1: "Lie on your back and press a kettlebell up until your arm is straight. Bend the knee on the same side and put that foot flat on the floor. Keep your eyes on the kettlebell and your arm locked the whole time.",
+        2: "Push through the bent leg and roll onto your free elbow, then onto your hand, until you are sitting up.",
+        3: "Lift your hips, sweep your straight leg back under you and kneel on it, so you are in a lunge. Stand up, then reverse each stage slowly until you are lying down again. Finish your reps, then switch arms.",
+    },
+    "split-squat-with-dumbbells": {1: "Put one foot forward and rest your rear foot on a bench or step behind you."},
+    "hip-lift-with-band": {1: "Choose a suitable band and secure it on both sides of the rack, then lie down in the middle. If your rack doesn't have pegs, the band can be secured using heavy dumbbells or similar objects, just ensure they won't move."},
+    "rowing-stationary": {
+        2: "There are three phases. In the first you come forward on the rower: knees bent close to your chest, body leaning slightly forward, arms straight, holding the handle. Next, push against the foot pedals and straighten your legs first, then lean back slightly, and only then pull the handle to your upper abdomen. Most of the work should come from your legs and hips, which protects your back.",
+        3: "To recover, do it in reverse: straighten your arms, lean forward from the hips, then bend your knees to slide back to the first phase.",
+    },
+    "deficit-romanian-deadlift": {1: "Stand on a low, stable platform, which increases the range of motion, and hold a bar at arm's length in front of you."},
+    "box-jump": {3: "Step down one foot at a time, then repeat."},
+    "rope-climb": {5: "To lower yourself, keep the rope between your feet, loosen them a little, and come down hand over hand. Don't slide, or the rope will burn your hands."},
+    "hang-clean": {3: "Pull yourself under the bar, turning your elbows quickly forward, and catch it on the front of your shoulders with your knees bent. Then drive through your heels, with your torso upright and elbows up, until you are standing."},
+}
+
+# Corrections inside a step, as (wrong, right) pairs: typos, reversed
+# breathing cues, "wrist wraps" for lifting straps. Each `wrong` must be there
+# exactly once, so an upstream change stops the build rather than passing by.
+EDITS: dict[str, dict[int, list[tuple[str, str]]]] = {
+    "incline-barbell-bench-press": {
+        2: [("on you upper", "on your upper")],
+        3: [("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "decline-barbell-bench-press": {
+        4: [("than to come up)", "as to come up")],
+    },
+    "incline-dumbbell-press": {
+        5: [("Tip Ideally", "Tip: Ideally")],
+    },
+    "decline-dumbbell-bench-press": {
+        4: [("as you breathe out", "as you breathe in")],
+        5: [("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "cable-lying-fly": {
+        1: [("laying", "lying")],
+    },
+    "smith-machine-bench-press": {
+        3: [("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "straight-arm-dumbbell-pullover": {
+        3: [("against the underside one of the sides of the dumbbell", "against the underside of the top plate")],
+    },
+    "cable-chest-press": {
+        3: [("return to th ", "return to the ")],
+    },
+    "dumbbell-bench-press-with-neutral-grip": {
+        3: [("until the dumbbells are to your torso", "until the dumbbells are level with your torso")],
+    },
+    "deadlift": {
+        3: [("Think of how the soldiers in the military look when they are in standing in attention.", "Think of a soldier standing at attention.")],
+    },
+    "close-grip-front-lat-pulldown": {
+        1: [("with a wide bar attached", "with a bar or close-grip handle attached")],
+        3: [("at the chosen grip width", "with a close grip")],
+    },
+    "back-extension": {
+        5: [("as you inhale", "as you exhale")],
+    },
+    "rear-delt-fly-bent-over-dumbbell": {
+        1: [("To begin, lie down on an incline bench with the chest and stomach pressing against the incline.", "You do this version lying face down on an incline bench, with your chest and stomach against the pad.")],
+    },
+    "cable-shoulder-press": {
+        3: [("over head", "overhead")],
+    },
+    "dumbbell-one-arm-shoulder-press": {
+        1: [("as you place the dumbbells upright on top of your thighs", "with the dumbbell upright on your thigh,")],
+    },
+    "dumbbell-scaption": {
+        1: [("should pointing up", "should point up")],
+    },
+    "barbell-curl": {
+        1: [("The palm of your hands", "Your palms")],
+    },
+    "hammer-curl": {
+        4: [("begin the lower", "begin to lower")],
+    },
+    "preacher-curl": {
+        1: [("The palm of your hands", "Your palms")],
+        2: [("at shoulder length", "at shoulder height")],
+    },
+    "standing-biceps-cable-curl": {
+        1: [("The palm of your hands", "Your palms")],
+    },
+    "reverse-curl": {
+        1: [("The palm of your hands", "Your palms")],
+    },
+    "zottman-curl": {
+        7: [("As the dumbbells close your thighs", "As the dumbbells get close to your thighs")],
+    },
+    "cable-preacher-curl": {
+        5: [("pilling", "pulling")],
+    },
+    "two-arm-dumbbell-preacher-curl": {
+        1: [("at shoulder length", "at shoulder height")],
+    },
+    "close-grip-bench-press": {
+        3: [("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "cable-incline-triceps-extension": {
+        1: [("Lie on incline an bench", "Lie on an incline bench")],
+    },
+    "reverse-grip-triceps-pushdown": {
+        4: [("staring position", "starting position")],
+    },
+    "tate-press": {
+        4: [("twice as long to go down than to come up", "twice as long to go down as to come up"), ("coming down again slowly again", "coming down slowly again")],
+    },
+    "bodyweight-squat": {
+        3: [("able,and", "able, and")],
+    },
+    "box-squat": {
+        3: [("and you begin your descent", "as you begin your descent")],
+    },
+    "hack-squat": {
+        6: [("pushing the floor with mainly with the heel", "pushing the platform mainly with the heel")],
+    },
+    "one-leg-barbell-squat": {
+        1: [("Have a barbell in front of you on the floor.", "Set a barbell on a rack at shoulder height in front of you.")],
+        3: [("Then lift the barbell over your head and rest it on the base of your neck. Move one foot back", "Straighten your legs to lift the bar off the rack, and step back toward the bench. Move one foot back")],
+    },
+    "leg-extension": {
+        1: [("If the angle is less than 90-degrees then that means the knee is over the toes which in turn creates undue stress at the knee joint.", "A smaller angle puts more stress on the knee joint.")],
+    },
+    "leg-curl": {
+        2: [("(or you can also use any of the other two stances described on the foot positioning section)", "(or turn them slightly in or out)")],
+    },
+    "seated-leg-curl": {
+        2: [("(or you can also use any of the other two stances)", "(or turn them slightly in or out)")],
+    },
+    "romanian-deadlift": {
+        1: [("grip that a little wider", "grip that is a little wider"), ("wrist wraps", "lifting straps")],
+    },
+    "dumbbell-romanian-deadlift": {
+        3: [("Exhale", "Inhale")],
+        4: [("Inhale", "Exhale")],
+    },
+    "stiff-legged-barbell-deadlift": {
+        1: [("some wrist wraps", "lifting straps")],
+    },
+    "split-squat-with-dumbbells": {
+        3: [("througout", "throughout")],
+    },
+    "bulgarian-split-squat": {
+        1: [("To begin, place", "This version uses a Smith machine; for dumbbells, see Split Squat with Dumbbells. Place")],
+    },
+    "step-up": {
+        3: [("placing the right foot of to next to the left foot on the initial position", "placing the right foot next to the left")],
+    },
+    "barbell-step-ups": {
+        3: [("placing the right foot of to next to the left foot on the initial position", "placing the right foot next to the left")],
+    },
+    "ball-leg-curl": {
+        1: [("laying", "lying")],
+    },
+    "hip-thrust": {
+        3: [("Extend as far as possible", "Extend until your torso and thighs are in line, without arching your lower back")],
+    },
+    "glute-bridge": {
+        2: [("driving through with your heels", "driving through your heels")],
+        3: [("Extend as far as possible", "Extend until your torso and thighs are in line, without arching your lower back")],
+    },
+    "single-leg-glute-bridge": {
+        4: [("Extend as far as possible", "Extend until your torso and thighs are in line, without arching your lower back")],
+    },
+    "glute-kickback": {
+        1: [("should be looking forward", "should be in line with your back, looking at the floor,")],
+    },
+    "dead-bug": {
+        5: [("your lumbar and pelvis", "your lower back and pelvis")],
+    },
+    "pallof-press": {
+        4: [("You core", "Your core")],
+    },
+    "kneeling-barbell-rollout": {
+        2: [("on all your hands and knees", "on your hands and knees")],
+    },
+    "ab-roller": {
+        2: [("on all your hands and knees", "on your hands and knees")],
+    },
+    "crunches": {
+        3: [("down in the floor", "into the floor")],
+    },
+    "decline-crunch": {
+        3: [("down in the bench", "into the bench")],
+    },
+    "reverse-crunch": {
+        3: [("While inhaling", "While exhaling")],
+        4: [("while exhaling", "while inhaling")],
+    },
+    "russian-twist": {
+        4: [("while breathing out", "while breathing in")],
+    },
+    "standing-cable-wood-chop": {
+        6: [("Return to the neutral position", "Return to the high starting position")],
+    },
+    "air-bike": {
+        1: [("to not strain with the neck", "not to strain your neck")],
+        5: [("bring closer your left elbow to", "bring your left elbow closer to")],
+    },
+    "cross-body-crunch": {
+        3: [("while bring your", "while bringing your")],
+    },
+    "flat-bench-lying-leg-raise": {
+        3: [("As you keep your legs extended, straight as possible with your knees slightly bent but locked raise your legs", "Keeping your legs almost straight, with the same slight bend in your knees, raise them")],
+    },
+    "hanging-pike": {
+        1: [("wrist wraps", "lifting straps")],
+    },
+    "pallof-press-with-rotation": {
+        4: [("You core", "Your core")],
+        5: [("until you get a full quarter rotation", "as far as you comfortably can")],
+    },
+    "stomach-vacuum": {
+        3: [("try to breathe normally", "take small, shallow breaths while you keep your stomach pulled in")],
+    },
+    "calf-raise": {
+        3: [("position by a second", "position for a second")],
+    },
+    "standing-calf-raise-barbell": {
+        4: [("position by a second", "position for a second")],
+    },
+    "calf-press-on-the-leg-press-machine": {
+        3: [("position by a second", "position for a second")],
+    },
+    "donkey-calf-raises": {
+        3: [("position by a second", "position for a second")],
+    },
+    "shrug": {
+        1: [("wrist wraps", "lifting straps")],
+    },
+    "wrist-roller": {
+        3: [("to the bar", "to the roller")],
+        4: [("reached the bar", "reached the roller")],
+    },
+    "farmers-walk": {
+        1: [("the farmers walk", "the farmer's walk")],
+    },
+    "kettlebell-sumo-high-pull": {
+        1: [("Keep your chest and head up", "Keep your back flat and your chest and head up")],
+    },
+    "knee-tuck-jump": {
+        3: [("ensure a good land be re-extending your legs, absorbing impact through be allowing the knees to rebend", "straighten your legs before you land, and let your knees bend to absorb the impact")],
+    },
+    "inchworm": {
+        5: [("by hour hands", "by your hands")],
+    },
+    "wide-grip-barbell-bench-press": {
+        1: [("The bar will be perpendicular to the torso and the floor.", "Your arms will be perpendicular to the floor.")],
+        3: [("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "smith-machine-decline-press": {
+        1: [("above your chest", "above your lower chest")],
+    },
+    "one-arm-dumbbell-bench-press": {
+        4: [("the weights", "the weight"), ("balance", "balanced")],
+        5: [("the dumbbells", "the dumbbell"), ("Lock your arms", "Lock your arm"), ("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "feet-elevated-push-up": {
+        1: [("about 36 inches apart from each other", "slightly wider than shoulder width")],
+    },
+    "weighted-pull-up": {
+        1: [("extended in front of you", "extended above you")],
+        3: [("yourshoulder", "your shoulder")],
+    },
+    "incline-bench-pull": {
+        5: [("the dumbbells", "the bar")],
+    },
+    "seated-one-arm-cable-row": {
+        3: [("the bar", "the handle")],
+        4: [("the handles", "the handle")],
+    },
+    "seated-barbell-overhead-press": {
+        2: [("correct grip length", "correct grip width"), ("Hold at about shoulder level and slightly in front of your head", "Hold it above your shoulders, slightly in front of your head")],
+    },
+    "plate-front-raise": {
+        1: [("extended and locked with a slight bend", "extended with a slight bend")],
+    },
+    "shoulder-external-rotation": {
+        2: [("Bend the elbows of the arm", "Bend the elbow of the arm")],
+        3: [("Now bend the elbow", "Keep the elbow bent")],
+        4: [("and the torso pointing towards the ceiling", "and points at the ceiling, or as far as you can without pain")],
+    },
+    "barbell-rear-delt-row": {
+        1: [("(higher than shoulder width)", "(wider than shoulder width)")],
+    },
+    "alternating-standing-dumbbell-curl": {
+        2: [("the palm of the hands until they are", "your palm until it is"), ("the dumbbells are at", "the dumbbell is at")],
+    },
+    "incline-hammer-curl": {
+        1: [("You should pressed firmly against he back", "Press your back firmly against the pad,")],
+    },
+    "seated-barbell-wrist-curl": {
+        1: [("your palms facing down", "your palms facing up")],
+        3: [("your palms down", "your palms up")],
+        5: [("curl bar up", "curl the bar up"), ("for a second and Tip:", "for a second. Tip:")],
+    },
+    "jefferson-squat": {
+        2: [("Stand in the middle of the bar length wise", "Straddle the middle of the bar")],
+        7: [("your elbows locked with a slight bend", "your arms straight")],
+    },
+    "sissy-squat": {
+        1: [("toes raised", "heels raised")],
+    },
+    "chair-squat": {
+        1: [("To begin, first set the bar", "This exercise needs a Smith machine. First set the bar")],
+    },
+    "standing-long-jump": {
+        3: [("out in front you", "out in front of you")],
+    },
+    "good-morning-off-pins": {
+        2: [("and you are standing", "until you are standing")],
+    },
+    "wide-stance-stiff-leg-deadlift": {
+        2: [("Begin the movement be engaging", "Begin the movement by engaging")],
+    },
+    "seated-barbell-calf-raise": {
+        3: [("over your upper thighs about 3 inches above your knees", "across your thighs, a little above your knees")],
+    },
+    "barbell-ab-rollout": {
+        1: [("hands of the floor", "hands on the floor"), (" on each side) instead", " on each side)")],
+    },
+    "toe-touch": {
+        4: [("while perform this", "while performing this")],
+    },
+    "standing-cable-lift": {
+        5: [("Keep your back straight and your arms close to your body", "Keep your back straight")],
+    },
+    "weighted-plate-twist": {
+        1: [("Lie down on the floor", "Sit on the floor")],
+        2: [("keep you balanced turning this exercise", "keep you balanced during this exercise")],
+    },
+    "power-clean": {
+        5: [("Inhale during this phase.", "Take a deep breath, brace, and hold it until you catch the bar.")],
+        6: [(" as you exhale", ""), ("stretching the hamstrings.", "stretching the hamstrings).")],
+        8: [("As the bar raises", "As the bar rises")],
+        10: [(" Tip: You will hold your breath until the next phase.", "")],
+        11: [("Inhale and then forcefully", "Forcefully")],
+        13: [(" Exhale during this portion of the movement.", "")],
+        18: [("Once the arms are under the bar, inhale and then lift your elbows", "Once the arms are under the bar, lift your elbows")],
+    },
+    "power-snatch": {
+        3: [("the hips knees and ankles", "the hips, knees and ankles")],
+        5: [("over head", "overhead")],
+    },
+    "snatch": {
+        1: [("resting right above the connection between the toes and the rest of the foot", "over the middle of your feet")],
+        5: [("Lift your shoulders back in a shrugging movement", "Shrug your shoulders up")],
+    },
+    "clean-and-jerk": {
+        7: [("the heels create as much speed", "the heels to create as much speed")],
+        8: [("athletes effort", "athlete's effort")],
+    },
+    "split-jerk": {
+        2: [("the heels create as much speed", "the heels to create as much speed")],
+    },
+    "barbell-floor-press": {
+        1: [("pulled together; pull", "pulled together, pull")],
+    },
+    "pin-press": {
+        3: [("lift your shoulder off", "lift your shoulders off")],
+    },
+    "board-press": {
+        2: [("lift your shoulder off", "lift your shoulders off")],
+    },
+    "barbell-guillotine-bench-press": {
+        3: [("twice as long to go down than to come up", "twice as long to go down as to come up")],
+    },
+    "seated-good-morning": {
+        2: [("and you begin your descent", "as you begin your descent")],
+        4: [("torso it upright", "torso is upright")],
+    },
+    "two-arm-long-bar-row": {
+        3: [(" and put your other hand on your knee", "")],
+        5: [("I recommend using", "use")],
+    },
+    "barbell-bench-mid-row": {
+        3: [("ensuring to go", "making sure to go")],
+    },
+    "barbell-front-raise": {
+        1: [("a closer than shoulder width grip apart from each other", "a grip narrower than shoulder width")],
+    },
+    "behind-the-back-barbell-shrug": {
+        1: [("wrist wraps", "lifting straps")],
+    },
+    "close-grip-ez-bar-curl": {
+        1: [("The palm of your hands", "Your palms")],
+    },
+    "wide-grip-barbell-curl": {
+        1: [("The palm of your hands", "Your palms"), ("at the wide outer handle", "with a grip wider than your shoulders")],
+    },
+    "reverse-barbell-preacher-curl": {
+        4: [("until your upper arms are extended", "until your arms are straight")],
+    },
+}
+
+# Sentences added to the end of a step: the switch to the other side, and
+# cues the step needs to be safe.
+ADDED: dict[str, dict[int, str]] = {
+    "split-squat-with-dumbbells": {4: "Finish your reps, then switch legs."},
+    "one-arm-lat-pulldown": {4: "Finish your reps, then switch arms."},
+    "kneeling-single-arm-high-pulley-row": {4: "Finish your reps, then switch arms."},
+    "kettlebell-arnold-press": {3: "Finish your reps, then switch arms."},
+    "external-rotation-with-band": {5: "Finish your reps, then switch sides."},
+    "kettlebell-one-legged-deadlift": {3: "Finish your reps, then switch legs."},
+    "single-leg-glute-bridge": {4: "Finish your reps, then switch legs."},
+    "hip-extension-with-bands": {4: "Finish your reps, then switch legs."},
+    "monster-walk": {2: "Keep your knees slightly bent and your feet apart the whole time, so the bands stay tight."},
+    "platform-hamstring-slides": {
+        3: "Press your heel into the floor as you pull it back.",
+        4: "Finish your reps, then switch legs.",
+    },
+    "bicycling-stationary": {2: "Sit upright, with a slight bend in the knee at the bottom of each turn, and pedal at a steady pace."},
+    "elliptical-trainer": {2: "Stand tall, keep your feet flat on the pedals, and move your legs and the handles in a smooth, steady stride."},
+    "smith-machine-decline-press": {1: "Hook your legs under the pads before you take the bar."},
+    "smith-machine-pistol-squat": {5: "Finish your reps, then switch legs."},
+    "tire-flip": {1: "Keep your hips low, your back flat and your arms straight."},
+    "clean-pull": {3: "Finish with a shrug, then lower the bar to the floor under control."},
+    "power-snatch": {5: "Lower the bar to your thighs under control, then to the floor."},
+    "snatch": {7: "Lower the bar to your thighs under control, then to the floor."},
+    "barbell-guillotine-bench-press": {1: "The bar comes down toward your neck, so use less weight than your normal bench press and always have a spotter."},
+    "one-arm-long-bar-row": {5: "Finish your reps, then switch arms."},
+    "barbell-bench-mid-row": {1: "Use a wide, stable bench and a light weight."},
 }
 
 
@@ -392,6 +872,16 @@ def edit_steps(slug: str, steps: list[str]) -> list[str]:
             raise SystemExit(f"{slug}: STEPS replaces step {number}, which does not exist")
         edited[number - 1] = text
 
+    for number, pairs in EDITS.get(slug, {}).items():
+        for wrong, right in pairs:
+            found = edited[number - 1].count(wrong)
+            if found != 1:
+                raise SystemExit(f"{slug}: step {number} has {wrong!r} {found} times, not once")
+            edited[number - 1] = edited[number - 1].replace(wrong, right)
+
+    for number, text in ADDED.get(slug, {}).items():
+        edited[number - 1] = f"{edited[number - 1]} {text}"
+
     blank = [i + 1 for i, step in enumerate(edited) if not step]
     if blank:
         raise SystemExit(f"{slug}: the edits leave step {blank} empty")
@@ -400,6 +890,6 @@ def edit_steps(slug: str, steps: list[str]) -> list[str]:
 
 def check_slugs(slugs: set[str]) -> None:
     """Every edit must name an exercise that ships."""
-    unknown = sorted((set(OWN_STEPS) | set(STEPS)) - slugs)
+    unknown = sorted((set(OWN_STEPS) | set(STEPS) | set(EDITS) | set(ADDED)) - slugs)
     if unknown:
         raise SystemExit(f"exercise_text_en.py names no curated exercise: {unknown}")

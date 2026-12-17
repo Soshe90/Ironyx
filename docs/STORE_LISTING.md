@@ -244,7 +244,7 @@ questionnaire (same answers as Data Safety above).
 | Claim in the copy | Status |
 |---|---|
 | "No account required. No internet required." | True — auth is optional and everything core is local |
-| "more than 300 exercises" | True — 339, seed v28 (checked 2026-12-17) |
+| "more than 300 exercises" | True — 339, seed v30 (checked 2026-12-17) |
 | "A built-in rest timer **with sound** and haptics" | **Only for the Timer tab** (corrected 2026-12-17): the rest countdown inside a workout is a silent 60 seconds with no alert, so the copy must not promise sound for it. For the Timer tab: true on Android as of 2026-09-20: three bundled cues (countdown, phase change, completion) play through `just_audio`, ducking other audio — confirmed in logcat on an Android 15 emulator's release build. Not yet heard on a physical device, and not checked on iOS at all. Re-verify both before claiming it for iOS |
 | "Liftanium does not run ads or analytics" | True today (no such SDK in `pubspec.yaml`). **Breaks if D2 adds Sentry** — crash reporting is not "analytics", but the privacy policy currently says "no crash-reporting service" too |
 | "Your local training log stays on your device unless you explicitly enable cloud backup" | True. Nothing uploads without tapping "Back up now" |
