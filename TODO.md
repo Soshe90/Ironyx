@@ -10,9 +10,22 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Release 1.0.10+11 built, 2026-12-17.** At the owner's request, from commit
+`206e497` (PR 23, open and its CI still running at the time). It holds
+everything since 1.0.9+10. **Not uploaded to Play.**
+
+- Signed AAB and APK, checksums and symbols are in
+  `ironyx-releases/1.0.10+11`, next to the repo.
+- **Checked:** both carry the upload key (same SHA-256 as the 1.0.9+10
+  bundle); the APK reads 1.0.10 (11), package `com.soshe90.ironyx`, target
+  SDK 36, exercise seed 30; every native library is stripped.
+- **Not checked:** the release build has not been run on a device (SETUP.md
+  asks for that before an upload; the phone checks used debug builds).
+- Built with Flutter 3.47.5 on this machine; CI uses 3.47.9.
+
 **Home tab review fixed, 2026-12-17.** Branch
 `fix/home-review-2026-12-17`, from `main` after PRs 20, 21 and 22 were merged
-the same day; uncommitted when written. **Not in the 1.0.9+10 bundle.**
+the same day (PR 23). In the 1.0.10+11 bundle, not in 1.0.9+10.
 
 - **Dates.** The Recent row and the body-weight tile kept saying "Today"
   after midnight on an open app; they follow `todayProvider` now (Progress's
@@ -151,7 +164,8 @@ both languages; seed 28 -> 30 (29 was only on the owner's debug copy), same ids,
   wordier than the Arabic. An old backup restores the old Full Body C.
 
 **Fixes from the release-readiness review, version 1.0.10+11, 2026-12-17.**
-Same branch, uncommitted when written. **No bundle has been built.**
+Same branch, uncommitted when written. No bundle had been built then; 1.0.10+11
+was built later the same day (entry above).
 
 - **Privacy policy and contact** rows in Settings → About
   (`core/config/support_links.dart`). Play asks for the policy in the app as

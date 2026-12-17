@@ -17,12 +17,12 @@ The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
 Latest check, 2026-12-17, on branch `fix/home-review-2026-12-17`
 (the four fixes from the walk through release 1.0.9 on a second phone,
-the Single-Leg Hack Squat, the wording fixes, the weekly goal, the release-review fixes, the exercise review, the Progress review and the Home review; version 1.0.10+11 in the code, no bundle yet; not in the 1.0.9+10 bundle): `dart format` and
+the Single-Leg Hack Squat, the wording fixes, the weekly goal, the release-review fixes, the exercise review, the Progress review and the Home review; all in the 1.0.10+11 bundle, built 2026-12-17 and not uploaded yet; not in 1.0.9+10): `dart format` and
 `flutter analyze --fatal-infos --fatal-warnings` are clean, the asset-licence
 check passes and `flutter test` reports **1,369 passed, 2 skipped, 0 failed**
 (1,348, 1,336 and 1,323 earlier that day; 1,284 on 2026-12-02; 1,283 on 2026-12-01; 1,272 on 2026-11-30 for 1.0.9+10; 1,229 on 2026-11-15 for the new icon; without this branch one test with a
 fixed clock fails from the week of 2026-11-16 on, see `TODO.md`).
-Version 1.0.9+10 is the current release bundle (built 2026-11-30; it
+Version 1.0.9+10 is the latest bundle uploaded to Play (built 2026-11-30; it
 supersedes 1.0.8+9; the owner uploaded it to Play Console on 2026-12-01); 1.0.5 is the build from Play on the
 owner's Samsung (SM N970F), where debug builds
 are checked side by side with it (`TODO.md` has what was checked and what
