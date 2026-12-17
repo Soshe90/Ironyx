@@ -47,7 +47,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Could not load'), findsOneWidget);
+      expect(find.text("Couldn't load"), findsOneWidget);
       expect(find.text('No data yet'), findsNothing);
     });
 

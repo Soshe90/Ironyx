@@ -6,8 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/database/daos/profile_dao.dart';
 import '../../../../core/database/daos/workout_dao.dart';
+import '../../../../core/database/database_providers.dart';
 import '../../../../core/database/tables/profiles.dart';
+import '../../../../core/error_reporting.dart';
 import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
@@ -25,6 +28,7 @@ import '../../../../core/widgets/sparkline.dart';
 import '../../../../core/widgets/trend_badge.dart';
 import '../../../progress/domain/consistency_calculators.dart';
 import '../../domain/dashboard_providers.dart';
+import '../widgets/session_goal_sheet.dart';
 
 /// Trend trace beside the weekly volume figure.
 const double _sparklineWidthCompact = 96;
@@ -49,7 +53,7 @@ class ThisWeekSection extends ConsumerWidget {
     final bool profileLoading =
         !profileAsync.hasValue && !profileAsync.hasError;
     final int weeklyTarget =
-        profileAsync.value?.weeklySessionTarget ?? defaultWeeklySessionTarget;
+        effectiveWeeklySessionTarget(profileAsync.value?.weeklySessionTarget);
     final WeightUnit unit = ref.watch(weightUnitControllerProvider);
     final DateTime today = ref.watch(todayProvider);
     final bool isNewUser = ref.watch(dashboardIsNewUserProvider);
@@ -176,12 +180,12 @@ class _WeekBody extends StatelessWidget {
           // The goal and the week strip stay visible: they are the invitation
           // to start, and hiding them makes a new user's dashboard look
           // broken rather than empty.
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.sm),
           _SessionGoal(
             completed: snapshot.sessions,
             target: weeklyTarget,
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.xs),
           _WeeklyBreakdown(asyncValue: weekdayAsync, today: today),
         ],
       );
@@ -283,7 +287,7 @@ class _WeekBody extends StatelessWidget {
             ],
           ],
         ),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.sm),
         _SessionGoal(
           completed: snapshot.sessions,
           target: weeklyTarget,
@@ -293,7 +297,7 @@ class _WeekBody extends StatelessWidget {
         // three stats used to follow; it repeated the session count a
         // third time, and its other two figures have better homes (last
         // week under the volume, the streak as a Progress tile).
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.xs),
         _WeeklyBreakdown(asyncValue: weekdayAsync, today: today),
       ],
     );
@@ -435,18 +439,61 @@ class _WeekdayCell extends StatelessWidget {
   }
 }
 
-class _SessionGoal extends StatelessWidget {
+/// Sessions done against the weekly goal. Tapping it changes the goal.
+///
+/// The gaps around it in [_WeekBody] are small because it carries its own
+/// vertical padding, which is what makes it a 48dp target.
+class _SessionGoal extends ConsumerWidget {
   const _SessionGoal({required this.completed, required this.target});
 
   final int completed;
   final int target;
 
+  Future<void> _change(BuildContext context, WidgetRef ref) async {
+    // Resolved up front: the card can be gone by the time the write ends.
+    final ProfileDao profiles = ref.read(profileDaoProvider);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String failed = context.l10n.dashboardSessionGoalSaveFailed;
+
+    final int? chosen = await showSessionGoalSheet(context, current: target);
+    if (chosen == null || chosen == target) return;
+    try {
+      // Home and Progress both watch the profile, so nothing to refresh.
+      await profiles.setWeeklySessionTarget(chosen);
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace, context: 'SessionGoal.change');
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+
+    return Semantics(
+      // Its own button inside the card's, which opens Progress.
+      container: true,
+      button: true,
+      label: l10n.dashboardSessionGoalSemantic(completed, target),
+      hint: l10n.dashboardSessionGoalChange,
+      excludeSemantics: true,
+      onTap: () => _change(context, ref),
+      child: InkWell(
+        key: const ValueKey<String>('session-goal'),
+        onTap: () => _change(context, ref),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: _bar(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final AppLocalizations l10n = context.l10n;
-    final int safeTarget = target.clamp(1, 7);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -460,11 +507,18 @@ class _SessionGoal extends StatelessWidget {
               ),
             ),
             Text(
-              l10n.dashboardSessionGoalProgress(completed, safeTarget),
+              l10n.dashboardSessionGoalProgress(completed, target),
               style: theme.textTheme.labelLarge?.copyWith(
                 color: scheme.primary,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            // The only visible sign that the goal can be changed.
+            Icon(
+              Icons.edit_outlined,
+              size: 16,
+              color: scheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -475,7 +529,7 @@ class _SessionGoal extends StatelessWidget {
         ExcludeSemantics(
           child: Row(
             children: <Widget>[
-              for (int i = 0; i < safeTarget; i++) ...<Widget>[
+              for (int i = 0; i < target; i++) ...<Widget>[
                 if (i > 0) const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: AnimatedContainer(

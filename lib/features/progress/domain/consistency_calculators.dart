@@ -3,6 +3,16 @@ import '../../../core/formatters/date_formatters.dart';
 import '../../../core/formatters/week_start.dart';
 
 const int defaultWeeklySessionTarget = 3;
+const int minWeeklySessionTarget = 1;
+const int maxWeeklySessionTarget = 7;
+
+/// The weekly goal to measure against: the user's, or the default.
+///
+/// Clamped because the stored value can come from an imported backup, which
+/// the app's own bounds never saw. At 0, every week would count as a hit.
+int effectiveWeeklySessionTarget(int? stored) =>
+    (stored ?? defaultWeeklySessionTarget)
+        .clamp(minWeeklySessionTarget, maxWeeklySessionTarget);
 
 class ConsistencySummary {
   const ConsistencySummary(

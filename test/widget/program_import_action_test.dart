@@ -157,7 +157,7 @@ void main() {
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not read the selected file.'), findsOneWidget);
+    expect(find.text("Couldn't read the selected file."), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 

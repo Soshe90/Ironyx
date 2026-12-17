@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/body_limits.dart';
+import '../../../core/error_reporting.dart';
 import '../../../core/formatters/number_input.dart';
 import '../../../core/formatters/unit_formatters.dart';
 import '../../../core/formatters/weight_unit_controller.dart';
@@ -286,10 +287,10 @@ class _BodyState extends ConsumerState<_Body> {
       // The BMI note is advisory, never a gate — Confirm always commits.
       if (navigator.canPop()) context.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.profileSaved)));
-    } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.profileSaveFailed('$error'))),
-      );
+    } on Object catch (error, stackTrace) {
+      // The raw error goes to the reporter, not the screen.
+      reportError(error, stackTrace, context: 'PersonalDetailsPage.save');
+      messenger.showSnackBar(SnackBar(content: Text(l10n.profileSaveFailed)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

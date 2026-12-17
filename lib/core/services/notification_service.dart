@@ -5,6 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../l10n/app_localizations.dart';
+import '../l10n/l10n_provider.dart';
+
 /// Local notifications for timer completion and background alerts (ADR-4).
 ///
 /// ADR-6: on web this is a safe no-op. The platform implementation also
@@ -78,9 +81,33 @@ class NoopNotificationService implements NotificationService {
   Future<void> cancelAll() async {}
 }
 
+/// The two Android channels. The ids are permanent: a user's own settings
+/// for a channel are stored under them. The English text is used only if the
+/// translations cannot be loaded.
+enum _TimerChannel {
+  complete(
+    'timer_complete',
+    'Timer finished',
+    'Shown when an interval timer finishes',
+  ),
+  boundaries(
+    'timer_boundaries',
+    'Timer phase changes',
+    'Shown when an interval timer changes phase',
+  );
+
+  const _TimerChannel(this.id, this.fallbackName, this.fallbackDescription);
+
+  final String id;
+  final String fallbackName;
+  final String fallbackDescription;
+}
+
 /// Platform implementation backed by `flutter_local_notifications`.
 class PlatformNotificationService implements NotificationService {
-  PlatformNotificationService() {
+  PlatformNotificationService({
+    required Future<AppLocalizations> Function() localizations,
+  }) : _localizations = localizations {
     _plugin = FlutterLocalNotificationsPlugin();
     _initialization = _initialize();
   }
@@ -89,6 +116,12 @@ class PlatformNotificationService implements NotificationService {
   /// boundary notifications from 10000, so this stays clear of them, and a
   /// reschedule replaces the pending one instead of stacking a second.
   static const int _completionNotificationId = 20000;
+
+  /// Read on each use, not held: the language can change while the app runs.
+  final Future<AppLocalizations> Function() _localizations;
+
+  /// The name each channel was last registered under by this instance.
+  final Map<_TimerChannel, String> _channelNames = <_TimerChannel, String>{};
 
   late final FlutterLocalNotificationsPlugin _plugin;
   late final Future<void> _initialization;
@@ -113,6 +146,58 @@ class PlatformNotificationService implements NotificationService {
       // not crash the timer. Permission and notifications simply stay off.
       _initialized = false;
     }
+  }
+
+  /// The Android channel to post on, named in the app's language.
+  ///
+  /// Android lists channels by name in its own settings, so an English name
+  /// showed up there for Arabic users. The channel is registered explicitly
+  /// rather than left to the notification: the plugin only creates a missing
+  /// channel and never renames one, so phones that already have the English
+  /// names would keep them. (Its `channelAction: update` is no substitute:
+  /// that skips creating a missing channel, and Android drops a notification
+  /// whose channel does not exist.)
+  Future<AndroidNotificationDetails> _channel(_TimerChannel channel) async {
+    String name = channel.fallbackName;
+    String description = channel.fallbackDescription;
+    try {
+      final AppLocalizations l10n = await _localizations();
+      (name, description) = switch (channel) {
+        _TimerChannel.complete => (
+            l10n.notificationChannelComplete,
+            l10n.notificationChannelCompleteDescription,
+          ),
+        _TimerChannel.boundaries => (
+            l10n.notificationChannelPhases,
+            l10n.notificationChannelPhasesDescription,
+          ),
+      };
+      // Once per name: a long timer schedules an alert for every phase, as
+      // the app is leaving the screen.
+      if (_channelNames[channel] != name) {
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()
+            ?.createNotificationChannel(
+              AndroidNotificationChannel(
+                channel.id,
+                name,
+                description: description,
+                importance: Importance.high,
+              ),
+            );
+        _channelNames[channel] = name;
+      }
+    } on Object {
+      // Only the name is at stake; the alert below still has to go out.
+    }
+    return AndroidNotificationDetails(
+      channel.id,
+      name,
+      channelDescription: description,
+      importance: Importance.high,
+      priority: Priority.high,
+    );
   }
 
   @override
@@ -171,21 +256,15 @@ class PlatformNotificationService implements NotificationService {
   }) async {
     await _initialization;
     if (kIsWeb || !_initialized) return;
-    const NotificationDetails details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'timer_complete',
-        'Timer completion',
-        channelDescription: 'Shown when an interval timer finishes',
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
+    final NotificationDetails details = NotificationDetails(
+      android: await _channel(_TimerChannel.complete),
       // Explicit `present*: true`: iOS otherwise only shows a local
       // notification while the app is backgrounded — silently swallowing it
       // if fired while the timer screen is still open, which given a rest
       // timer someone is actively watching is the common case, not the edge
       // case. Android has no equivalent foreground/background distinction
       // for a shown notification.
-      iOS: DarwinNotificationDetails(
+      iOS: const DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
@@ -207,18 +286,12 @@ class PlatformNotificationService implements NotificationService {
   }) async {
     await _initialization;
     if (kIsWeb || !_initialized) return;
-    const NotificationDetails details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'timer_boundaries',
-        'Timer phase changes',
-        channelDescription: 'Shown when an interval timer changes phase',
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
+    final NotificationDetails details = NotificationDetails(
+      android: await _channel(_TimerChannel.boundaries),
       // See the matching comment in `showCompletion` — without this, a
       // boundary notification that fires while the timer screen is still
       // open on iOS is silently dropped rather than shown.
-      iOS: DarwinNotificationDetails(
+      iOS: const DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
@@ -243,16 +316,10 @@ class PlatformNotificationService implements NotificationService {
     if (kIsWeb || !_initialized) return;
     // Same channel as `showCompletion`, so the user sees one "Timer
     // completion" switch in system settings rather than two.
-    const NotificationDetails details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        'timer_complete',
-        'Timer completion',
-        channelDescription: 'Shown when an interval timer finishes',
-        importance: Importance.high,
-        priority: Priority.high,
-      ),
+    final NotificationDetails details = NotificationDetails(
+      android: await _channel(_TimerChannel.complete),
       // See the matching comment in `showCompletion`.
-      iOS: DarwinNotificationDetails(
+      iOS: const DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
@@ -330,6 +397,9 @@ class PlatformNotificationService implements NotificationService {
 
 final Provider<NotificationService> notificationServiceProvider =
     Provider<NotificationService>(
-  (ref) =>
-      kIsWeb ? const NoopNotificationService() : PlatformNotificationService(),
+  (ref) => kIsWeb
+      ? const NoopNotificationService()
+      : PlatformNotificationService(
+          localizations: () => ref.read(appLocalizationsProvider.future),
+        ),
 );

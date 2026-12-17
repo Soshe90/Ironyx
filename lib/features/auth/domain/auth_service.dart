@@ -64,6 +64,10 @@ enum AuthFailureKind {
   /// in the user's input.
   offline,
 
+  /// The server was reached and answered with a fault (HTTP 5xx). Kept apart
+  /// from [offline]: "check your connection" is wrong advice for it.
+  serverUnavailable,
+
   /// This build has no Supabase credentials, so accounts are unavailable.
   notConfigured,
 

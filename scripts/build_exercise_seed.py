@@ -54,6 +54,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from exercise_text_en import check_slugs, edit_steps
+
 REPO = Path(__file__).resolve().parent.parent
 SEED = REPO / "assets/data/exercises_seed.json"
 IMAGE_ROOT = REPO / "assets/images/exercises"
@@ -692,14 +694,12 @@ ORIGINALS: list[Original] = [
             "Set a cable pulley at its lowest position with a single handle "
             "attached. Stand facing away from the machine, take the handle "
             "in one hand with the palm facing forward and step forward until "
-            "the cable pulls your arm slightly behind your body. This is the "
-            "starting position.",
+            "the cable pulls your arm slightly behind your body.",
             "Keeping your upper arm still and pointing down and slightly "
             "back, curl the handle towards your shoulder as you breathe out.",
             "Squeeze the biceps at the top, then lower the handle slowly "
             "until your arm is fully straight and the biceps is stretched.",
-            "Repeat for the prescribed number of repetitions, then switch "
-            "arms.",
+            "Finish your reps, then switch arms and do the same number.",
         ),
     ),
     Original(
@@ -721,13 +721,12 @@ ORIGINALS: list[Original] = [
         instructions=(
             "Hold a dumbbell in one hand and grasp a stable post with the "
             "other. Keep your feet close to the post and lean away from it, "
-            "letting the working arm hang down. This is the starting position.",
+            "letting the working arm hang down.",
             "Keep your body steady and your elbow slightly bent. Raise the "
             "dumbbell out to the side to about shoulder height as you breathe out.",
             "Pause briefly, then lower the dumbbell slowly back to the "
             "starting position.",
-            "Repeat for the prescribed number of repetitions, then switch "
-            "sides.",
+            "Finish your reps, then switch sides and do the same number.",
         ),
     ),
     Original(
@@ -745,13 +744,48 @@ ORIGINALS: list[Original] = [
         instructions=(
             "Place a resistance band just above your knees and sit on the "
             "edge of a bench with your feet flat on the floor, about hip "
-            "width apart. Lean your torso slightly forward. This is the "
-            "starting position.",
+            "width apart. Lean your torso slightly forward.",
             "Keeping your feet in place, push your knees out against the "
             "band as far as you can as you breathe out.",
             "Hold the outside position for a moment, then let your knees "
             "come back in slowly, keeping tension on the band.",
-            "Repeat for the prescribed number of repetitions.",
+            "If the band feels easy, use a stronger one or hold for two "
+            "seconds with your knees out.",
+        ),
+    ),
+    # Owner's request, 2026-12-02. Kept apart from Hack Squat rather than
+    # as an alias: one leg moves far less weight, so sharing a row would
+    # wreck the two-leg PRs and estimated 1RM trend.
+    Original(
+        name="Single-Leg Hack Squat",
+        pattern="kneeDominant",
+        category="strength",
+        difficulty="intermediate",
+        force="push",
+        mechanic="compound",
+        equipment="machine",
+        primary=("legs",),
+        secondary=("glutes", "calves"),
+        aliases=("One-Leg Hack Squat", "Unilateral Hack Squat"),
+        is_unilateral=True,
+        # Owner's ChatGPT image, supplied 2026-12-02.
+        image_stem="single-leg-hack-squat",
+        instructions=(
+            "Set up in the hack squat machine with your back flat against "
+            "the pad and your shoulders under the shoulder pads. Place one "
+            "foot in the middle of the platform and lift the other foot off "
+            "it, keeping it out of the way.",
+            "Release the safety handles and straighten the working leg "
+            "without locking the knee. Use a much lighter load than you "
+            "would on two legs.",
+            "Breathe in and lower yourself slowly by bending the knee, with "
+            "your back and hips on the pad, until your thigh is about "
+            "parallel to the platform or as deep as you can control. Keep "
+            "the knee in line with your toes.",
+            "Press up through the middle of the foot, keeping the heel "
+            "down, to straighten the leg as you breathe out.",
+            "When the set is done, lock the safety handles, then switch legs "
+            "and do the same number of repetitions with the other leg.",
         ),
     ),
 ]
@@ -986,9 +1020,11 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
                 "equipment": [{"equipmentId": equipment_id, "isRequired": True}],
                 # Upstream has the odd empty step (the Clean's second), which
                 # the detail sheet would draw as a blank numbered line.
-                "instructions": [
-                    step for step in source.get("instructions", []) if step.strip()
-                ],
+                # Reworded on the way in: see exercise_text_en.py.
+                "instructions": edit_steps(
+                    slugify(display),
+                    [s for s in source.get("instructions", []) if s.strip()],
+                ),
                 "aliases": aliases,
                 "media": media,
                 "tags": [],
@@ -1086,6 +1122,7 @@ def build(dry_run: bool, reuse_images: bool = False) -> tuple[dict, list[str]]:
                 )
 
     slugs = [e["slug"] for e in exercises]
+    check_slugs(set(slugs))
     duplicate_slugs = {s for s in slugs if slugs.count(s) > 1}
     if duplicate_slugs:
         raise SystemExit(f"slug collision (slug is UNIQUE): {sorted(duplicate_slugs)}")

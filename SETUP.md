@@ -5,7 +5,9 @@ How to get from `git clone` to a running, testable, releasable Liftanium.
 `android/`, `ios/` and `web/` folders are now committed, so that is over.)
 
 Last verified end to end on Windows 11 with **Flutter 3.47.5 / Dart 3.13.4
-(stable)** on 2026-09-20. Re-checked on 2026-12-01 on `fix/release-walk-2026-12-01`
+(stable)** on 2026-09-20. Re-checked on 2026-12-17 on `fix/release-walk-2026-12-01`
+(same four results, 1,323 passed, 2 skipped, after the wording fixes, the weekly goal and the release-review fixes), on 2026-12-02 on the same branch
+(same four results, 1,284 passed, 2 skipped, after adding the Single-Leg Hack Squat), on 2026-12-01 on the same branch
 (same four results, 1,283 passed, 2 skipped), on 2026-11-30 on `chore/skills-security-release-2026-11-30`
 (version 1.0.9+10; same four results, 1,272 passed, 2 skipped), earlier
 that day on `progress/review-2026-11-30` (same counts), on 2026-11-15 on `brand/liftanium-icon-2026-11-15`

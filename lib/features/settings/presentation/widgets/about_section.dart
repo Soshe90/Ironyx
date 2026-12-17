@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/config/support_links.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/services/data_export_service.dart' show kAppVersion;
 
-/// Version, open-source licenses, and exercise-data attribution.
+/// Version, privacy policy, support contact, open-source licenses, and
+/// exercise-data attribution.
 ///
 /// The exercise catalogue (free-exercise-db, public domain) owes no
 /// attribution under its licence — see `ASSETS-LICENSE.md` — but crediting
@@ -31,6 +34,27 @@ class AboutSection extends StatelessWidget {
           trailing: Text(
             kAppVersion,
             style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: Text(l10n.settingsPrivacyPolicyTitle),
+          subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
+          onTap: () => _open(
+            context,
+            SupportLinks.privacyPolicy,
+            failure: l10n.settingsExerciseCreditsOpenFailed,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.mail_outline),
+          title: Text(l10n.settingsContactTitle),
+          // The address itself: still usable with no mail app installed.
+          subtitle: const Text(SupportLinks.email),
+          onTap: () => _open(
+            context,
+            SupportLinks.mailto(appVersion: kAppVersion),
+            failure: l10n.settingsContactOpenFailed(SupportLinks.email),
           ),
         ),
         ListTile(
@@ -62,7 +86,11 @@ class AboutSection extends StatelessWidget {
         content: Text(l10n.settingsExerciseCreditsBody),
         actions: <Widget>[
           TextButton(
-            onPressed: () => _openSource(context),
+            onPressed: () => _open(
+              context,
+              Uri.parse('https://github.com/yuhonas/free-exercise-db'),
+              failure: l10n.settingsExerciseCreditsOpenFailed,
+            ),
             child: Text(l10n.settingsExerciseCreditsViewSource),
           ),
           FilledButton(
@@ -74,15 +102,22 @@ class AboutSection extends StatelessWidget {
     );
   }
 
-  Future<void> _openSource(BuildContext context) async {
-    final AppLocalizations l10n = context.l10n;
-    final bool launched = await launchUrl(
-      Uri.parse('https://github.com/yuhonas/free-exercise-db'),
-      mode: LaunchMode.externalApplication,
-    );
+  /// Opens [uri] outside the app, or says [failure] when nothing can.
+  Future<void> _open(
+    BuildContext context,
+    Uri uri, {
+    required String failure,
+  }) async {
+    bool launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // Some platforms throw instead of returning false, for example for a
+      // mail link with no mail app.
+    }
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsExerciseCreditsOpenFailed)),
+        SnackBar(content: Text(failure)),
       );
     }
   }

@@ -198,7 +198,7 @@ Future<ConsistencySummary> consistencySummary(
       ref.watch(workoutFrequencySeriesProvider(range).future);
   final Future<List<WorkoutFrequency>> historyFuture =
       ref.watch(allTimeWorkoutFrequencyProvider.future);
-  // Watched, not read once: a target changed in Settings used to leave
+  // Watched, not read once: a target changed on Home used to leave
   // adherence measured against the old one until the app restarted.
   final Future<Profile?> profileFuture =
       ref.watch(progressProfileProvider.future);
@@ -214,7 +214,7 @@ Future<ConsistencySummary> consistencySummary(
     history: history,
     now: now,
     targetSessionsPerWeek:
-        profile?.weeklySessionTarget ?? defaultWeeklySessionTarget,
+        effectiveWeeklySessionTarget(profile?.weeklySessionTarget),
     weekStart: weekStart,
     utcOffset: utcOffset,
     rangeStart: rangeStart,

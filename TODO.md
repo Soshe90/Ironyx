@@ -10,6 +10,263 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Fixes from the release-readiness review, version 1.0.10+11, 2026-12-17.**
+Same branch, uncommitted when written. **No bundle has been built.**
+
+- **Privacy policy and contact** rows in Settings → About
+  (`core/config/support_links.dart`). Play asks for the policy in the app as
+  well as in the console. The address is shown, so it works with no mail app.
+- **A server fault (HTTP 5xx) has its own message** in sign-in, account
+  deletion and backup (`serverUnavailable`). Before, a token refresh the
+  server failed read "Sign in first" in backup and "check your connection" in
+  sign-in. The last-backup line now says what is wrong while it retries; it
+  said "Checking…" for over a minute on the phone.
+- **Version** 1.0.9+10 -> 1.0.10+11 (`pubspec.yaml`, `kAppVersion`), and
+  `CHANGELOG.md`, with release notes in both languages. A test fails if the
+  version being built has no entry.
+- **1.0.9+10 archived** in `ironyx-releases/1.0.9+10` (bundle, checksum,
+  symbols); it was only under `build/`.
+- **Checked:** gates clean; `flutter test` 1,323 passed, 2 skipped; the real
+  backup and auth services against a local server answering 526 and 500.
+- **Seen on a phone the same day** (owner's SM-N970F, debug build 1.0.10,
+  Arabic, light; evidence in `ironyx-phone-audit/2026-12-17-release-fixes`,
+  01 to 06): version 1.0.10, the policy and contact rows with nothing cut
+  off; the policy row opened the hosted page's address in Chrome; the
+  last-backup line read normally. Data unchanged.
+- **Not checked:** tapping "Contact us" (it opens a mail draft; the phone
+  lists Gmail and Outlook for it), a real Supabase outage, English or dark.
+  The Arabic is ours.
+- **Left as it is:** no crash reporting (decision D2, the owner's); CI builds
+  with Flutter 3.47.9 and this machine has 3.47.5; the lift chart's arrow
+  follows the trend over the range, so it can point up beside a lower latest
+  value.
+
+**Release-readiness review, 2026-12-17: No-Go for production yet.** Review
+only, no code changed. Blockers, in order:
+
+1. *(Fixed the same day, entry above.)* No privacy policy link inside the app (Play's User Data policy asks for
+   one in the app as well as in the console), and no support contact.
+2. C4 is still open: sign-up, reset, restore and account deletion have not
+   been run end to end against the live server.
+3. The owner's phone still has 1.0.8 (9) from Play, though 1.0.9 (10) was
+   uploaded on 2026-12-01. Check in Play Console that it is rolled out.
+4. Everything since PR #19 is unreleased, most of it uncommitted, and still
+   numbered 1.0.9+10 (now 1.0.10+11). It needs a commit, CI, a new version and a closed-test
+   run. The live policy pages keep the old menu path until `main` has it.
+5. `assets/branding/store-screenshots`: the welcome picture says "Ironyx",
+   and the others show the October screens. No Arabic set.
+
+Also found: 1.0.9+10's bundle and symbols exist only under `build/`, which
+`flutter clean` deletes; no git tags; no crash reporting, and uncaught Dart
+errors are marked handled, so Android vitals will not show them; a server
+fault during backup reads as "Sign in first" (`AuthException` maps to
+`notSignedIn`); a first production release cannot be staged.
+
+- **Seen on the phone** (debug build of today's work, Arabic, light; evidence
+  in `ironyx-phone-audit/2026-12-17-release-review`): the trend icon on a
+  strength gain now slopes up, "40" is clear of the dot, and the credits row
+  has its new wording.
+- **Not checked:** Play Console, the Supabase dashboard, airplane mode, a
+  release build of this code.
+
+**Trend icons no longer flip in Arabic; chart labels clear of the dots,
+2026-12-17.** Same branch, uncommitted when written. **Not in the 1.0.9+10
+bundle.** Both were noticed on the phone the same day.
+
+- Material flips `show_chart` and the `trending_*` icons in a right-to-left
+  locale, but the app's charts run left to right in Arabic, so the icon on a
+  strength gain sloped down and the one on a drop sloped up.
+  `trendIconDirection` (`core/widgets/trend_icons.dart`) keeps them still in
+  the five widgets that draw an icon given to them; other icons still flip.
+- The first point of a line sits on the plot's edge, and in Arabic the axis
+  labels end there too, so a record's dot covered "40". Value labels now end
+  7 dp before the plot, on the line and the bar charts.
+- **Checked:** gates clean; `flutter test` 1,315 passed, 2 skipped; new tests in
+  `trend_icons_test.dart` (the label one seen failing without the gap); the
+  Progress page looked at in rendered pictures, English and Arabic.
+- **Not checked:** on a phone.
+
+**The goal and the new wording seen on the owner's phone, 2026-12-17**
+(Samsung SM-N970F, debug build of the uncommitted work installed with
+`install -r`, Arabic, light, the owner's own data; evidence in
+`ironyx-phone-audit/2026-12-17-goal-and-wording`, 01 to 18; those pictures
+show the owner's email and personal details, so keep them out of the repo).
+
+- **Seen and right:** the goal with its pencil on Home, its own labelled
+  button in the accessibility tree; the sheet with seven choices and 3
+  selected, closed with Back and nothing changed; "التدريب" and "جلسة" on
+  Home, the Training tab and Progress; "أقصى وزن تقديري" on the lift chart;
+  the consistency explainer; Push Press with its five new steps (seed 28 ran
+  on real data); the welcome screen, personal details and its weight note,
+  the backup card, the storage note and the exercise credits. No clipped
+  text.
+- **Changed after looking:** "مُتاحة للملكية العامة" in the credits row is now
+  "ضمن الملكية العامة". Not reinstalled, so not seen.
+- **Noticed (both fixed the same day, entry above):** in Arabic the chart icons mirror, so the one
+  beside "رسوم بيانية تُظهر تقدّمك" and the one on a strength gain slope
+  down; a chart's first dot can cover the axis label beside it ("40").
+- **Noticed, the server:** sign-in refresh failed with error 526 (the
+  server's certificate, as Cloudflare reports it) from 09:51 to about 09:55.
+  Settings said "checking" for over a minute, then recovered.
+- **Data changed during the pass, not by it:** Settings showed a cloud
+  backup stamped 09:54, made elsewhere (every touch this phone logged that
+  minute was the check's own scrolls and taps, and its server requests were
+  failing). At 09:56:28 to 09:56:46 five touches by hand were logged, and
+  Home then showed newer workouts: the owner's own restore (confirmed).
+- **Not checked:** choosing a goal on the phone (it would change the owner's
+  data), English, dark mode, TalkBack, the import dialogs, a notification
+  with the renamed channels.
+
+**The weekly session goal can be changed, 2026-12-17.** Same branch,
+uncommitted when written. **Not in the 1.0.9+10 bundle.** The goal has been
+stored since schema 9 and both Home and Progress read it, but no screen ever
+set it (checked in the git history: never built, not removed), so it was 3
+for everyone. Tapping the goal on Home's "This week" card now opens a sheet
+with 1 to 7 sessions (`showSessionGoalSheet`). It is on Home, not in
+Settings, because that is where the number is. Home and the adherence figure
+follow at once; past weeks are measured against the new goal too, and the
+sheet says so (no history of old goals is kept). There is no separate
+"default" choice: 3 is one of the seven.
+
+- **Also fixed:** a stored goal outside 1 to 7 (only an imported backup can
+  hold one) was clamped on Home but not on Progress, where 0 made every week
+  a hit. Both use `effectiveWeeklySessionTarget` now.
+- **Checked:** gates clean; `flutter test` 1,310 passed, 2 skipped. New tests:
+  saved and shown at once, personal details untouched, dismissing, a failed
+  save, the 48 dp target and its own screen-reader button, Arabic on a
+  sideways phone, the bounds. Both languages' layout looked at in rendered
+  test pictures (light English, dark Arabic; the test font has no Arabic
+  letters).
+- **Not checked:** on a phone, or with TalkBack. The Arabic is ours.
+
+**Every wording finding fixed, 2026-12-17.** Same branch
+`fix/release-walk-2026-12-01`, uncommitted when written. **Not in the
+1.0.9+10 bundle.** The owner asked for a review of all the app's text, then
+"fix everything".
+
+1. **Lines that were not true.** The XLSX import said every file "looks
+   like it uses pounds" before opening it; it now asks and recommends
+   neither unit. The welcome screen promised a rest timer with sound in the
+   background: that is the Timer tab, and the line now describes it (the
+   rest countdown inside a workout is a silent 60 seconds; **behaviour
+   unchanged**). Three lines said an account keeps your details; it only
+   allows an online backup. Personal details no longer claim to tailor the
+   program. The exercise credit names the app's own exercises. "Training
+   consistency is slipping" is now "You're training less than once a week",
+   which is what the rule measures (its average is rounded down, so it
+   cannot print 1.0). "X has been neglected" is now "X: far less volume than
+   before". The consistency explainer said the weekly target comes from your
+   profile; it points to Home's goal instead.
+2. **Developer text off the screen:** the SQL instruction, the raw route
+   and the raw profile-save error (that one now goes to `reportError`).
+3. **Paths and counts:** "Data management" is "Settings → Data"; the import
+   previews no longer say "1 workouts"; load errors all say "Couldn't";
+   "Temporary, while the app is in testing" is gone from the backup card
+   (ADR-8 still calls the feature a temporary exception).
+4. **Arabic:** the program-import error gave Arabic column names the
+   importer refuses; two ungrammatical sentences; est. 1RM is "أقصى وزن
+   تقديري" in short labels; a workout is "جلسة" wherever it could be read
+   as an exercise, and the tab is "التدريب"; the explainers that still read
+   as translations.
+5. **Android notification channels** are named in the app's language, and
+   phones that already have the English names get renamed at the next timer
+   alert. `channelAction: update` was not used: in plugin 17.2.4 it skips
+   creating a missing channel, which would drop the alert.
+6. **English exercise steps** (seed 27 -> 28, text only, every id kept):
+   558 steps edited through the new `scripts/exercise_text_en.py`, which the
+   seed builder imports. The stock closers became the cue the Arabic step
+   already had; the squat and lunge steps follow the owner's 2026-11-30
+   knees rule, and the Arabic barbell lunge and dumbbell rear lunge, missed
+   then, do too. Push Press, Side Plank and One-Arm Kettlebell Swings had no
+   steps; ours are in both languages.
+7. **Privacy policy, deletion page, store listing:** menu paths, the Arabic
+   confirmation word, the Arabic backup button's name, and the rest-timer
+   claim.
+
+- **Checked:** gates clean; `flutter test` 1,303 passed, 2 skipped; licence
+  check 339 exercises, 678 images; `check_ar.py --arb` OK; the seed diff is
+  step text and the version only. New tests: the English step text, the
+  column names in the import error, no SQL on screen, "Est." on both short
+  1RM labels, plurals, the unit question, the channel names (and that a
+  failure to name one never drops the alert), a failed profile save, an
+  unknown route, no empty "Instructions" heading.
+- **Not checked:** nothing seen on a phone, in either language or theme.
+  The new Arabic and the three new exercises' steps are ours, from general
+  coaching knowledge with no source, and no native speaker or coach has
+  read them. The English steps are edited, not rewritten: wordy passages
+  from the source remain. Play Console may still hold the old listing text.
+- **Was open here:** the weekly session goal was always 3, with no screen to
+  set it. Built the same day; see the entry above.
+
+**Single-Leg Hack Squat pictures, 2026-12-02.** Same branch. **Not in
+the 1.0.9+10 bundle.** The owner supplied a ChatGPT infographic (two
+frames, start and bottom, with a title, captions, muscle callouts, a
+green arrow, form cues and a legend). Kept unmodified as
+`docs/asset-sources/single-leg-hack-squat.png` (SHA-256 and the tool, by
+the owner's statement since the pasted copy has no metadata, in
+`ASSETS-LICENSE.md`). `scripts/prepare_owner_images.py` gains what this
+kind of image needs: per-frame crops, erasing by measured shape, erasing
+the arrow by colour, refilling the two callouts that sat on the machine
+rails along the rails (plain inpainting left the rails ending in a square
+smudge), and padding with the frame's smoothed edge colour (repeating the
+edge pixels drew streaks). The six existing pictures come out byte for
+byte the same. The colour shading on the muscles stays, as on the other
+originals. Step 4 now says to press through the middle of the foot with
+the heel down, matching the picture's cue (owner's choice; English and
+Arabic). Seed 26 -> 27; the test of the originals' pictures now covers it.
+
+- **Checked:** gates clean; `flutter test` 1,284 passed, 2 skipped;
+  licence check 339 exercises, 678 images; `check_ar.py` OK. Both frames
+  looked at at the size and 16:9 crop the app uses: no text, callout or
+  arrow left; head and feet inside the box.
+- **Seen on a phone the same day** (owner's Samsung SM-N970F, debug copy
+  of 6bad95c installed with `install -r`, Arabic, light, the owner's own
+  data; same evidence folder, 05 to 10): seed 27 ran on real data; the
+  Library row shows the picture as its thumbnail; the sheet shows the
+  start and the end picture, whole figure inside the box, no text left,
+  announced as "وضعية البداية" and "وضعية النهاية"; step 4 reads the new
+  mid-foot cue. Read only: nothing logged or changed.
+- **Not checked:** English and dark mode on the phone, the zoomed
+  picture view. The shoes carry a brand
+  logo as the tool drew them; left as is (owner's decision, 2026-12-02). The muscle shading marks the
+  glutes as primary, where the catalogue has them secondary (the legend
+  that said so is cropped out). ChatGPT's terms remain open, as for the
+  other originals.
+
+**Single-Leg Hack Squat added, 2026-12-02.** Owner's request; same
+branch `fix/release-walk-2026-12-01`. **Not in the 1.0.9+10 bundle.**
+free-exercise-db has no single-leg hack squat, so it is the fourth
+exercise written for the app (`ORIGINALS` in the seed builder): machine,
+knee-dominant, legs primary, glutes and calves secondary, one-sided, five
+steps of our own English and Arabic ("سكوات هاك بساق واحدة"), aliases
+"One-Leg Hack Squat" and "Unilateral Hack Squat". **No pictures** at
+first: it showed the no-picture fallback. (Pictures added later the same
+day, seed 27; see the entry above.) It is a separate exercise, not an
+alias of Hack Squat, because one leg moves far less weight and sharing a
+row would drag down the two-leg PRs and 1RM trend. Seed 25 -> 26, ex_349,
+every existing id kept (builder run with `--reuse-images`; the seed diff
+is the one new entry and the version).
+
+- **Checked:** gates clean; `flutter test` 1,284 passed, 2 skipped; a new
+  catalogue test: the name and both aliases resolve to the new exercise,
+  "Hack Squat" still resolves to the two-leg one, it is one-sided, and
+  Library search for "hack squat" finds both. Licence check: 339
+  exercises, 676 images. `check_ar.py` flags the slug list of
+  `exercise_instructions_ar_10.dart` against HEAD, which is the intended
+  addition; the test comparing the Arabic files with the seed passes.
+- **Seen on a phone the same day** (owner's Samsung SM-N970F, debug copy
+  of 54d26dd installed over the old one with `install -r`, Arabic, light,
+  the owner's own data; evidence in
+  `ironyx-phone-audit/2026-12-02-single-leg-hack-squat`, 01 to 04): seed
+  26 ran on real data; Library search "hack" shows three exercises, the
+  new "سكوات هاك بساق واحدة" with the machine placeholder; its sheet shows
+  the legs, glutes/calves and machine tags, knee-dominant, and all five
+  Arabic steps without clipping. Read only: nothing logged or changed.
+- **Not checked:** English on the phone, logging a set on it; the Arabic
+  has not been read by a native speaker. The last step's cue (lock the safety handles before
+  switching legs) and "use a much lighter load" are our own coaching
+  advice, not from a source.
+
 **Fixes from the release walk, 2026-12-01.** Branch
 `fix/release-walk-2026-12-01`, on top of the docs for the 1.0.9 upload.
 The owner said "fix all one by one" for the five things the walk found

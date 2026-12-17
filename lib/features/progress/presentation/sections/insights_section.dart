@@ -180,7 +180,11 @@ class _InsightTile extends StatelessWidget {
       InsightKind.consistencySlipping => (
           headline: l10n.progressInsightConsistencyHeadline,
           figure: l10n.progressInsightConsistencyFigure(
-            UnitFormatters.oneDecimal(insight.averageSessionsPerWeek!),
+            // Rounded down: the headline says "less than once a week", and
+            // 0.96 printed as "1.0" would contradict it.
+            UnitFormatters.oneDecimal(
+              (insight.averageSessionsPerWeek! * 10).floorToDouble() / 10,
+            ),
           ),
         ),
       InsightKind.volumeTrendingDown => (

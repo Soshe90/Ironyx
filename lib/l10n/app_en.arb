@@ -37,7 +37,7 @@
   "errorTryAgain": "Try again",
   "errorUncaught": "Something went wrong. Please restart the app.",
   "metricNoDataYet": "No data yet",
-  "metricCouldNotLoad": "Could not load",
+  "metricCouldNotLoad": "Couldn't load",
   "filterAll": "All",
   "prBadge": "PR",
   "@prBadge": {
@@ -67,14 +67,24 @@
   "settingsDataTitle": "Data",
   "settingsDataSubtitle": "Liftanium stores everything on this device",
   "settingsStorageNote": "Your training data stays on this device. It leaves only when you export it or back it up to your account yourself.",
+  "errorServerUnavailable": "The server isn't responding right now. Your data on this device is safe. Try again in a few minutes.",
+  "settingsPrivacyPolicyTitle": "Privacy policy",
+  "settingsPrivacyPolicySubtitle": "What is stored, where, and how to delete it",
+  "settingsContactTitle": "Contact us",
+  "settingsContactOpenFailed": "Couldn't open a mail app. Write to {email}",
+  "@settingsContactOpenFailed": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
   "settingsVersionTitle": "Version",
   "settingsAboutTitle": "About",
   "settingsAboutSubtitle": "Version, licenses, and where the exercise data comes from",
   "settingsExerciseCreditsTitle": "Exercise data & photos",
-  "settingsExerciseCreditsSubtitle": "From free-exercise-db, dedicated to the public domain",
-  "settingsExerciseCreditsBody": "Every exercise's name, instructions, and photo in this app comes from free-exercise-db, a public-domain (Unlicense) exercise database. No attribution is legally required, but it's credited here anyway.",
+  "settingsExerciseCreditsSubtitle": "Mostly from free-exercise-db, dedicated to the public domain",
+  "settingsExerciseCreditsBody": "Most exercises, with their photos and original instructions, come from free-exercise-db, a public-domain (Unlicense) exercise database. We have edited many of the instructions, and a few exercises and their pictures were made for Liftanium. The license doesn't require credit, but we give it here.",
   "settingsExerciseCreditsViewSource": "View source on GitHub",
-  "settingsExerciseCreditsOpenFailed": "Could not open the link",
+  "settingsExerciseCreditsOpenFailed": "Couldn't open the link",
   "settingsLicensesTitle": "Open-source licenses",
   "settingsLicensesSubtitle": "Third-party software used to build Liftanium",
 
@@ -93,7 +103,7 @@
 
   "backupErrorNotSignedIn": "Sign in first — a backup is stored with your account.",
   "backupErrorNotConfigured": "Backup isn't available in this build.",
-  "backupErrorNotProvisioned": "Backup isn't set up on the server yet. Run the SQL in docs/cloud_backup_setup.sql against your Supabase project.",
+  "backupErrorNotProvisioned": "Backup isn't available on the server right now. Your data on this device is not affected. Try again later.",
   "backupErrorNoBackupYet": "There's no backup stored for this account yet.",
   "backupErrorOffline": "Couldn't reach the server. Check your connection and try again.",
   "backupErrorCorrupt": "That backup couldn't be read. It may have been made by a newer version of the app.",
@@ -103,7 +113,7 @@
   "backupErrorUnknown": "Something went wrong. Try again.",
 
   "backupSectionTitle": "Account backup",
-  "backupSectionSubtitle": "Temporary, while the app is in testing — one backup per account, replaced each time you back up",
+  "backupSectionSubtitle": "One backup per account. Each new backup replaces the last one.",
   "backupSignInTitle": "Sign in to back up",
   "backupSignInSubtitle": "A backup is stored with your account, so you can reinstall the app and sign in to get your data back.",
   "backupLastBackup": "Last backup",
@@ -140,7 +150,7 @@
       "backup": { "type": "String" }
     }
   },
-  "backupRestoreConfirmBody": "Everything currently on this device — workouts, programs, templates, body metrics — is replaced by your backup.\n\nA snapshot of the current data is saved first, so you can undo this from Data management.",
+  "backupRestoreConfirmBody": "Everything currently on this device — workouts, programs, templates, body metrics — is replaced by your backup.\n\nA snapshot of the current data is saved first, so you can undo this from Settings → Data.",
   "backupRestoreAction": "Restore",
   "backupRestoring": "Restoring…",
   "backupRestored": "Restored from your account",
@@ -149,12 +159,7 @@
 
   "navTracker": "Workouts",
   "routeNotFoundTitle": "Not found",
-  "routeNotFoundBody": "No route for {uri}",
-  "@routeNotFoundBody": {
-    "placeholders": {
-      "uri": { "type": "String" }
-    }
-  },
+  "routeNotFoundBody": "This page doesn't exist.",
 
   "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
   "@dayCount": {
@@ -182,10 +187,10 @@
   "@trackerMonthSummary": {"description": "Beside a month heading in history: workout count and total volume.", "placeholders": {"workouts": {"type": "String"}, "volume": {"type": "String"}}},
   "trackerNoWorkouts": "No workouts yet",
   "trackerNoWorkoutsMessage": "Finish a workout and it will show up here, with your volume and any personal records.",
-  "trackerHistoryLoadFailed": "Failed to load history",
+  "trackerHistoryLoadFailed": "Couldn't load history",
   "trackerHistoryLoading": "Loading history",
   "@trackerHistoryLoading": {"description": "Spoken for the placeholder rows shown while the Workouts history loads."},
-  "trackerProgramsLoadFailed": "Failed to load programs",
+  "trackerProgramsLoadFailed": "Couldn't load programs",
   "trackerDayWorkoutsTitle": "Workouts on {date}",
   "trackerSetCount": "{count, plural, =1{1 set} other{{count} sets}}",
   "trackerWorkoutSemanticSets": "Workout on {date}, {sets}",
@@ -251,7 +256,7 @@
   "workoutDeleteTooltip": "Delete workout",
   "workoutNotFound": "Workout not found",
   "workoutNotFoundMessage": "It may have already been deleted.",
-  "workoutLoadFailed": "Failed to load workout",
+  "workoutLoadFailed": "Couldn't load workout",
   "workoutDeleteConfirmTitle": "Delete workout?",
   "workoutDeleteConfirmBody": "This cannot be undone.",
   "workoutDateTime": "{date} · {time}",
@@ -323,7 +328,7 @@
   "dataImportTitle": "Import data",
   "dataImportSubtitle": "Restore from a backup file",
   "dataImportPickerTitle": "Choose a Liftanium backup",
-  "dataImportUnreadable": "Could not read the selected file.",
+  "dataImportUnreadable": "Couldn't read the selected file.",
   "dataImportTooLarge": "This file is too large to be a backup (over {max} MB).",
   "@dataImportTooLarge": {"description": "Shown when the file picked for import is over the size limit.", "placeholders": {"max": {"type": "int"}}},
   "dataImportBackupTitle": "Import backup",
@@ -333,7 +338,7 @@
   "dataImportModeMerge": "Merge",
   "dataImportModeMergeSubtitle": "Keep existing data, add this on top",
   "dataImportModeReplace": "Replace",
-  "dataImportModeReplaceSubtitle": "Erase everything currently on this device first",
+  "dataImportModeReplaceSubtitle": "Replace your current data with the backup. The exercise library stays.",
   "dataImportComplete": "Import complete",
   "dataImportFailed": "Couldn't complete the import. Nothing on this device was changed — try again.",
   "dataImportNotAnExport": "This file isn't a Liftanium backup.",
@@ -384,7 +389,7 @@
   "programImportTooLarge": "This file is too large to be a program sheet (over 1 MB).",
   "programImportDone": "Programs imported.",
   "programImportConfirmTitle": "Import programs?",
-  "programImportSummary": "{programs} programs \u00b7 {days} days \u00b7 {exercises} exercises",
+  "programImportSummary": "{programs, plural, =1{1 program} other{{programs} programs}} · {days, plural, =1{1 day} other{{days} days}} · {exercises, plural, =1{1 exercise} other{{exercises} exercises}}",
   "@programImportSummary": {
     "placeholders": {
       "programs": { "type": "int" },
@@ -417,7 +422,7 @@
   "programImportApplyFailed": "Couldn't save the imported programs. Nothing was written — try again.",
   "dataAllDeleted": "All data deleted",
   "dataDeleteAllConfirmTitle": "Delete all data?",
-  "dataDeleteAllConfirmBody": "This permanently deletes every workout, timer session, program, template, body-metrics entry and exercise of your own, an open workout, and the automatic copies kept for Restore snapshot (built-in programs will be restored). The exercise library is kept. This cannot be undone.",
+  "dataDeleteAllConfirmBody": "This permanently deletes all your workouts, timer sessions, programs, templates, body metrics and the exercises you added, along with any open workout and the automatic copies saved before an import or restore. The exercise library is kept, and the built-in programs are restored. This cannot be undone.",
   "dataDeleteConfirmWord": "DELETE",
   "@dataDeleteConfirmWord": {
     "description": "The word the user must type to unlock the delete-all button. Translate it: it is compared against what they type, so it has to be a word they can enter on their own keyboard."
@@ -437,11 +442,36 @@
   "@dataDeleteExportFirst": {"description": "Button in the delete-all dialog: export a backup instead of deleting now."},
   "dataDeleteAllTitle": "Delete all data",
   "dataDeleteAllSubtitle": "Workouts, timers, programs, templates, body metrics",
-  "dataTableWorkouts": "workouts",
-  "dataTableWorkoutSets": "workout sets",
-  "dataTableTimerSessions": "timer sessions",
-  "dataTableBodyMetrics": "body metrics",
-  "dataTableTemplates": "templates",
+  "dataTableWorkouts": "{count, plural, =1{1 workout} other{{count} workouts}}",
+  "@dataTableWorkouts": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableWorkoutSets": "{count, plural, =1{1 workout set} other{{count} workout sets}}",
+  "@dataTableWorkoutSets": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableTimerSessions": "{count, plural, =1{1 timer session} other{{count} timer sessions}}",
+  "@dataTableTimerSessions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableBodyMetrics": "{count, plural, =1{1 body measurement} other{{count} body measurements}}",
+  "@dataTableBodyMetrics": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableTemplates": "{count, plural, =1{1 template} other{{count} templates}}",
+  "@dataTableTemplates": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
 
   "categoryStrength": "Strength",
   "categoryCardio": "Cardio",
@@ -569,25 +599,25 @@
   "@importXlsxTooLarge": {"description": "Snack bar when the chosen XLSX workout log is over the 10 MB import limit."},
   "importXlsxReadFailed": "Couldn't read this file. Make sure it's the .xlsx export from your training log.",
   "importXlsxApplyFailed": "Couldn't save the imported workouts. Nothing was written — try again.",
-  "importXlsxDone": "Imported {count} workouts.",
+  "importXlsxDone": "{count, plural, =1{Imported 1 workout.} other{Imported {count} workouts.}}",
   "@importXlsxDone": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "importXlsxDoneWithSkips": "Imported {count} workouts ({skipped} already in history skipped).",
+  "importXlsxDoneWithSkips": "{count, plural, =1{Imported 1 workout} other{Imported {count} workouts}} ({skipped} already in history skipped).",
   "@importXlsxDoneWithSkips": {
     "placeholders": {
       "count": { "type": "int" },
       "skipped": { "type": "int" }
     }
   },
-  "importXlsxUnitTitle": "What unit is the workbook using?",
-  "importXlsxUnitBody": "The imported values are converted to kilograms for storage. This workbook looks like it uses pounds (lb).",
+  "importXlsxUnitTitle": "Which unit does the file use?",
+  "importXlsxUnitBody": "Choose the unit the weights were logged in. The app stores them in kilograms.",
   "importXlsxUnitKg": "Kilograms",
-  "importXlsxUnitLb": "Pounds (recommended)",
+  "importXlsxUnitLb": "Pounds",
   "importXlsxConfirmTitle": "Import workout history?",
-  "importXlsxConfirmSummary": "{workouts} workouts · {sets} sets\n{firstDate} → {lastDate}\nWeights interpreted as {unit} and stored as kg.",
+  "importXlsxConfirmSummary": "{workouts, plural, =1{1 workout} other{{workouts} workouts}} · {sets, plural, =1{1 set} other{{sets} sets}}\n{firstDate} → {lastDate}\nWeights are read as {unit} and stored as kg.",
   "@importXlsxConfirmSummary": {
     "placeholders": {
       "workouts": { "type": "int" },
@@ -605,10 +635,10 @@
       "total": { "type": "int" }
     }
   },
-  "importXlsxUnknownExercises": "These exercises are not in the catalogue and will be added as custom exercises:",
+  "importXlsxUnknownExercises": "These exercises aren't in the library and will be added as your own:",
   "importXlsxConfirmAction": "Import",
 
-  "activeWorkoutMinimise": "Minimise workout",
+  "activeWorkoutMinimise": "Minimize workout",
   "activeWorkoutOptions": "Workout options",
   "activeWorkoutDiscardTooltip": "Discard workout",
   "activeWorkoutAddFirstExercise": "Add your first exercise",
@@ -650,6 +680,10 @@
     "description": "Title of the notification posted when the last phase of a timer ends while the app is in the background."
   },
   "timerCompletionNotificationBody": "Your session is finished.",
+  "notificationChannelComplete": "Timer finished",
+  "notificationChannelCompleteDescription": "Shown when an interval timer finishes",
+  "notificationChannelPhases": "Timer phase changes",
+  "notificationChannelPhasesDescription": "Shown when an interval timer changes phase",
   "timerEndTooltip": "End timer",
   "timerEndConfirmTitle": "End this timer?",
   "timerEndConfirmBody": "The time so far is saved, but this session can't be resumed.",
@@ -677,7 +711,7 @@
   "@timerPresetDeleted": {"description": "Snack bar after a saved timer preset is deleted, with Undo."},
   "@timerPresetNameLabel": {"description": "Label of the name field in the save-preset dialog."},
   "@timerPresetNameTitle": {"description": "Title of the dialog asking for a saved timer preset's name."},
-  "timerPresetsLoadFailed": "Unable to load saved presets",
+  "timerPresetsLoadFailed": "Couldn't load saved presets",
   "timerPresetSemantic": "Start {name}, {duration} total",
   "@timerPresetSemantic": {
     "placeholders": {
@@ -767,7 +801,7 @@
     }
   },
   "dashboardThisWeek": "This week",
-  "dashboardThisWeekLoadFailed": "Could not load this week",
+  "dashboardThisWeekLoadFailed": "Couldn't load this week",
   "dashboardThisWeekSemantic": "This week, {volume}, {sessions}",
   "@dashboardThisWeekSemantic": {
     "description": "Screen-reader label for the weekly summary card.",
@@ -777,7 +811,7 @@
     }
   },
   "dashboardThisWeekSemanticLoading": "This week, loading",
-  "dashboardThisWeekSemanticError": "This week, failed to load",
+  "dashboardThisWeekSemanticError": "This week, couldn't load",
   "dashboardNoRecentTraining": "{weeks, plural, =1{No training in the last week} other{No training in the last {weeks} weeks}}",
   "@dashboardNoRecentTraining": {
     "placeholders": {
@@ -789,6 +823,16 @@
   "@dashboardFirstWeek": {"description": "Heading of the dashboard's This week card for someone who has never finished a workout, above the session goal and the day strip."},
   "dashboardVolumeEyebrow": "VOLUME",
   "dashboardSessionGoal": "Weekly session goal",
+  "dashboardSessionGoalSemantic": "Weekly session goal, {completed} of {target}",
+  "@dashboardSessionGoalSemantic": {
+    "placeholders": {
+      "completed": { "type": "int" },
+      "target": { "type": "int" }
+    }
+  },
+  "dashboardSessionGoalChange": "Change goal",
+  "dashboardSessionGoalNote": "Adherence on Progress is measured against this goal, past weeks included.",
+  "dashboardSessionGoalSaveFailed": "Couldn't save your goal. Please try again.",
   "dashboardSessionGoalProgress": "{completed} / {target}",
   "@dashboardSessionGoalProgress": {
     "description": "Completed sessions versus the user's weekly target.",
@@ -845,7 +889,7 @@
       "title": { "type": "String" }
     }
   },
-  "dashboardRowSemanticError": "{title}, failed to load",
+  "dashboardRowSemanticError": "{title}, couldn't load",
   "@dashboardRowSemanticError": {
     "placeholders": {
       "title": { "type": "String" }
@@ -858,8 +902,8 @@
     "description": "Height unit suffix. Left Latin in every locale, matching the kg/lb abbreviations used throughout the app."
   },
 
-  "profileIntro": "To tailor your program and progress tracking, Liftanium uses a few personal details. They stay on this device.",
-  "profileLoadFailed": "Failed to load your details",
+  "profileIntro": "All of this is optional. Weight and height are used for your BMI, and weight for your relative strength. It stays on this device unless you export it or back it up.",
+  "profileLoadFailed": "Couldn't load your details",
   "profileName": "Name",
   "profileDateOfBirth": "Date of birth",
   "profileSex": "Sex",
@@ -876,12 +920,7 @@
   "profileSexFemale": "Female",
   "profileSexPreferNotToSay": "Prefer not to say",
   "profileSaved": "Personal details saved",
-  "profileSaveFailed": "Could not save your details: {error}",
-  "@profileSaveFailed": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
+  "profileSaveFailed": "Couldn't save your details. Please try again.",
   "profileEnterANumber": "Enter a number.",
   "profileEnterValueBetween": "Enter a value between {min} and {max}.",
   "@profileEnterValueBetween": {
@@ -890,16 +929,16 @@
       "max": { "type": "String", "example": "250" }
     }
   },
-  "profileBmiUnderweight": "The entered values show some degree of underweight. Please check your weight and height input data for errors and confirm.",
-  "profileBmiOverweight": "The entered values show some degree of overweight. Please check your weight and height input data for errors and confirm.",
+  "profileBmiUnderweight": "That weight looks low for your height. Check that both numbers are right.",
+  "profileBmiOverweight": "That weight looks high for your height. Check that both numbers are right.",
 
   "welcomeTagline": "Your training, tracked.",
   "welcomeFeatureLogTitle": "Log every set and rep",
-  "welcomeFeatureLogDetail": "Weight, reps and rest, recorded as you lift.",
+  "welcomeFeatureLogDetail": "Weight and reps, saved as you lift.",
   "welcomeFeatureProgramsTitle": "Follow or build programs",
   "welcomeFeatureProgramsDetail": "Start from a built-in split or write your own.",
-  "welcomeFeatureTimerTitle": "A rest timer that keeps time",
-  "welcomeFeatureTimerDetail": "Runs in the background, with sound and haptics.",
+  "welcomeFeatureTimerTitle": "Time your work and rest",
+  "welcomeFeatureTimerDetail": "Sound and vibration at every change, and alerts when the app is in the background.",
   "welcomeFeatureChartsTitle": "Charts that show progress",
   "welcomeFeatureChartsDetail": "Volume, estimated 1RM and body measurements.",
   "welcomeCreateAccount": "Create a free account",
@@ -907,10 +946,10 @@
   "welcomeContinueAsGuest": "Continue without an account",
   "welcomeGetStarted": "Get started",
   "welcomeDataNotice": "Your workouts stay on this device. Uninstalling deletes them — save a backup from Settings any time.",
-  "welcomeDataNoticeWithAccounts": "Your workouts stay on this device, account or not. Uninstalling deletes them — save a backup from Settings any time. A free account keeps your profile.",
+  "welcomeDataNoticeWithAccounts": "Your workouts stay on this device, account or not. Uninstalling deletes them — save a backup from Settings any time. With a free account you can also keep a backup online.",
 
   "authSignInTitle": "Sign in",
-  "authSignInIntro": "Your workouts stay on this device either way — an account just keeps your details with you.",
+  "authSignInIntro": "Sign in to back up your data online. Nothing is uploaded until you tap “Back up now”.",
   "authSignedIn": "Signed in",
   "authSignOut": "Sign out",
   "authSignedOut": "Signed out",
@@ -983,7 +1022,7 @@
   "accountSectionSubtitle": "Optional — your workouts are stored on this device either way",
   "accountUnavailableTitle": "Accounts unavailable",
   "accountUnavailableSubtitle": "This build has no sign-in configured.",
-  "accountSignInSubtitle": "Keep your details with your account",
+  "accountSignInSubtitle": "Sign in to back up your data online",
   "accountEmailNotConfirmedTitle": "Email not confirmed",
   "accountEmailNotConfirmedSubtitle": "Open the link we sent to finish setting up your account.",
   "accountPersonalDetailsTitle": "Personal details",
@@ -997,7 +1036,7 @@
   "accountDeleteTitle": "Delete account",
   "accountDeleteSubtitle": "Permanently removes your account and cloud backup",
   "accountDeleteConfirmTitle": "Delete your account?",
-  "accountDeleteConfirmBody": "This permanently deletes your account and cloud backup. Workouts stored on this device stay here until you remove them from Data management. This cannot be undone.",
+  "accountDeleteConfirmBody": "This permanently deletes your account and cloud backup. Workouts stored on this device stay here until you remove them in Settings → Data. This cannot be undone.",
   "accountDeleteConfirmWord": "DELETE",
   "accountDeleteTypeToConfirm": "Type {word} to confirm",
   "@accountDeleteTypeToConfirm": {
@@ -1044,7 +1083,7 @@
   "programNewTitle": "New program",
   "programEditTooltip": "Edit program",
   "programDeleteTooltip": "Delete program",
-  "programLoadFailed": "Failed to load program",
+  "programLoadFailed": "Couldn't load program",
   "programNotFound": "Program not found",
   "programNotFoundMessage": "It may have been deleted.",
   "programGiveName": "Give the program a name.",
@@ -1103,7 +1142,7 @@
   "@libraryClearFilterOf": {"description": "Tooltip of the × on an active Library filter chip. {filter} is the filter's name, e.g. Muscle.", "placeholders": {"filter": {"type": "String"}}},
   "librarySearchHint": "Search exercises",
   "libraryClearSearch": "Clear search",
-  "libraryLoadFailed": "Failed to load exercises",
+  "libraryLoadFailed": "Couldn't load exercises",
   "libraryFilterMuscle": "Muscle",
   "libraryFilterEquipment": "Equipment",
   "libraryFilterPattern": "Movement pattern",
@@ -1126,7 +1165,7 @@
   "libraryInstructions": "Instructions",
   "libraryVideoDemo": "Video demo",
   "librarySearchOnYoutube": "Search on YouTube",
-  "libraryYoutubeOpenFailed": "Could not open YouTube",
+  "libraryYoutubeOpenFailed": "Couldn't open YouTube",
   "libraryPictureStart": "Start position",
   "@libraryPictureStart": {"description": "Screen-reader label of an exercise's first picture, when it has a start and an end picture."},
   "libraryPictureEnd": "End position",
@@ -1185,13 +1224,13 @@
   "@progressInsightStrengthSinceFirstHeadline": { "placeholders": { "direction": { "type": "String" }, "exercise": { "type": "String" }, "percent": { "type": "int" } } },
   "progressInsightStrengthFigure": "{estimate} estimated 1RM",
   "@progressInsightStrengthFigure": { "placeholders": { "estimate": { "type": "String" } } },
-  "progressInsightConsistencyHeadline": "Training consistency is slipping",
+  "progressInsightConsistencyHeadline": "You're training less than once a week",
   "progressInsightConsistencyFigure": "{average} sessions per week",
   "@progressInsightConsistencyFigure": { "placeholders": { "average": { "type": "String" } } },
   "progressInsightVolumeHeadline": "Weekly volume is trending down",
   "progressInsightVolumeFigure": "{percent}% below the earlier weeks",
   "@progressInsightVolumeFigure": { "placeholders": { "percent": { "type": "int" } } },
-  "progressInsightNeglectedHeadline": "{muscle} has been neglected",
+  "progressInsightNeglectedHeadline": "{muscle}: far less volume than before",
   "@progressInsightNeglectedHeadline": { "placeholders": { "muscle": { "type": "String" } } },
   "progressInsightNeglectedFigure": "Under 10% of the previous volume",
   "progressInsightBalanceHeadline": "{side, select, pushAhead{More pushing than pulling} pullAhead{More pulling than pushing} upperAhead{More upper-body than lower-body work} lowerAhead{More lower-body than upper-body work} other{Training is uneven}}",
@@ -1202,7 +1241,7 @@
   "@progressInsightSubtitle": { "placeholders": { "figure": { "type": "String" }, "target": { "type": "String" } } },
   "progressInsightSemantic": "{headline}. {figure}. See the {target} section.",
   "@progressInsightSemantic": { "placeholders": { "headline": { "type": "String" }, "figure": { "type": "String" }, "target": { "type": "String" } } },
-  "progressChartLoadFailed": "Could not load this chart",
+  "progressChartLoadFailed": "Couldn't load this chart",
   "progressOneRmEmpty": "Complete weighted sets to see strength trends.",
   "progressExerciseField": "Exercise",
   "progressChooseLift": "Choose a lift",
@@ -1286,7 +1325,7 @@
   "progressViewAllMeasurements": "View all measurements ({count, plural, =1{1 more} other{{count} more}})",
   "@progressViewAllMeasurements": { "placeholders": { "count": { "type": "int" } } },
   "progressMeasurementsTitle": "Measurements",
-  "progressMeasurementsLoadFailed": "Could not load measurements",
+  "progressMeasurementsLoadFailed": "Couldn't load measurements",
   "progressMeasurementOptions": "Measurement options",
   "progressBodyMetricDateAndFat": "{date} · {percentage}% body fat",
   "@progressBodyMetricDateAndFat": { "placeholders": { "date": { "type": "String" }, "percentage": { "type": "String" } } },
@@ -1308,46 +1347,46 @@
   "explainerOneRmPoint1": "It puts a heavy set of three and a lighter set of ten on the same scale, so you can see progress however you trained that day.",
   "explainerOneRmPoint2": "Only sets of 1–12 reps are used. Past that the formula drifts too far to be worth showing.",
   "explainerOneRmPoint3": "A rising line means you are getting stronger — including when the weight stayed the same and you added reps.",
-  "explainerOneRmCaveat": "This is an estimate, not a target. Don't walk up to the bar and try the number cold.",
+  "explainerOneRmCaveat": "This is an estimate. Warm up and build up to heavy weights before you try anything near it.",
 
   "explainerRelativeStrengthSummary": "Your estimated 1RM divided by your body weight — strength per kilo of you. Lifting 100 kg means something rather different at 60 kg body weight than it does at 100 kg.",
   "explainerRelativeStrengthFormula": "Relative strength = 1RM ÷ body weight",
   "explainerRelativeStrengthExample": "101 kg ÷ 80 kg → 1.26 ×",
   "explainerRelativeStrengthPoint1": "1.0 × means you can lift your own body weight in that exercise.",
   "explainerRelativeStrengthPoint2": "It climbs if you get stronger, and also if you get lighter while holding the same strength.",
-  "explainerRelativeStrengthCaveat": "Needs a recent body weight logged under Body metrics — without one there is nothing to divide by.",
+  "explainerRelativeStrengthCaveat": "Needs a body weight logged under Body metrics. Without one there is nothing to divide by.",
 
-  "explainerVolumeSummary": "Volume is the total weight you moved: every set's weight multiplied by its reps, added up. It is the usual shorthand for how much work a session or a week actually contained.",
+  "explainerVolumeSummary": "Volume is the total weight you moved: every set's weight multiplied by its reps, added up. It is the usual measure of how much work a session or a week held.",
   "explainerVolumeFormula": "Volume = weight × reps, added up",
   "explainerVolumeExample": "80 kg × 8 + 80 kg × 6 → 1,120 kg",
   "explainerVolumePoint1": "Rising volume week over week means you are training more. Whether that is better depends on whether you are recovering from it.",
   "explainerVolumePoint2": "Body-weight sets carry no external load, so they are not counted here.",
-  "explainerVolumePoint3": "Watch for sudden jumps rather than high totals — a steep week-to-week rise is the pattern that tends to precede niggles.",
+  "explainerVolumePoint3": "Watch for sudden jumps more than high totals. A steep rise from one week to the next can be hard to recover from.",
 
-  "explainerRpeSummary": "RPE stands for Rate of Perceived Exertion: how hard a set felt to you, on a 1–10 scale, recorded right after you finish it. It is the simplest way to capture something the weight on the bar does not tell you.",
+  "explainerRpeSummary": "RPE stands for Rate of Perceived Exertion: how hard a set felt to you, from 1 to 10, recorded right after you finish it. It tells you something the weight on the bar can't.",
   "explainerRpeFormula": "10 = nothing left · 8 ≈ 2 reps left · 6 = comfortable",
-  "explainerRpePoint1": "Plotted against volume it shows whether the same work is starting to feel easier, which is what adapting looks like.",
+  "explainerRpePoint1": "Next to volume, it shows whether the same work is starting to feel easier, a sign that you are adapting.",
   "explainerRpePoint2": "RPE creeping up at an unchanged weight is an early sign of accumulated fatigue.",
-  "explainerRpeCaveat": "It is subjective, and that is fine — being consistent with yourself matters more than matching anyone else's scale.",
+  "explainerRpeCaveat": "The score is personal. Rate yourself the same way each time, and don't worry about matching anyone else.",
 
-  "explainerRepRangeSummary": "How your sets are spread across rep ranges. Different ranges bias different adaptations, so this shows what you have actually been training rather than what you intended to.",
+  "explainerRepRangeSummary": "How your sets are spread across rep ranges. Each range trains something slightly different, so this shows what your training has focused on.",
   "explainerRepRangeFormula": "1–5 strength · 6–12 size · 13+ endurance",
   "explainerRepRangePoint1": "1–5 reps: the heaviest loads, driving maximal strength.",
-  "explainerRepRangePoint2": "6–12 reps: the classic muscle-growth range, where most programmes spend their time.",
+  "explainerRepRangePoint2": "6–12 reps: the classic muscle-growth range, where most programs spend their time.",
   "explainerRepRangePoint3": "13+ reps: lighter work for muscular endurance and joint-friendly volume.",
-  "explainerRepRangeCaveat": "There is no correct split — it depends on your goal. Treat this as a mirror, not a score.",
+  "explainerRepRangeCaveat": "There is no single correct split. It depends on your goal.",
 
-  "explainerBalanceSummary": "Compares the working sets you gave opposing movement patterns: pushing against pulling, and upper body against lower. Sets are counted, not kilograms, so bodyweight and assisted work count like any other. Imbalances that run for months are where nagging aches usually begin.",
+  "explainerBalanceSummary": "Compares the working sets you gave opposing movement patterns: pushing against pulling, and upper body against lower. Sets are counted, not kilograms, so bodyweight and assisted work count like any other. If one side stays well ahead for months, it is worth evening out.",
   "explainerBalanceFormula": "Push / pull = push sets ÷ pull sets",
   "explainerBalanceExample": "Reference bands: push / pull 0.75 – 1.33, upper / lower 1.00 – 2.00",
   "explainerBalancePoint1": "Push / pull near 1.0 means both got roughly equal work. Above 1.33 is push-heavy, below 0.75 is pull-heavy.",
   "explainerBalancePoint2": "The upper body is two kinds of movement, pushing and pulling, against one for the legs. At 1.0 the legs get as many sets as the whole upper body; at 2.0, as many as pushing or pulling alone. Above 2.0 the legs are falling behind.",
-  "explainerBalanceCaveat": "A deliberate imbalance is fine for a training block. It is the one you did not choose that is worth correcting. Core, rotation and carrying work, and a few isolation exercises, are on neither side.",
+  "explainerBalanceCaveat": "A deliberate imbalance is fine for a training block. Look out for one you didn't plan. Core, rotation and carrying work, and a few isolation exercises, are on neither side.",
 
-  "explainerConsistencySummary": "Whether you are showing up. A streak counts consecutive weeks with at least one workout.",
-  "explainerConsistencyPoint1": "Adherence is the share of weeks that met your weekly session target. The target comes from your profile, so it is measured against your plan rather than a fixed number.",
+  "explainerConsistencySummary": "How regularly you train. A streak counts consecutive weeks with at least one workout.",
+  "explainerConsistencyPoint1": "Adherence is the share of weeks in which you reached your weekly session goal. You can change the goal on Home.",
   "explainerConsistencyPoint2": "Both streaks count across your whole history, not only the range selected above. The week in progress does not break a streak before it is over.",
-  "explainerConsistencyCaveat": "Over a year, turning up regularly predicts progress better than any single session does.",
+  "explainerConsistencyCaveat": "Training regularly over months counts for more than any single session.",
 
   "explainerStrengthChangeSummary": "Your best estimated 1RM for each exercise in the selected range, set against your best from any time before it. A lift you started inside the range is compared with its first session there.",
   "explainerStrengthChangePoint1": "Green means your best this period beat your earlier best; red means you have not matched it yet.",

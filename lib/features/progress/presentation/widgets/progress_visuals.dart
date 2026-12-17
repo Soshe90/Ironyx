@@ -13,6 +13,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/loading_shimmer.dart';
 import '../../../../core/widgets/metric_value.dart';
+import '../../../../core/widgets/trend_icons.dart';
 import '../../domain/consistency_calculators.dart';
 import '../../domain/progress_providers.dart';
 import '../../domain/progress_summaries.dart';
@@ -503,7 +504,12 @@ class ProgressIconChip extends StatelessWidget {
           color: color.withValues(alpha: 0.14),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, size: 18, color: color),
+        child: Icon(
+          icon,
+          size: 18,
+          color: color,
+          textDirection: trendIconDirection(icon),
+        ),
       );
 }
 

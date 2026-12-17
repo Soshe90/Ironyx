@@ -709,7 +709,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
       }
 
-      expect(find.text('Failed to load programs'), findsOneWidget);
+      expect(find.text("Couldn't load programs"), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       // Not taken for an empty list.
       expect(
@@ -738,7 +738,7 @@ void main() {
       await tester.tap(find.text('Block 1'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Failed to load program'), findsOneWidget);
+      expect(find.text("Couldn't load program"), findsOneWidget);
       expect(tester.takeException(), isNull);
       await disposeTracker(tester);
     });
