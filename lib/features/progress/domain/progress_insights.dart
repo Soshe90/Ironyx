@@ -6,7 +6,7 @@ import 'consistency_calculators.dart';
 
 enum InsightSeverity { actionable, negative, positive }
 
-enum InsightTarget { strength, volume, consistency, balance }
+enum InsightTarget { strength, volume, muscles, consistency, balance }
 
 enum InsightKind {
   strengthChange,
@@ -20,6 +20,12 @@ enum InsightKind {
 enum BalanceSide { pushAhead, pullAhead, upperAhead, lowerAhead }
 
 enum InsightDirection { up, down }
+
+/// Days since the first workout after which an empty list of insights means
+/// there is nothing to report, not that there is too little to go on. The
+/// weekly rules need four finished weeks. Until 2026-12-17 someone who had
+/// trained for years was told to keep logging "to unlock" insights.
+const int insightHistoryDays = 28;
 
 /// Locale-neutral data for one ranked progress conclusion.
 ///
@@ -255,7 +261,7 @@ List<ProgressInsight> buildProgressInsights({
     insights.add(
       ProgressInsight(
         severity: InsightSeverity.actionable,
-        target: InsightTarget.balance,
+        target: InsightTarget.muscles,
         kind: InsightKind.neglectedMuscle,
         subjectId: group.muscleId,
         subjectName: group.muscleName,

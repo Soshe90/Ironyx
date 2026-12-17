@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/database/daos/workout_dao.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -53,6 +52,9 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
   /// below the top of their chapter.
   final GlobalKey _liftChartKey = GlobalKey();
   final GlobalKey _balanceKey = GlobalKey();
+
+  /// The muscle-group card's header, for an insight about one group.
+  final GlobalKey _musclesKey = GlobalKey();
 
   /// Carries a tapped strength row's lift to the lift chart.
   final LiftSelection _liftSelection = LiftSelection();
@@ -149,6 +151,8 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
         _jumpTo(_Chapter.strength);
       case InsightTarget.volume:
         _jumpTo(_Chapter.volume);
+      case InsightTarget.muscles:
+        _scrollTo(_musclesKey, _Chapter.volume);
       case InsightTarget.consistency:
         _jumpTo(_Chapter.habits);
       case InsightTarget.balance:
@@ -173,12 +177,12 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
     // identical "No data yet" cards. Body measurements stay, because they
     // can be recorded before any workout exists.
     //
-    // Selected down to the one fact the page needs: the list itself changes
-    // with every set logged, and the whole page rebuilt with it.
+    // Asked of the workouts, not of the lifts with a strength estimate:
+    // those leave out bodyweight sets and sets of 13 reps or more, and
+    // someone who trained only with them was told to log a first workout.
     final bool nothingLogged = ref.watch(
-      loggedExercisesProvider.select(
-        (AsyncValue<List<LoggedExercise>> logged) =>
-            logged.value?.isEmpty ?? false,
+      firstWorkoutAtProvider.select(
+        (AsyncValue<DateTime?> first) => first.hasValue && first.value == null,
       ),
     );
     if (nothingLogged) {
@@ -310,7 +314,9 @@ class _ProgressPageState extends ConsumerState<ProgressPage> {
                       VolumeSection(range: range),
                       const SizedBox(height: AppSpacing.xl),
                       SectionHeader(
-                          title: l10n.progressVolumeByMuscleGroupTitle),
+                        key: _musclesKey,
+                        title: l10n.progressVolumeByMuscleGroupTitle,
+                      ),
                       MuscleGroupSection(range: range),
                       const SizedBox(height: AppSpacing.xl),
                       SectionHeader(

@@ -92,8 +92,19 @@ abstract final class UnitFormatters {
   /// One decimal: a fitted slope is an estimate of an estimate, so
   /// "11.84 kg" overstates it, while whole units would flatten a real
   /// +0.4 kg/month into "0 kg".
-  static String weightRate(double kg, WeightUnit unit, AppLocalizations l10n) =>
-      _measure(_rate.format(fromKg(kg, unit)), unit, l10n);
+  ///
+  /// [signed] writes a "+" before a rise. It goes inside the left-to-right
+  /// isolate, as the minus does: added outside, it landed at the far end in
+  /// Arabic, "5.5 kg+".
+  static String weightRate(
+    double kg,
+    WeightUnit unit,
+    AppLocalizations l10n, {
+    bool signed = false,
+  }) {
+    final String n = _rate.format(fromKg(kg, unit));
+    return _measure(signed && kg > 0 ? '+$n' : n, unit, l10n);
+  }
 
   static String volume(
     double kg,

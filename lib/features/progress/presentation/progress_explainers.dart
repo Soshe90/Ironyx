@@ -35,6 +35,7 @@ abstract final class ProgressExplainers {
           l10n.explainerOneRmPoint1,
           l10n.explainerOneRmPoint2,
           l10n.explainerOneRmPoint3,
+          l10n.explainerOneRmPoint4,
         ],
         caveat: l10n.explainerOneRmCaveat,
       );
@@ -63,6 +64,7 @@ abstract final class ProgressExplainers {
           l10n.explainerVolumePoint1,
           l10n.explainerVolumePoint2,
           l10n.explainerVolumePoint3,
+          l10n.explainerVolumePoint4,
         ],
       );
 
@@ -85,6 +87,7 @@ abstract final class ProgressExplainers {
         points: <String>[
           l10n.explainerRpePoint1,
           l10n.explainerRpePoint2,
+          l10n.explainerRpePoint3,
         ],
         caveat: l10n.explainerRpeCaveat,
       );

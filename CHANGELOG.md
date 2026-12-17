@@ -22,6 +22,10 @@ per language).
 - Progress points out when pushing and pulling, or upper and lower body, are
   out of balance.
 - Importing an Excel log asks for its unit and no longer suggests pounds.
+- Fixed: Progress stayed empty for anyone who trained only with bodyweight
+  or high-rep sets, and a muscle group could go missing from its chart.
+- Progress says which side of your training is ahead, and shows weekly volume
+  as an average per week.
 - Fixed: trend icons pointed the wrong way in Arabic; a dot could cover a
   number on the charts; the keyboard came back after closing an exercise in
   the Library; a server fault was reported as being signed out.

@@ -20,8 +20,8 @@ void main() {
   test('a range in Arabic text is held left to right', () {
     expect(arabic('1–5 تكرارات'), '${start}1–5$end تكرارات');
     expect(
-      arabic('النطاق المرجعي: 0.75–1.33'),
-      'النطاق المرجعي: ${start}0.75–1.33$end',
+      arabic('نطاق التوازن: 0.75–1.33'),
+      'نطاق التوازن: ${start}0.75–1.33$end',
     );
   });
 

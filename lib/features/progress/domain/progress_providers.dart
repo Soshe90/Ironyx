@@ -290,6 +290,14 @@ Stream<DateTime?> lastWorkoutAt(Ref ref) =>
 Stream<List<LoggedExercise>> loggedExercises(Ref ref) =>
     ref.watch(workoutDaoProvider).watchLoggedExercises();
 
+/// Oldest weigh-in, in days, that relative strength still divides by.
+const int maxWeighInAgeDays = 30;
+
+/// Whether the latest weigh-in, taken on [date], is too old to divide by.
+/// False when there is none: nothing has gone out of date.
+bool weighInIsStale(DateTime? date, {required DateTime now}) =>
+    date != null && now.difference(date).inDays > maxWeighInAgeDays;
+
 @riverpod
 Future<List<RelativeStrength>> relativeStrengths(
   Ref ref,
@@ -307,7 +315,7 @@ Future<List<RelativeStrength>> relativeStrengths(
   final body = await bodyFuture;
   if (body == null || body.weightKg <= 0) return const [];
   final measuredAt = body.date;
-  if (now.difference(measuredAt).inDays > 30) return const [];
+  if (weighInIsStale(measuredAt, now: now)) return const [];
   final changes = await changesFuture;
   return [
     for (final row in changes)
