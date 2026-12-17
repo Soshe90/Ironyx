@@ -11,6 +11,7 @@ import '../../../../core/formatters/unit_formatters.dart';
 import '../../../../core/formatters/youtube.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/widgets/drop_focus.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../core/widgets/sheet_handle.dart';
@@ -31,7 +32,7 @@ import 'exercise_media.dart';
 /// field brought the keyboard back up over the results (seen on a phone,
 /// 2026-12-01), even after Back had closed it.
 Future<void> showExerciseDetailSheet(BuildContext context, String exerciseId) {
-  FocusManager.instance.primaryFocus?.unfocus();
+  dropFocus();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,

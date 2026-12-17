@@ -174,7 +174,8 @@ Stream<Map<String, int>> workoutSetCounts(Ref ref) =>
 Stream<Set<String>> personalRecordWorkoutIds(Ref ref) =>
     ref.watch(workoutDaoProvider).watchPersonalRecordWorkoutIds();
 
-/// A single workout with its exercises and sets, for the detail/edit screens.
+/// A single workout with its exercises and sets, for the detail screen; kept
+/// up to date while that screen is open.
 @riverpod
-Future<WorkoutWithDetails?> workoutDetail(Ref ref, String workoutId) =>
-    ref.watch(workoutDaoProvider).getWithDetails(workoutId);
+Stream<WorkoutWithDetails?> workoutDetail(Ref ref, String workoutId) =>
+    ref.watch(workoutDaoProvider).watchWithDetails(workoutId);

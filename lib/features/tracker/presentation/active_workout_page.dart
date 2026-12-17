@@ -14,14 +14,17 @@ import '../../../core/set_volume.dart';
 import '../../../core/superset_grouping.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/drop_focus.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/stat_strip.dart';
 import '../../../core/widgets/sticky_action_bar.dart';
 import '../../library/presentation/exercise_picker_sheet.dart';
 import '../domain/active_workout_notifier.dart';
+import '../domain/rest_countdown.dart';
 import '../domain/workout_draft.dart';
 import 'widgets/draft_editor_widgets.dart';
+import 'widgets/rest_timer_bar.dart';
 
 /// Root-level active-workout session (ADR-3): the bottom bar is hidden here
 /// by design, so a mistaken tap on another tab mid-set can't happen.
@@ -96,6 +99,7 @@ class _ActiveWorkoutPageState extends ConsumerState<ActiveWorkoutPage> {
         title: _SessionClock(startedAt: draft.startedAt),
         actions: <Widget>[
           PopupMenuButton<_WorkoutAction>(
+            onOpened: dropFocus,
             tooltip: l10n.activeWorkoutOptions,
             onSelected: (_WorkoutAction action) => switch (action) {
               _WorkoutAction.discard => _confirmDiscard(context, notifier),
@@ -124,78 +128,87 @@ class _ActiveWorkoutPageState extends ConsumerState<ActiveWorkoutPage> {
       ),
       body: SafeArea(
         bottom: false,
-        child: PageBody(
-          gutter: false,
-          child: CustomScrollView(
-            slivers: <Widget>[
-              SliverPadding(
-                padding: context.sliverGutter.copyWith(
-                  top: AppSpacing.sm,
-                  bottom: AppSpacing.lg,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: _SessionTotals(draft: draft),
+        child: Column(
+          children: <Widget>[
+            const RestTimerBar(),
+            Expanded(
+              child: PageBody(
+                gutter: false,
+                child: CustomScrollView(
+                  slivers: <Widget>[
+                    SliverPadding(
+                      padding: context.sliverGutter.copyWith(
+                        top: AppSpacing.sm,
+                        bottom: AppSpacing.lg,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _SessionTotals(draft: draft),
+                      ),
+                    ),
+                    if (!hasExercises)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: EmptyState(
+                          icon: Icons.fitness_center_outlined,
+                          title: l10n.activeWorkoutAddFirstExercise,
+                          message: l10n.activeWorkoutAddFirstExerciseMessage,
+                          actionLabel: l10n.workoutAddExercise,
+                          onAction: () => _addExercise(context, notifier),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: context.sliverGutter,
+                        sliver: SliverReorderableList(
+                          itemCount: draft.exercises.length,
+                          onReorderItem: (int oldIndex, int newIndex) {
+                            unawaited(notifier.reorderExercise(
+                              draft.exercises[oldIndex].id,
+                              newIndex,
+                            ));
+                          },
+                          itemBuilder: (BuildContext context, int index) {
+                            final DraftExercise exercise =
+                                draft.exercises[index];
+                            final bool isInSuperset =
+                                supersetLabelsForDraft[index] != null;
+                            final bool canGroupWithPrevious = index > 0 &&
+                                !(exercise.supersetGroupId != null &&
+                                    exercise.supersetGroupId ==
+                                        draft.exercises[index - 1]
+                                            .supersetGroupId);
+                            return ExerciseDraftCard(
+                              key: ValueKey<String>(exercise.id),
+                              showPreviousPerformance: true,
+                              exercise: exercise,
+                              controller: notifier,
+                              position: index + 1,
+                              dragHandleIndex: index,
+                              supersetLabel: supersetLabelsForDraft[index],
+                              isInSuperset: isInSuperset,
+                              canGroupWithPrevious: canGroupWithPrevious,
+                            );
+                          },
+                        ),
+                      ),
+                    if (hasExercises)
+                      SliverPadding(
+                        padding: context.sliverGutter.copyWith(
+                          bottom: AppSpacing.xl,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _addExercise(context, notifier),
+                            icon: const Icon(Icons.add),
+                            label: Text(l10n.workoutAddExercise),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (!hasExercises)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: EmptyState(
-                    icon: Icons.fitness_center_outlined,
-                    title: l10n.activeWorkoutAddFirstExercise,
-                    message: l10n.activeWorkoutAddFirstExerciseMessage,
-                    actionLabel: l10n.workoutAddExercise,
-                    onAction: () => _addExercise(context, notifier),
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: context.sliverGutter,
-                  sliver: SliverReorderableList(
-                    itemCount: draft.exercises.length,
-                    onReorderItem: (int oldIndex, int newIndex) {
-                      unawaited(notifier.reorderExercise(
-                        draft.exercises[oldIndex].id,
-                        newIndex,
-                      ));
-                    },
-                    itemBuilder: (BuildContext context, int index) {
-                      final DraftExercise exercise = draft.exercises[index];
-                      final bool isInSuperset =
-                          exercise.supersetGroupId != null;
-                      final bool canGroupWithPrevious = index > 0 &&
-                          !(exercise.supersetGroupId != null &&
-                              exercise.supersetGroupId ==
-                                  draft.exercises[index - 1].supersetGroupId);
-                      return ExerciseDraftCard(
-                        key: ValueKey<String>(exercise.id),
-                        showPreviousPerformance: true,
-                        exercise: exercise,
-                        controller: notifier,
-                        position: index + 1,
-                        dragHandleIndex: index,
-                        supersetLabel: supersetLabelsForDraft[index],
-                        isInSuperset: isInSuperset,
-                        canGroupWithPrevious: canGroupWithPrevious,
-                      );
-                    },
-                  ),
-                ),
-              if (hasExercises)
-                SliverPadding(
-                  padding: context.sliverGutter.copyWith(
-                    bottom: AppSpacing.xl,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: OutlinedButton.icon(
-                      onPressed: () => _addExercise(context, notifier),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.workoutAddExercise),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: StickyActionBar(
@@ -213,6 +226,7 @@ class _ActiveWorkoutPageState extends ConsumerState<ActiveWorkoutPage> {
     BuildContext context,
     ActiveWorkoutNotifier notifier,
   ) async {
+    dropFocus();
     final exercise = await showModalBottomSheet<Exercise>(
       context: context,
       isScrollControlled: true,
@@ -237,9 +251,12 @@ class _ActiveWorkoutPageState extends ConsumerState<ActiveWorkoutPage> {
     setState(() => _saving = true);
     try {
       await commitPendingSetEdits();
+      if (!context.mounted || !await _readyToFinish(context, notifier)) return;
       await notifier.save();
+      ref.read(restCountdownControllerProvider.notifier).stop();
       if (!context.mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
+      // Any "removed · Undo" goes with the workout it was about.
+      final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
       context.pop();
       messenger.showSnackBar(SnackBar(content: Text(l10n.activeWorkoutSaved)));
     } on Object catch (error, stackTrace) {
@@ -255,6 +272,76 @@ class _ActiveWorkoutPageState extends ConsumerState<ActiveWorkoutPage> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Whether the workout can be finished as it stands, asking when it looks
+  /// like a slip.
+  ///
+  /// Finish saved anything: reps typed and not ticked were left out of the
+  /// volume and the records without a word, and a workout with nothing done
+  /// was saved as "0 sets" and counted as one.
+  Future<bool> _readyToFinish(
+    BuildContext context,
+    ActiveWorkoutNotifier notifier,
+  ) async {
+    final AppLocalizations l10n = context.l10n;
+    final WorkoutDraft? draft = ref.read(activeWorkoutProvider);
+    if (draft == null) return true;
+    final bool anyDone = draft.exercises.any(
+      (DraftExercise e) =>
+          e.sets.any((DraftSet s) => s.isCompleted && s.hasWork),
+    );
+    final List<(String, String)> unticked = <(String, String)>[
+      for (final DraftExercise e in draft.exercises)
+        for (final DraftSet s in e.sets)
+          if (!s.isCompleted && s.hasWork) (e.id, s.id),
+    ];
+    if (unticked.isEmpty) {
+      if (anyDone) return true;
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext context) => AlertDialog(
+          title: Text(l10n.finishNothingDoneTitle),
+          content: Text(l10n.finishNothingDoneBody),
+          actions: <Widget>[
+            FilledButton.tonal(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.actionGotIt),
+            ),
+          ],
+        ),
+      );
+      return false;
+    }
+    final _Unticked? choice = await showDialog<_Unticked>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text(l10n.finishUntickedTitle(unticked.length)),
+        content: Text(l10n.finishUntickedBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.actionCancel),
+          ),
+          // Without them there would be nothing left to save.
+          if (anyDone)
+            TextButton(
+              onPressed: () => Navigator.pop(context, _Unticked.leaveOut),
+              child: Text(l10n.finishWithout),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, _Unticked.tick),
+            child: Text(l10n.finishTickAll),
+          ),
+        ],
+      ),
+    );
+    if (choice == _Unticked.tick) {
+      for (final (String exerciseId, String setId) in unticked) {
+        await notifier.updateSet(exerciseId, setId, isCompleted: true);
+      }
+    }
+    return choice != null;
   }
 
   Future<void> _confirmDiscard(
@@ -281,10 +368,11 @@ class _ActiveWorkoutPageState extends ConsumerState<ActiveWorkoutPage> {
     );
     if (discard != true || !context.mounted) return;
 
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = ScaffoldMessenger.of(context)..clearSnackBars();
     final router = GoRouter.of(context);
     setState(() => _closing = true);
     context.pop();
+    ref.read(restCountdownControllerProvider.notifier).stop();
     await notifier.discardWithUndo();
     messenger.showSnackBar(
       SnackBar(
@@ -417,3 +505,6 @@ class _SessionTotals extends ConsumerWidget {
 }
 
 enum _WorkoutAction { discard }
+
+/// What to do with sets filled in but not ticked when finishing.
+enum _Unticked { tick, leaveOut }

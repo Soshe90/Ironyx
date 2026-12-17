@@ -21,6 +21,16 @@ typedef _SeedDay = ({
   List<_SeedExercise> exercises,
 });
 
+/// The English description a built-in program is seeded with. Also how the
+/// app recognises one the user has not rewritten, to show it translated.
+String builtInProgramDescription(String splitType, int dayCount) =>
+    switch (splitType) {
+      'fullBody' => 'Full body · $dayCount days/week',
+      'upperLower' => 'Upper / lower · $dayCount days/week',
+      'ppl' => 'Push / pull / legs · $dayCount days/week',
+      _ => '$dayCount days/week',
+    };
+
 /// Seeds built-in training programs (Full Body, Upper/Lower, Push/Pull/
 /// Legs) so a new user sees real, startable programs immediately.
 ///
@@ -108,7 +118,7 @@ class ProgramSeeder extends _$ProgramSeeder {
     return ProgramsTableCompanion.insert(
       id: id,
       name: name,
-      description: Value(_description(splitType, dayCount)),
+      description: Value(builtInProgramDescription(splitType, dayCount)),
       splitType: Value(splitType),
       createdAt: now,
       updatedAt: now,
@@ -149,13 +159,6 @@ class ProgramSeeder extends _$ProgramSeeder {
         ),
     ];
   }
-
-  String _description(String splitType, int dayCount) => switch (splitType) {
-        'fullBody' => 'Full body · $dayCount days/week',
-        'upperLower' => 'Upper / lower · $dayCount days/week',
-        'ppl' => 'Push / pull / legs · $dayCount days/week',
-        _ => '$dayCount days/week',
-      };
 }
 
 List<_SeedDay> _fullBodyDays() => [

@@ -94,6 +94,7 @@ class ProgramDao extends DatabaseAccessor<AppDatabase> with _$ProgramDaoMixin {
 
       days.add(
         ProgramDay(
+          programId: programId,
           dayName: linkRow.dayName,
           templateId: templateRow.id,
           templateName: templateRow.name,
@@ -210,6 +211,16 @@ class ProgramDao extends DatabaseAccessor<AppDatabase> with _$ProgramDaoMixin {
     return rows.map((r) => r.read(programsTable.name)!).toSet();
   }
 
+  /// Whether a program other than [exceptId] is already called [name], which
+  /// the UNIQUE `programs_table.name` would refuse.
+  Future<bool> isNameTaken(String name, {String? exceptId}) async {
+    final query = selectOnly(programsTable)
+      ..addColumns([programsTable.id])
+      ..where(programsTable.name.equals(name));
+    final ids = (await query.get()).map((r) => r.read(programsTable.id));
+    return ids.any((String? id) => id != exceptId);
+  }
+
   /// Deletes a program, its day links, and the day templates (with their
   /// exercises) that no other program links to, in one transaction.
   ///
@@ -304,12 +315,14 @@ class ProgramSummary {
 /// One day (template) within a program.
 class ProgramDay {
   const ProgramDay({
+    required this.programId,
     required this.dayName,
     required this.templateId,
     required this.templateName,
     required this.exercises,
   });
 
+  final String programId;
   final String dayName;
   final String templateId;
   final String templateName;

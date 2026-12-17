@@ -134,6 +134,33 @@ abstract final class UnitFormatters {
     return _isolateForRtl(line, l10n);
   }
 
+  /// What one set held: "60 kg × 8", "8 reps" without a weight, "01:00" for
+  /// a timed set, "10 kg × 01:00" for a weighted one, "—" for an empty set.
+  ///
+  /// [setLine] alone wrote a plank as "0 kg × 0" and a pull-up as
+  /// "0 kg × 8". No spaces that could break, as there.
+  static String setWork({
+    required double kg,
+    required int reps,
+    required int? durationSeconds,
+    required WeightUnit unit,
+    required AppLocalizations l10n,
+  }) {
+    const String nbsp = '\u00A0';
+    if (reps == 0 && (durationSeconds ?? 0) > 0) {
+      final String time = duration(Duration(seconds: durationSeconds!));
+      return kg == 0
+          ? time
+          : _isolateForRtl(
+              '${_weight.format(fromKg(kg, unit))}$nbsp${unit.label}'
+              '$nbsp×$nbsp$time',
+              l10n,
+            );
+    }
+    if (kg != 0) return setLine(kg, reps, unit, l10n);
+    return reps == 0 ? '—' : l10n.setRepsOnly(reps).replaceAll(' ', nbsp);
+  }
+
   /// "60 kg". Units stay Latin in every locale (see `unitCentimetres` in
   /// the ARB files), so inside right-to-left text the value is wrapped in a
   /// left-to-right isolate: without it, Arabic renders "0 kg" as "kg 0".

@@ -99,6 +99,7 @@ class ActiveWorkoutNotifier extends _$ActiveWorkoutNotifier
             exerciseId: input.exerciseId,
             name: input.name,
             isTimeBased: input.isTimeBased,
+            targetReps: input.targetReps,
             supersetGroupId: input.supersetGroupId,
             sets: [
               for (var i = 0;
@@ -295,6 +296,18 @@ class ActiveWorkoutNotifier extends _$ActiveWorkoutNotifier
     state = draft.copyWith(
       exercises: draft.exercises.where((e) => e.id != exerciseId).toList(),
     );
+    await _persist();
+  }
+
+  @override
+  Future<void> restoreExercise(DraftExercise exercise, int index) async {
+    final draft = state;
+    if (draft == null || draft.exercises.any((e) => e.id == exercise.id)) {
+      return;
+    }
+    final exercises = [...draft.exercises]
+      ..insert(index.clamp(0, draft.exercises.length), exercise);
+    state = draft.copyWith(exercises: exercises);
     await _persist();
   }
 
@@ -499,6 +512,7 @@ class ActiveWorkoutNotifier extends _$ActiveWorkoutNotifier
                 'isWarmup': exercise.isWarmup,
                 'isTimeBased': exercise.isTimeBased,
                 'supersetGroupId': exercise.supersetGroupId,
+                'targetReps': exercise.targetReps,
                 'sets': exercise.sets
                     .map(
                       (set) => {
@@ -530,6 +544,7 @@ class ActiveWorkoutNotifier extends _$ActiveWorkoutNotifier
             isWarmup: exercise['isWarmup'] as bool? ?? false,
             isTimeBased: exercise['isTimeBased'] as bool? ?? false,
             supersetGroupId: exercise['supersetGroupId'] as String?,
+            targetReps: exercise['targetReps'] as String?,
             sets: (exercise['sets'] as List<dynamic>).map((item) {
               final set = item as Map<String, dynamic>;
               return DraftSet(

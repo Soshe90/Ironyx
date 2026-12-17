@@ -1,3 +1,5 @@
+import 'workout_draft.dart';
+
 /// Shared mutation surface for a [WorkoutDraft]-shaped notifier.
 ///
 /// Implemented by [ActiveWorkoutNotifier] (a new, in-progress workout) and
@@ -12,6 +14,10 @@ abstract interface class DraftEditorController {
   });
 
   Future<void> removeExercise(String exerciseId);
+
+  /// Puts back an exercise [removeExercise] took out, at [index] or at the
+  /// end when the list has become shorter. Does nothing if it is there.
+  Future<void> restoreExercise(DraftExercise exercise, int index);
 
   Future<void> reorderExercise(String exerciseId, int newIndex);
 

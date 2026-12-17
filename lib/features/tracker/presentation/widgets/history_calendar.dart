@@ -92,9 +92,13 @@ class HistoryCalendar extends StatelessWidget {
           children: <Widget>[
             for (final label in _weekdayLabels(context.localeName, weekStart))
               Expanded(
-                child: Center(
+                // Shrunk rather than wrapped: Arabic has no short weekday
+                // names, and at a large text size they broke mid-word.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
                     label,
+                    maxLines: 1,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -173,11 +177,16 @@ class _DayCell extends StatelessWidget {
     }
 
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final String spokenDate = DateFormatters.of(context).full(date);
+    // Read once, with its month. The number inside was read as well:
+    // "17, has a workout, 17".
     return Semantics(
       label: isMarked
-          ? context.l10n.calendarDayWithWorkout(date.day)
-          : '${date.day}',
+          ? context.l10n.calendarDayWithWorkout(spokenDate)
+          : spokenDate,
       button: isMarked,
+      excludeSemantics: true,
+      onTap: isMarked ? () => onTap(date) : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         onTap: isMarked ? () => onTap(date) : null,
@@ -196,13 +205,21 @@ class _DayCell extends StatelessWidget {
                       ? Border.all(color: scheme.primary, width: 1.5)
                       : null,
                 ),
-                child: Text(
-                  '${date.day}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: isMarked ? scheme.primary : scheme.onSurface,
-                        fontWeight:
-                            isMarked ? FontWeight.w700 : FontWeight.w400,
-                      ),
+                // The ring keeps its size at a large text size; the number
+                // shrinks to stay inside it.
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xxs),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${date.day}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: isMarked ? scheme.primary : scheme.onSurface,
+                            fontWeight:
+                                isMarked ? FontWeight.w700 : FontWeight.w400,
+                          ),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 2),

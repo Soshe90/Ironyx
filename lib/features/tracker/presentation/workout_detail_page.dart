@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/database/daos/workout_dao.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/database/tables/workout_sets.dart';
+import '../../../core/error_reporting.dart';
 import '../../../core/formatters/date_formatters.dart';
 import '../../../core/formatters/unit_formatters.dart';
 import '../../../core/formatters/weight_unit_controller.dart';
@@ -27,13 +28,25 @@ import '../../library/presentation/widgets/exercise_detail_sheet.dart';
 import '../../progress/domain/progress_providers.dart';
 
 /// Read-only summary of a saved workout, with edit and delete actions.
-class WorkoutDetailPage extends ConsumerWidget {
+class WorkoutDetailPage extends ConsumerStatefulWidget {
   const WorkoutDetailPage({required this.workoutId, super.key});
 
   final String workoutId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<WorkoutDetailPage> createState() => _WorkoutDetailPageState();
+}
+
+class _WorkoutDetailPageState extends ConsumerState<WorkoutDetailPage> {
+  /// What was last shown. The page follows the database, so a deleted
+  /// workout is gone while the page is still sliding away: it is drawn from
+  /// this until then, not as "Workout not found".
+  WorkoutWithDetails? _shown;
+  bool _deleting = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final String workoutId = widget.workoutId;
     final detailAsync = ref.watch(workoutDetailProvider(workoutId));
     final AppLocalizations l10n = context.l10n;
 
@@ -52,12 +65,15 @@ class WorkoutDetailPage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: l10n.workoutDeleteTooltip,
-            onPressed: () => _confirmDelete(context, ref),
+            onPressed: _deleting ? null : () => _confirmDelete(context),
           ),
         ],
       ),
       body: detailAsync.when(
-        data: (details) {
+        data: (WorkoutWithDetails? current) {
+          if (current != null) _shown = current;
+          final WorkoutWithDetails? details =
+              current ?? (_deleting ? _shown : null);
           if (details == null) {
             return EmptyState(
               icon: Icons.search_off,
@@ -77,7 +93,7 @@ class WorkoutDetailPage extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmDelete(BuildContext context) async {
     final AppLocalizations l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -96,10 +112,20 @@ class WorkoutDetailPage extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !context.mounted) return;
 
-    await ref.read(workoutDaoProvider).deleteWorkout(workoutId);
-    if (context.mounted) context.pop();
+    setState(() => _deleting = true);
+    try {
+      await ref.read(workoutDaoProvider).deleteWorkout(widget.workoutId);
+      if (context.mounted) context.pop();
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace, context: 'WorkoutDetailPage.delete');
+      if (!context.mounted) return;
+      setState(() => _deleting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.workoutDeleteFailed)),
+      );
+    }
   }
 }
 
@@ -146,19 +172,29 @@ class _WorkoutDetailBody extends ConsumerWidget {
           Text(
             l10n.workoutDateTime(
               dates.full(workout.startedAt),
-              dates.time(workout.startedAt),
+              workout.hasRecordedTime
+                  ? dates.time(workout.startedAt)
+                  : l10n.trackerImportedWorkout,
             ),
             style: AppTypography.caption(theme),
           ),
           const SizedBox(height: AppSpacing.xl),
           StatStrip(
             stats: <Stat>[
-              Stat(
-                label: l10n.statVolume,
-                value: UnitFormatters.volume(
-                    workout.totalVolumeKg, unit, context.l10n),
-                emphasis: true,
-              ),
+              // Sets in place of "0 kg", as in the history.
+              if (workout.totalVolumeKg > 0)
+                Stat(
+                  label: l10n.statVolume,
+                  value: UnitFormatters.volume(
+                      workout.totalVolumeKg, unit, context.l10n),
+                  emphasis: true,
+                )
+              else
+                Stat(
+                  label: l10n.statSets,
+                  value: '${_completedSets(details)}',
+                  emphasis: true,
+                ),
               Stat(
                 label: l10n.statDuration,
                 value: workout.durationSeconds == null
@@ -190,7 +226,7 @@ class _WorkoutDetailBody extends ConsumerWidget {
                   const <WorkoutSet>[],
               unit: unit,
               supersetLabel: supersetLabelsForWorkout[i],
-              isRunStart: details.exercises[i].supersetGroupId != null &&
+              isRunStart: supersetLabelsForWorkout[i] != null &&
                   (i == 0 ||
                       details.exercises[i - 1].supersetGroupId !=
                           details.exercises[i].supersetGroupId),
@@ -199,6 +235,12 @@ class _WorkoutDetailBody extends ConsumerWidget {
       ),
     );
   }
+
+  static int _completedSets(WorkoutWithDetails details) =>
+      details.setsByExercise.values
+          .expand((List<WorkoutSet> sets) => sets)
+          .where((WorkoutSet set) => set.isCompleted)
+          .length;
 }
 
 /// One exercise's logged sets, led by its best set and how that compares
@@ -281,13 +323,15 @@ class _ExerciseBreakdown extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             for (int i = 0; i < sets.length; i++)
               _SetLine(index: i + 1, set: sets[i], unit: unit),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.l10n.workoutVolumeLine(
-                UnitFormatters.volume(volumeKg, unit, context.l10n),
+            if (volumeKg > 0) ...<Widget>[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                context.l10n.workoutVolumeLine(
+                  UnitFormatters.volume(volumeKg, unit, context.l10n),
+                ),
+                style: AppTypography.caption(theme),
               ),
-              style: AppTypography.caption(theme),
-            ),
+            ],
           ],
         ),
       ),
@@ -324,11 +368,14 @@ class _ExerciseBreakdown extends ConsumerWidget {
                   color: scheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: Text(
-                  supersetLabel!,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSecondaryContainer,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    supersetLabel!,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSecondaryContainer,
+                    ),
                   ),
                 ),
               ),
@@ -444,17 +491,38 @@ class _SetLine extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ColorScheme scheme = theme.colorScheme;
     final bool done = set.isCompleted;
+    final AppLocalizations l10n = context.l10n;
+    final String completion =
+        done ? l10n.workoutSetCompleted : l10n.workoutSetNotCompleted;
+    final String warmup = set.isWarmup ? l10n.workoutSetWarmup : '';
+    final String work = UnitFormatters.setWork(
+      kg: set.weightKg,
+      reps: set.reps,
+      durationSeconds: set.durationSeconds,
+      unit: unit,
+      l10n: l10n,
+    );
+    // Entered per set, and shown nowhere on this page before.
+    final String effort = <String>[
+      if (set.rpeTimes10 case final int rpe)
+        l10n.workoutSetRpe(UnitFormatters.plain(rpe / 10)),
+      if (set.restSeconds case final int rest)
+        l10n.workoutSetRest(UnitFormatters.duration(Duration(seconds: rest))),
+    ].join(' · ');
 
     return Semantics(
-      label: context.l10n.workoutSetSemantic(
-        index,
-        UnitFormatters.weight(set.weightKg, unit, context.l10n),
-        set.reps,
-        done
-            ? context.l10n.workoutSetCompleted
-            : context.l10n.workoutSetNotCompleted,
-        set.isWarmup ? context.l10n.workoutSetWarmup : '',
-      ),
+      label: <String>[
+        set.weightKg != 0 && set.reps > 0
+            ? l10n.workoutSetSemantic(
+                index,
+                UnitFormatters.weight(set.weightKg, unit, l10n),
+                set.reps,
+                completion,
+                warmup,
+              )
+            : l10n.workoutSetSemanticPlain(index, work, completion, warmup),
+        if (effort.isNotEmpty) effort,
+      ].join(l10n.listSeparator),
       child: ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -478,20 +546,29 @@ class _SetLine extends StatelessWidget {
                 color: done ? scheme.primary : scheme.onSurfaceVariant,
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                UnitFormatters.setLine(
-                    set.weightKg, set.reps, unit, context.l10n),
-                style: AppTypography.numeric(
-                  theme.textTheme.bodyMedium ?? const TextStyle(),
+              // Wraps: the set, its warm-up mark and its effort do not all
+              // fit on one line at a large text size.
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      work,
+                      style: AppTypography.numeric(
+                        theme.textTheme.bodyMedium ?? const TextStyle(),
+                      ),
+                    ),
+                    if (set.isWarmup)
+                      Text(
+                        l10n.workoutWarmupLabel,
+                        style: AppTypography.eyebrow(theme),
+                      ),
+                    if (effort.isNotEmpty)
+                      Text(effort, style: AppTypography.caption(theme)),
+                  ],
                 ),
               ),
-              if (set.isWarmup) ...<Widget>[
-                const SizedBox(width: AppSpacing.sm),
-                Text(
-                  context.l10n.workoutWarmupLabel,
-                  style: AppTypography.eyebrow(theme),
-                ),
-              ],
             ],
           ),
         ),

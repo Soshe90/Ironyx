@@ -207,6 +207,20 @@ abstract final class AppTheme {
               : BorderSide.none,
         ),
       ),
+      // The chosen AM or PM in the colour of the chosen hour. Its default is
+      // the tertiary container, a blue found nowhere else in the app.
+      timePickerTheme: TimePickerThemeData(
+        dayPeriodColor: WidgetStateColor.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? scheme.primaryContainer
+              : Colors.transparent,
+        ),
+        dayPeriodTextColor: WidgetStateColor.resolveWith(
+          (Set<WidgetState> states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimaryContainer
+              : scheme.onSurfaceVariant,
+        ),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(

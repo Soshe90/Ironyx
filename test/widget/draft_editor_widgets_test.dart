@@ -201,6 +201,7 @@ void main() {
     testWidgets('when marked done, not when unmarked', (tester) async {
       final _CountingHaptics haptics = _CountingHaptics();
       await pumpHarness(tester, haptics: haptics);
+      await tester.enterText(find.byType(TextField).at(1), '8');
 
       await tester.tap(doneButton(1));
       await tester.pump();
@@ -219,6 +220,7 @@ void main() {
         haptics: haptics,
         prefs: <String, Object>{'timer_haptics_enabled': false},
       );
+      await tester.enterText(find.byType(TextField).at(1), '8');
 
       await tester.tap(doneButton(1));
       await tester.pump();
@@ -240,6 +242,7 @@ void main() {
     expect(box().color, Colors.transparent);
     expect(side().color, scheme.outline);
 
+    await tester.enterText(find.byType(TextField).at(1), '8');
     await tester.tap(button);
     await tester.pump();
 
@@ -781,6 +784,12 @@ class _FakeController implements DraftEditorController {
       removedExerciseIds.add(exerciseId);
 
   final List<String> removedExerciseIds = <String>[];
+
+  @override
+  Future<void> restoreExercise(DraftExercise exercise, int index) async =>
+      restored.add((exercise.id, index));
+
+  final List<(String, int)> restored = <(String, int)>[];
 
   @override
   Future<void> reorderExercise(String exerciseId, int newIndex) =>

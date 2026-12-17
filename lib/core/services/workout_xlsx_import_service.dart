@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../database/app_database.dart';
 import '../database/daos/exercise_dao.dart';
 import '../database/daos/workout_dao.dart';
+import '../database/tables/workouts.dart' show kImportedWorkoutNote;
 
 import '../formatters/date_formatters.dart';
 import '../formatters/unit_formatters.dart';
@@ -198,8 +199,9 @@ class WorkoutXlsxImportService {
     return true;
   }
 
-  /// Writes all imported sessions. Historical sessions receive a neutral
-  /// one-hour duration because the workbook contains no session timestamps.
+  /// Writes all imported sessions. The workbook holds no times, so each one
+  /// is filed at noon UTC of its date, with no duration, and marked as
+  /// imported ([kImportedWorkoutNote]) so neither is shown as recorded.
   Future<void> apply(AppDatabase db, WorkoutXlsxImportResult result) {
     final workoutsToApply =
         result.workouts.where((w) => !w.isDuplicate).toList();
@@ -246,7 +248,6 @@ class WorkoutXlsxImportService {
           imported.date.day,
           12,
         );
-        final endedAt = startedAt.add(const Duration(hours: 1));
         final workoutId = _uuid.v4();
         final exercises = <WorkoutExercisesTableCompanion>[];
         final sets = <WorkoutSetsTableCompanion>[];
@@ -287,10 +288,10 @@ class WorkoutXlsxImportService {
           WorkoutsTableCompanion.insert(
             id: workoutId,
             startedAt: startedAt,
-            endedAt: Value(endedAt),
-            note: const Value('Imported from XLSX workout log'),
+            // An end is what marks a workout as finished.
+            endedAt: Value(startedAt),
+            note: const Value(kImportedWorkoutNote),
             totalVolumeKg: Value(volumeKg),
-            durationSeconds: const Value(3600),
           ),
           exercises,
           sets,

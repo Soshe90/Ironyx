@@ -110,18 +110,38 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
         );
       });
 
+  /// [getWithDetails], again after every change to a workout: an edit that
+  /// saved itself after the page under it was drawn left that page showing
+  /// the old sets.
+  Stream<WorkoutWithDetails?> watchWithDetails(String workoutId) =>
+      customSelect(
+        'SELECT 1',
+        readsFrom: {
+          workoutsTable,
+          workoutExercisesTable,
+          workoutSetsTable,
+          exercisesTable,
+        },
+      ).watch().asyncMap((_) => getWithDetails(workoutId));
+
   /// Delete a workout. Cascades to its exercises and sets (ADR: FK cascade).
   Future<void> deleteWorkout(String workoutId) =>
       (delete(workoutsTable)..where((t) => t.id.equals(workoutId))).go();
 
   /// Replace a workout's exercises and sets, and update its total volume.
   ///
-  /// Used by the edit flow — `startedAt`/`endedAt` are left untouched.
+  /// Used by the edit flow. The workout's times are left untouched unless
+  /// [time] is given. Then it ends its duration after it starts, or, with
+  /// none recorded, at the start: an end is what marks it as finished. An
+  /// imported workout given a real start (`isRecorded`) stops being marked as
+  /// imported, which is what hid the placeholder time it had; given only a
+  /// length, it keeps the mark without the placeholder hour.
   Future<void> updateWorkout({
     required String workoutId,
     required double totalVolumeKg,
     required List<WorkoutExercisesTableCompanion> exercises,
     required List<WorkoutSetsTableCompanion> sets,
+    ({DateTime startedAt, int? durationSeconds, bool isRecorded})? time,
   }) {
     return transaction(() async {
       await (delete(
@@ -132,6 +152,29 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
       await batch((b) => b.insertAll(workoutSetsTable, sets));
       await (update(workoutsTable)..where((t) => t.id.equals(workoutId)))
           .write(WorkoutsTableCompanion(totalVolumeKg: Value(totalVolumeKg)));
+      if (time == null) return;
+      await (update(workoutsTable)..where((t) => t.id.equals(workoutId))).write(
+        WorkoutsTableCompanion(
+          startedAt: Value(time.startedAt),
+          endedAt: Value(
+            time.startedAt.add(Duration(seconds: time.durationSeconds ?? 0)),
+          ),
+          durationSeconds: Value(time.durationSeconds),
+        ),
+      );
+      await (update(workoutsTable)
+            ..where(
+              (t) =>
+                  t.id.equals(workoutId) &
+                  t.note.like('$kImportedWorkoutNote%'),
+            ))
+          .write(
+        WorkoutsTableCompanion(
+          note: Value(
+            time.isRecorded ? null : kImportedWorkoutNoteLengthKnown,
+          ),
+        ),
+      );
     });
   }
 

@@ -37,17 +37,15 @@ class HistorySliverList extends ConsumerWidget {
     // Null while loading: rows keep their volume until the counts arrive.
     final Map<String, int>? setCounts =
         ref.watch(workoutSetCountsProvider).value;
-    final List<HistoryEntry> entries = groupHistoryByMonth(workouts);
+    final List<HistoryEntry> entries = groupHistoryByMonth(
+      workouts,
+      setCounts: setCounts ?? const <String, int>{},
+    );
 
     return SliverList.builder(
       itemCount: entries.length,
       itemBuilder: (context, index) => switch (entries[index]) {
-        MonthEntry(:final month, :final workoutCount, :final volumeKg) =>
-          _MonthHeader(
-            month: month,
-            workoutCount: workoutCount,
-            volumeKg: volumeKg,
-          ),
+        final MonthEntry entry => _MonthHeader(entry),
         WorkoutEntry(:final workout, :final firstInMonth) => Column(
             children: [
               if (!firstInMonth)
@@ -145,15 +143,9 @@ class DayWorkoutsSheet extends ConsumerWidget {
 
 /// `SEPTEMBER 2026 ........ 9 workouts · 62,106 kg`
 class _MonthHeader extends ConsumerWidget {
-  const _MonthHeader({
-    required this.month,
-    required this.workoutCount,
-    required this.volumeKg,
-  });
+  const _MonthHeader(this.entry);
 
-  final DateTime month;
-  final int workoutCount;
-  final double volumeKg;
+  final MonthEntry entry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -179,13 +171,17 @@ class _MonthHeader extends ConsumerWidget {
           runSpacing: AppSpacing.xxs,
           children: <Widget>[
             Text(
-              DateFormatters.of(context).monthYear(month).toUpperCase(),
+              DateFormatters.of(context).monthYear(entry.month).toUpperCase(),
               style: AppTypography.eyebrow(theme),
             ),
             Text(
               l10n.trackerMonthSummary(
-                l10n.progressWorkoutCount(workoutCount),
-                UnitFormatters.volume(volumeKg, unit, context.l10n),
+                l10n.progressWorkoutCount(entry.workoutCount),
+                // A month without any weight is measured in sets, as its
+                // rows are; "0 kg" read as nothing done.
+                entry.volumeKg <= 0 && entry.setCount > 0
+                    ? l10n.trackerSetCount(entry.setCount)
+                    : UnitFormatters.volume(entry.volumeKg, unit, l10n),
               ),
               style: AppTypography.caption(theme),
             ),

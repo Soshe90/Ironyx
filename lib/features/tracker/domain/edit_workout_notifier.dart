@@ -8,6 +8,7 @@ import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/workout_dao.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/database/tables/workout_sets.dart';
+import '../../../core/error_reporting.dart';
 import '../../../core/set_volume.dart';
 import '../../../core/theme/app_spacing.dart';
 import 'draft_editor_controller.dart';
@@ -19,7 +20,8 @@ const _uuid = Uuid();
 
 /// Loads a previously saved workout into an editable [WorkoutDraft] and
 /// writes the revised exercises/sets back — automatically, on a debounce,
-/// as well as explicitly via [save].
+/// as well as explicitly via [save]. Its start and length can be corrected
+/// too ([setStartedAt], [setDuration]).
 ///
 /// Scoped to the edit screen (autoDispose) — unlike [ActiveWorkoutNotifier]
 /// there is no local draft to restore after a kill, because every edit is
@@ -39,6 +41,12 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
   /// what the [build] dispose hook reads instead to flush a pending edit.
   WorkoutDraft? _latestDraft;
 
+  /// The start and length the database holds, so a write touches them only
+  /// when the user changed one.
+  late DateTime _savedStartedAt;
+  int? _savedDurationSeconds;
+  bool _savedHasRecordedTime = true;
+
   Timer? _autoSaveTimer;
   bool _dirty = false;
 
@@ -53,7 +61,7 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
       if (_dirty) {
         _dirty = false;
         final draft = _latestDraft;
-        if (draft != null) unawaited(_writeDraftToDb(draft));
+        if (draft != null) unawaited(_autoSave(draft));
       }
     });
 
@@ -66,6 +74,8 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
     final draft = WorkoutDraft(
       id: details.workout.id,
       startedAt: details.workout.startedAt,
+      durationSeconds: details.workout.durationSeconds,
+      hasRecordedTime: details.workout.hasRecordedTime,
       exercises: [
         for (final exercise in details.exercises)
           DraftExercise(
@@ -93,6 +103,9 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
       ],
     );
     _latestDraft = draft;
+    _savedStartedAt = draft.startedAt;
+    _savedHasRecordedTime = draft.hasRecordedTime;
+    _savedDurationSeconds = draft.durationSeconds;
     return draft;
   }
 
@@ -129,6 +142,32 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
         exercises: draft.exercises.where((e) => e.id != exerciseId).toList(),
       ),
     );
+  }
+
+  @override
+  Future<void> restoreExercise(DraftExercise exercise, int index) async {
+    if (!ref.mounted) return;
+    final draft = state.value;
+    if (draft == null || draft.exercises.any((e) => e.id == exercise.id)) {
+      return;
+    }
+    final exercises = [...draft.exercises]
+      ..insert(index.clamp(0, draft.exercises.length), exercise);
+    _setDraft(draft.copyWith(exercises: exercises));
+  }
+
+  /// Corrects when the workout started. Its length stays as it was.
+  void setStartedAt(DateTime startedAt) {
+    final draft = state.value;
+    if (draft == null) return;
+    _setDraft(draft.copyWith(startedAt: startedAt, hasRecordedTime: true));
+  }
+
+  /// Corrects how long the workout lasted; null records no duration.
+  void setDuration(Duration? duration) {
+    final draft = state.value;
+    if (draft == null) return;
+    _setDraft(draft.copyWith(durationSeconds: duration?.inSeconds));
   }
 
   @override
@@ -316,8 +355,25 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
     _dirty = false;
     final draft = state.value;
     if (draft == null || draft.exercises.isEmpty) return;
-    await _writeDraftToDb(draft);
-    ref.invalidate(workoutDetailProvider(draft.id));
+    try {
+      await _writeDraftToDb(draft);
+    } on Object {
+      // Still unsaved: leaving the page tries once more.
+      _dirty = true;
+      rethrow;
+    }
+  }
+
+  /// A write nobody is waiting for. A failure is reported, and the draft
+  /// stays marked unsaved so that the next edit, Done, or leaving the page
+  /// tries again; it used to escape unhandled and count as saved.
+  Future<void> _autoSave(WorkoutDraft draft) async {
+    try {
+      await _writeDraftToDb(draft);
+    } on Object catch (error, stackTrace) {
+      _dirty = true;
+      reportError(error, stackTrace, context: 'EditWorkoutNotifier.autoSave');
+    }
   }
 
   void _setDraft(WorkoutDraft draft) {
@@ -332,7 +388,7 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
     _autoSaveTimer = Timer(AppDuration.autoSaveDebounce, () {
       _dirty = false;
       final draft = _latestDraft;
-      if (draft != null) unawaited(_writeDraftToDb(draft));
+      if (draft != null) unawaited(_autoSave(draft));
     });
   }
 
@@ -384,11 +440,24 @@ class EditWorkoutNotifier extends _$EditWorkoutNotifier
       }
     }
 
+    final bool timeChanged = draft.startedAt != _savedStartedAt ||
+        draft.hasRecordedTime != _savedHasRecordedTime ||
+        draft.durationSeconds != _savedDurationSeconds;
     await _dao.updateWorkout(
       workoutId: draft.id,
       totalVolumeKg: totalVolumeKg,
       exercises: workoutExercises,
       sets: workoutSets,
+      time: timeChanged
+          ? (
+              startedAt: draft.startedAt,
+              durationSeconds: draft.durationSeconds,
+              isRecorded: draft.hasRecordedTime,
+            )
+          : null,
     );
+    _savedStartedAt = draft.startedAt;
+    _savedHasRecordedTime = draft.hasRecordedTime;
+    _savedDurationSeconds = draft.durationSeconds;
   }
 }

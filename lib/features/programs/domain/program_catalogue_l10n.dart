@@ -3,47 +3,73 @@ import 'package:flutter/widgets.dart';
 import '../../../core/database/daos/program_dao.dart';
 import '../../../core/database/tables/programs.dart';
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/services/program_seeder.dart'
+    show builtInProgramDescription;
 import '../../library/domain/exercise_catalogue_ar.dart';
 import 'program_catalogue_ar.dart';
 
-/// Localized display copy for a built-in program row.
+/// Localized display copy for a program row.
 ///
 /// Mirrors `ExerciseL10n` in `exercise_catalogue_l10n.dart`: translate at
 /// the point of display, never the stored row, so a re-seed can't clobber
 /// a translation and a user's own program keeps the words they typed.
 extension ProgramL10n on Program {
-  String displayName(BuildContext context) =>
-      _lookup(context, kProgramNamesAr, id) ?? name;
+  String displayName(BuildContext context) => shownName(context.l10n);
 
-  /// The seeded description ("Full body · 3 days/week") re-composed from
-  /// [splitType] and [dayCount] through the ARB, rather than translating
-  /// the stored sentence directly — the DB only holds the English one.
+  /// The name in the app's language while it is the seeded one; a name the
+  /// user typed, as typed.
   ///
-  /// Falls back to the stored [description] for anything outside the three
-  /// built-in split types: a custom program's description is freeform user
-  /// text with no split type to recompose from, and translating it would
-  /// show the user words they never wrote.
-  String? localizedDescription(BuildContext context, int dayCount) {
-    if (Localizations.localeOf(context).languageCode != 'ar') {
-      return description;
-    }
-    final AppLocalizations l10n = context.l10n;
+  /// It was looked up by id alone, so a built-in program renamed in Arabic
+  /// went on showing its old name.
+  String shownName(AppLocalizations l10n) =>
+      _isArabic(l10n) && name == kSeededProgramNames[id]
+          ? kProgramNamesAr[id] ?? name
+          : name;
+
+  String? localizedDescription(BuildContext context, int dayCount) =>
+      shownDescription(context.l10n, dayCount);
+
+  /// The seeded description ("Full body · 3 days/week") composed again from
+  /// [splitType] and [dayCount] through the ARB: the DB only holds the
+  /// English one, with the days it was seeded with.
+  ///
+  /// Anything else is the user's own text and is returned as it is, also on
+  /// a built-in program they have edited.
+  String? shownDescription(AppLocalizations l10n, int dayCount) {
     final String? splitLabel = switch (splitType) {
       'fullBody' => l10n.programSplitFullBody,
       'upperLower' => l10n.programSplitUpperLower,
       'ppl' => l10n.programSplitPpl,
       _ => null,
     };
-    if (splitLabel == null) return description;
+    final bool isSeeded = <int>[for (int n = 1; n <= 7; n++) n].any(
+      (int n) => description == builtInProgramDescription(splitType ?? '', n),
+    );
+    if (splitLabel == null || !isSeeded) return description;
     return '$splitLabel · ${l10n.programWeeklyFrequency(dayCount)}';
   }
 }
 
-/// Localized display copy for one day within a built-in program.
+/// Localized display copy for one day within a program.
 extension ProgramDayL10n on ProgramDay {
-  String displayDayName(BuildContext context) =>
-      _lookup(context, kProgramDayNamesAr, templateId) ?? dayName;
+  String displayDayName(BuildContext context) => shownDayName(context.l10n);
+
+  /// As [ProgramL10n.shownName], for a day of a built-in program. Found by
+  /// name, since saving an edit gives every day a new [templateId]: all its
+  /// days turned English after changing one set.
+  String shownDayName(AppLocalizations l10n) {
+    if (!_isArabic(l10n) || !kProgramNamesAr.containsKey(programId)) {
+      return dayName;
+    }
+    for (final MapEntry<String, String> seeded
+        in kSeededProgramDayNames.entries) {
+      if (seeded.value == dayName) return kProgramDayNamesAr[seeded.key]!;
+    }
+    return dayName;
+  }
 }
+
+bool _isArabic(AppLocalizations l10n) => l10n.localeName == 'ar';
 
 /// Localized display copy for one exercise row within a program day.
 ///
