@@ -385,7 +385,7 @@ class DataManagementSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final table in highlights)
-                  Text('${counts[table]} ${_friendlyName(context, table)}'),
+                  Text(_tableCount(context.l10n, table, counts[table]!)),
                 if (highlights.isEmpty)
                   Text(context.l10n.dataImportNoWorkoutData),
                 if (missingTables.isNotEmpty || unknownTables.isNotEmpty) ...[
@@ -448,19 +448,19 @@ class DataManagementSection extends ConsumerWidget {
     );
   }
 
-  /// Turns a raw drift table name into something readable in a summary.
+  /// "3 workouts" for a raw drift table name and its row count.
   ///
-  /// The five tables a backup actually carries get a translated name; anything
-  /// else falls back to de-snake-casing the identifier, which is what this
-  /// did for every table before.
-  String _friendlyName(BuildContext context, String rawTableName) =>
+  /// The five tables the preview lists get a translated, pluralised line;
+  /// anything else falls back to de-snake-casing the identifier.
+  String _tableCount(AppLocalizations l10n, String rawTableName, int count) =>
       switch (rawTableName) {
-        'workouts_table' => context.l10n.dataTableWorkouts,
-        'workout_sets_table' => context.l10n.dataTableWorkoutSets,
-        'timer_sessions_table' => context.l10n.dataTableTimerSessions,
-        'body_metrics_table' => context.l10n.dataTableBodyMetrics,
-        'templates_table' => context.l10n.dataTableTemplates,
-        _ => rawTableName.replaceAll('_table', '').replaceAll('_', ' '),
+        'workouts_table' => l10n.dataTableWorkouts(count),
+        'workout_sets_table' => l10n.dataTableWorkoutSets(count),
+        'timer_sessions_table' => l10n.dataTableTimerSessions(count),
+        'body_metrics_table' => l10n.dataTableBodyMetrics(count),
+        'templates_table' => l10n.dataTableTemplates(count),
+        _ => '$count '
+            '${rawTableName.replaceAll('_table', '').replaceAll('_', ' ')}',
       };
 
   Future<void> _showError(BuildContext context, String message) =>

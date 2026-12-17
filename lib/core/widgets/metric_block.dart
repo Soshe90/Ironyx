@@ -7,6 +7,7 @@ import 'error_view.dart';
 import 'loading_shimmer.dart';
 import 'metric_value.dart';
 import 'trend_badge.dart';
+import 'trend_icons.dart';
 
 /// Eyebrow label, big tabular number, caption, optional trend — the shape
 /// every fitness metric in this app takes.
@@ -69,7 +70,12 @@ class MetricBlock extends StatelessWidget {
         Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(icon, size: 14, color: scheme.onSurfaceVariant),
+              Icon(
+                icon,
+                size: 14,
+                color: scheme.onSurfaceVariant,
+                textDirection: trendIconDirection(icon),
+              ),
               const SizedBox(width: AppSpacing.xs),
             ],
             Expanded(

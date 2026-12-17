@@ -20,6 +20,7 @@ extension AuthFailureL10n on AuthFailure {
         AuthFailureKind.emailNotConfirmed => l10n.authErrorEmailNotConfirmed,
         AuthFailureKind.rateLimited => l10n.authErrorRateLimited,
         AuthFailureKind.offline => l10n.authErrorOffline,
+        AuthFailureKind.serverUnavailable => l10n.errorServerUnavailable,
         AuthFailureKind.notConfigured => l10n.authErrorNotConfigured,
         AuthFailureKind.unknown => l10n.authErrorUnknown,
       };

@@ -104,7 +104,16 @@ void main() {
   test('a failed deletion is reported and leaves the user signed in', () async {
     rpcStatus = 500;
 
-    await expectLater(service.deleteAccount(), throwsA(isA<AuthFailure>()));
+    await expectLater(
+      service.deleteAccount(),
+      throwsA(
+        isA<AuthFailure>().having(
+          (AuthFailure f) => f.kind,
+          'kind',
+          AuthFailureKind.serverUnavailable,
+        ),
+      ),
+    );
 
     expect(requests, ['POST /rest/v1/rpc/delete_my_account']);
     expect(service.currentUser?.id, 'user-1');

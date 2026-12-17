@@ -151,19 +151,45 @@ void main() {
     await pumpPage(tester);
 
     // Nothing to advise on yet.
-    expect(find.textContaining('overweight'), findsNothing);
+    expect(find.textContaining('high for your height'), findsNothing);
 
     await enterNumber(tester, rowLabel: 'Height', value: '172');
-    expect(find.textContaining('overweight'), findsNothing);
+    expect(find.textContaining('high for your height'), findsNothing);
 
     await enterNumber(tester, rowLabel: 'Weight', value: '94');
     await tester.pumpAndSettle();
-    expect(find.textContaining('overweight'), findsOneWidget);
+    expect(find.textContaining('high for your height'), findsOneWidget);
 
     // Advisory only: Confirm must still commit.
     await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
     await tester.pumpAndSettle();
     expect((await ProfileDao(database).get())!.heightCm, 172);
+
+    await disposeApp(tester);
+  });
+
+  testWidgets('a failed save says so without printing the raw error',
+      (tester) async {
+    await pumpApp(
+      tester,
+      initialLocation: Routes.personalDetails,
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        profileDaoProvider.overrideWithValue(_FailingProfileDao(database)),
+      ],
+      prefs: seededPrefs,
+      surfaceSize: const Size(400, 1000),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Couldn't save your details. Please try again."),
+      findsOneWidget,
+    );
+    expect(find.textContaining('disk I/O'), findsNothing);
 
     await disposeApp(tester);
   });
@@ -183,4 +209,12 @@ void main() {
 
     await disposeApp(tester);
   });
+}
+
+class _FailingProfileDao extends ProfileDao {
+  _FailingProfileDao(super.db);
+
+  @override
+  Future<void> upsert(ProfilesTableCompanion changes) async =>
+      throw StateError('disk I/O error');
 }

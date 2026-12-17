@@ -4,7 +4,7 @@ permalink: /privacy/
 ---
 # Privacy Policy — Liftanium
 
-**Last updated: November 15, 2026**
+**Last updated: December 17, 2026**
 
 Liftanium ("the app") is an offline-first workout and fitness log. This policy
 explains what data the app collects, where it goes, how it is used, and what
@@ -92,13 +92,13 @@ required for those purposes.
 
 - **Internet** — only used for sign-in and the optional cloud backup
   described above. The app functions fully offline without it.
-- **Notifications** — to alert you when a timer phase changes or a rest
-  timer finishes while the app is in the background.
+- **Notifications** — to alert you when a phase changes or the timer
+  finishes in the Timer tab while the app is in the background.
 - **Vibrate** — for haptic feedback on timers and set completion.
 - **Wake lock** — to keep the screen on during an active workout so a
   timer doesn't get interrupted.
-- **Receive boot completed** — to re-schedule a pending rest-timer
-  notification if your phone restarts mid-workout.
+- **Receive boot completed** — to re-schedule a pending timer notification
+  if your phone restarts while a timer is running.
 - **Exact alarms** — so a timer phase-change notification arrives at the
   moment the phase changes rather than being delayed by the system. It is
   used only for the timers you start.
@@ -119,15 +119,16 @@ behavioral tracking.
 
 ## Data deletion and your choices
 
-- **Local data:** Settings → Data Management → Delete everything. You can
+- **Local data:** Settings → Data → Delete all data. You can
   also uninstall Liftanium or export your data before deleting it. Local data is
   not recoverable after deletion unless you previously made a cloud backup or
   export.
 - **Account and cloud backup:** If you use an account, Settings → Account →
   Delete account permanently removes your Supabase account and associated
-  cloud backup. You must type `DELETE` to confirm. Workouts and other data
+  cloud backup. To confirm, you type the word the app shows (`DELETE` in
+  English, `حذف` in Arabic). Workouts and other data
   stored locally on this device remain until you separately remove them from
-  Settings → Data Management. If you cannot use the in-app option, email
+  Settings → Data. If you cannot use the in-app option, email
   mustafa.salih15@gmail.com to request deletion of your Supabase account,
   email address, cloud backup, and other personal data held for your account.
   We may ask you to verify ownership before processing the request.

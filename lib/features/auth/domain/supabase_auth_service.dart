@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../../../core/server_status.dart';
 import 'auth_service.dart';
 
 /// The only file in the app allowed to reference `supabase_flutter`.
@@ -197,6 +198,15 @@ class SupabaseAuthService implements AuthService {
       // Catching `dart:io`'s SocketException here would be both redundant
       // and fatal to the web build (ADR-6) — the import alone breaks it.
       throw AuthFailure(_kindOf(error), detail: error.message);
+    } on sb.PostgrestException catch (error) {
+      // Account deletion is a database call, not an auth one.
+      _log(error);
+      throw AuthFailure(
+        isServerFault(error.code)
+            ? AuthFailureKind.serverUnavailable
+            : AuthFailureKind.unknown,
+        detail: error.message,
+      );
     } on TimeoutException catch (error) {
       _log(error);
       throw AuthFailure(AuthFailureKind.offline, detail: error.message);
@@ -213,10 +223,12 @@ class SupabaseAuthService implements AuthService {
   }
 
   static AuthFailureKind _kindOf(sb.AuthException error) {
-    // Thrown for DNS failures, refused connections and timeouts — the SDK's
-    // own signal that the request never reached the server.
+    // Thrown for DNS failures, refused connections and timeouts, with no
+    // status, and for any HTTP 5xx, with the status.
     if (error is sb.AuthRetryableFetchException) {
-      return AuthFailureKind.offline;
+      return isServerFault(error.statusCode)
+          ? AuthFailureKind.serverUnavailable
+          : AuthFailureKind.offline;
     }
     if (error is sb.AuthWeakPasswordException) {
       return AuthFailureKind.weakPassword;

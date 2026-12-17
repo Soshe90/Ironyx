@@ -53,6 +53,9 @@ enum CloudBackupFailureKind {
   /// Network unreachable.
   offline,
 
+  /// The server was reached and answered with a fault (HTTP 5xx).
+  serverUnavailable,
+
   /// The stored backup could not be decoded, or came from an incompatible
   /// database schema.
   corrupt,

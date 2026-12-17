@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ironyx/core/config/support_links.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/exercise_dao.dart';
 import 'package:ironyx/core/formatters/unit_formatters.dart';
@@ -262,6 +264,59 @@ void main() {
       expect(find.textContaining('never leaves'), findsNothing);
     });
 
+    testWidgets('About opens the privacy policy and a support mail',
+        (tester) async {
+      final List<String> opened = <String>[];
+      bool canOpen = true;
+      const MethodChannel channel =
+          MethodChannel('plugins.flutter.io/url_launcher');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel,
+          (MethodCall call) async {
+        if (call.method == 'launch') {
+          opened
+              .add((call.arguments as Map<Object?, Object?>)['url']! as String);
+        }
+        return canOpen;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null));
+      await pumpApp(
+        tester,
+        initialLocation: '/settings',
+        overrides: [appDatabaseProvider.overrideWithValue(database)],
+      );
+      await tester.pumpAndSettle();
+
+      Future<void> tapRow(String title) async {
+        await tester.scrollUntilVisible(
+          find.text(title),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(title));
+        await tester.pumpAndSettle();
+      }
+
+      await tapRow('Privacy policy');
+      expect(opened.single, SupportLinks.privacyPolicy.toString());
+
+      // The address is on screen, for a phone with no mail app.
+      await tapRow('Contact us');
+      expect(find.text(SupportLinks.email), findsOneWidget);
+      expect(
+        opened.last,
+        SupportLinks.mailto(appVersion: kAppVersion).toString(),
+      );
+
+      canOpen = false;
+      await tapRow('Contact us');
+      expect(
+        find.text("Couldn't open a mail app. Write to ${SupportLinks.email}"),
+        findsOneWidget,
+      );
+    });
+
     testWidgets(
         'About section shows the exercise-data credit and opens the '
         'license page', (tester) async {
@@ -282,6 +337,8 @@ void main() {
       await tester.tap(find.text('Exercise data & photos'));
       await tester.pumpAndSettle();
       expect(find.textContaining('free-exercise-db'), findsWidgets);
+      // It said every exercise came from there; four are the app's own.
+      expect(find.textContaining('made for Liftanium'), findsOneWidget);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 

@@ -91,6 +91,8 @@ void main() {
     );
     final Rect search = tester.getRect(find.byIcon(Icons.search));
     expect(icon.overlaps(search), isFalse);
+    // Nor has a user's own exercise any steps: no heading over nothing.
+    expect(find.text('Instructions'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -121,7 +123,7 @@ void main() {
     await tester.tap(find.text('Bench Press'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Failed to load exercises'), findsOneWidget);
+    expect(find.text("Couldn't load exercises"), findsOneWidget);
     // Compared, not pinned: Riverpod may also retry on its own schedule.
     final int before = calls;
     expect(before, greaterThanOrEqualTo(1));
@@ -130,7 +132,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(calls, greaterThan(before));
-    expect(find.text('Failed to load exercises'), findsOneWidget);
+    expect(find.text("Couldn't load exercises"), findsOneWidget);
   });
 
   testWidgets('a quick double tap never stacks two sheets', (tester) async {

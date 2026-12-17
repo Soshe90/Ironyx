@@ -309,14 +309,16 @@ class _ExerciseDetailBody extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.xl),
 
-        // Instructions
-        Text(
-          context.l10n.libraryInstructions,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w600,
+        // Instructions. A user's own exercise has none: no bare heading.
+        if (instructions.isNotEmpty) ...<Widget>[
+          Text(
+            context.l10n.libraryInstructions,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.md),
+        ],
         for (var i = 0; i < instructions.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),

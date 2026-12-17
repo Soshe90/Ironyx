@@ -6,6 +6,7 @@ import 'dart:typed_data' show BytesBuilder;
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../../../core/server_status.dart';
 import '../domain/cloud_backup_service.dart';
 
 /// Compresses and encodes [payload] for upload, refusing a result larger
@@ -201,10 +202,7 @@ class SupabaseCloudBackupService implements CloudBackupService {
     } on sb.PostgrestException catch (error) {
       throw CloudBackupFailure(_kindOf(error), detail: error.message);
     } on sb.AuthException catch (error) {
-      throw CloudBackupFailure(
-        CloudBackupFailureKind.notSignedIn,
-        detail: error.message,
-      );
+      throw CloudBackupFailure(authFailureKind(error), detail: error.message);
     } on TimeoutException catch (error) {
       throw CloudBackupFailure(
         CloudBackupFailureKind.offline,
@@ -233,6 +231,22 @@ class SupabaseCloudBackupService implements CloudBackupService {
   /// has not been run — so they get a message that says so instead of
   /// "something went wrong". `23514` is a check-constraint violation, and the
   /// only check on `backups` is the payload size limit.
+  /// Why the client could not get a valid access token for the request.
+  ///
+  /// The SDK refreshes an expired token first and aborts the request when
+  /// that fails. A refresh that failed because the server was down, or the
+  /// phone offline, leaves the user signed in; "Sign in first" was shown for
+  /// both, and signing in would have failed the same way.
+  @visibleForTesting
+  static CloudBackupFailureKind authFailureKind(sb.AuthException error) {
+    if (error is! sb.AuthRetryableFetchException) {
+      return CloudBackupFailureKind.notSignedIn;
+    }
+    return isServerFault(error.statusCode)
+        ? CloudBackupFailureKind.serverUnavailable
+        : CloudBackupFailureKind.offline;
+  }
+
   CloudBackupFailureKind _kindOf(sb.PostgrestException error) {
     return switch (error.code) {
       '23514' => CloudBackupFailureKind.tooLarge,
@@ -242,6 +256,8 @@ class SupabaseCloudBackupService implements CloudBackupService {
       'PGRST205' =>
         CloudBackupFailureKind.notProvisioned,
       'PGRST116' => CloudBackupFailureKind.noBackupYet,
+      final String? code when isServerFault(code) =>
+        CloudBackupFailureKind.serverUnavailable,
       _ => CloudBackupFailureKind.unknown,
     };
   }

@@ -5,6 +5,7 @@ import '../l10n/l10n_extension.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'sheet_handle.dart';
+import 'trend_icons.dart';
 
 /// A plain-language explanation of one metric.
 ///
@@ -139,6 +140,7 @@ class _MetricExplainerSheet extends StatelessWidget {
                   ),
                   child: Icon(
                     explainer.icon,
+                    textDirection: trendIconDirection(explainer.icon),
                     size: 20,
                     color: scheme.onPrimaryContainer,
                   ),

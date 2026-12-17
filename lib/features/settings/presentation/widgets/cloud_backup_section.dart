@@ -110,11 +110,19 @@ class _CloudBackupSectionState extends ConsumerState<CloudBackupSection> {
     final AppLocalizations l10n = context.l10n;
     final DateFormatters dates = DateFormatters.of(context);
 
+    // A failed check is retried by itself, and while it waits to try again
+    // the state is "loading, with an error". `when` shows that as loading,
+    // so a server fault read "Checking…" for over a minute (seen on a phone,
+    // 2026-12-17). Say what is wrong; a retry that works replaces it.
+    if (status.hasError) {
+      final Object? error = status.error;
+      return error is CloudBackupFailure
+          ? error.messageFor(l10n)
+          : l10n.backupCouldNotCheck;
+    }
     return status.when(
       loading: () => l10n.backupChecking,
-      error: (error, _) => error is CloudBackupFailure
-          ? error.messageFor(l10n)
-          : l10n.backupCouldNotCheck,
+      error: (_, __) => l10n.backupCouldNotCheck,
       data: (info) => info == null
           ? l10n.backupNoneYet
           : l10n.backupStatusLine(

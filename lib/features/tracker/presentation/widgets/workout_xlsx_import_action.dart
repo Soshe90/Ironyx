@@ -54,7 +54,7 @@ class WorkoutXlsxImportAction extends ConsumerWidget {
     }
     if (!context.mounted) return;
 
-    final sourceUnit = await _chooseUnit(context);
+    final sourceUnit = await chooseUnit(context);
     if (sourceUnit == null || !context.mounted) return;
 
     final bytes = await picked.readAsBytes();
@@ -117,18 +117,24 @@ class WorkoutXlsxImportAction extends ConsumerWidget {
     );
   }
 
-  static Future<WeightUnit?> _chooseUnit(BuildContext context) {
+  /// Asks which unit the workbook's weights are in. Visible for tests, which
+  /// cannot drive the platform file picker that comes before it.
+  @visibleForTesting
+  static Future<WeightUnit?> chooseUnit(BuildContext context) {
     return showDialog<WeightUnit>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.importXlsxUnitTitle),
         content: Text(context.l10n.importXlsxUnitBody),
+        // Equal weight on purpose: this is asked before the file is read, so
+        // the app has no basis for recommending either. It used to say the
+        // workbook "looks like it uses pounds", for every file.
         actions: [
-          TextButton(
+          FilledButton.tonal(
             onPressed: () => Navigator.pop(context, WeightUnit.kg),
             child: Text(context.l10n.importXlsxUnitKg),
           ),
-          FilledButton(
+          FilledButton.tonal(
             onPressed: () => Navigator.pop(context, WeightUnit.lb),
             child: Text(context.l10n.importXlsxUnitLb),
           ),

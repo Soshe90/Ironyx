@@ -62,12 +62,17 @@
   "settingsDataTitle": "البيانات",
   "settingsDataSubtitle": "تُحفظ بياناتك على هذا الجهاز",
   "settingsStorageNote": "تبقى بيانات تدريبك على هذا الجهاز، ولا تخرج منه إلا إذا صدّرتها أو أخذت نسخة احتياطية في حسابك بنفسك.",
+  "errorServerUnavailable": "الخادم لا يستجيب الآن. بياناتك على هذا الجهاز بأمان. حاول مرة أخرى بعد دقائق.",
+  "settingsPrivacyPolicyTitle": "سياسة الخصوصية",
+  "settingsPrivacyPolicySubtitle": "ما الذي يُحفظ، وأين، وكيف تحذفه",
+  "settingsContactTitle": "تواصل معنا",
+  "settingsContactOpenFailed": "تعذّر فتح تطبيق البريد. راسلنا على {email}",
   "settingsVersionTitle": "الإصدار",
   "settingsAboutTitle": "حول التطبيق",
   "settingsAboutSubtitle": "الإصدار، التراخيص، ومصدر بيانات التمارين",
   "settingsExerciseCreditsTitle": "بيانات التمارين والصور",
-  "settingsExerciseCreditsSubtitle": "من free-exercise-db، وهي مُتاحة للملكية العامة",
-  "settingsExerciseCreditsBody": "اسم كل تمرين وتعليماته وصورته في هذا التطبيق مصدرها free-exercise-db، وهي قاعدة بيانات تمارين للملكية العامة (رخصة Unlicense). لا يوجد أي التزام قانوني بذكر المصدر، لكننا نذكره هنا على أي حال.",
+  "settingsExerciseCreditsSubtitle": "معظمها من free-exercise-db، وهي ضمن الملكية العامة",
+  "settingsExerciseCreditsBody": "معظم التمارين وصورها وتعليماتها الأصلية من free-exercise-db، وهي قاعدة بيانات تمارين في الملكية العامة (رخصة Unlicense). عدّلنا كثيرًا من التعليمات، وأضفنا بضعة تمارين أُعدّت نصوصها وصورها لتطبيق Liftanium. لا تشترط الرخصة ذكر المصدر، لكننا نذكره هنا.",
   "settingsExerciseCreditsViewSource": "عرض المصدر على GitHub",
   "settingsExerciseCreditsOpenFailed": "تعذّر فتح الرابط",
   "settingsLicensesTitle": "تراخيص البرمجيات مفتوحة المصدر",
@@ -88,7 +93,7 @@
 
   "backupErrorNotSignedIn": "سجّل الدخول أولًا — تُحفظ النسخة الاحتياطية مع حسابك.",
   "backupErrorNotConfigured": "النسخ الاحتياطي غير متاح في هذه النسخة.",
-  "backupErrorNotProvisioned": "لم يُهيّأ النسخ الاحتياطي على الخادم بعد. نفّذ أوامر SQL الموجودة في docs/cloud_backup_setup.sql على مشروع Supabase الخاص بك.",
+  "backupErrorNotProvisioned": "النسخ الاحتياطي غير متاح على الخادم حاليًا. بياناتك على هذا الجهاز لم تتأثر. حاول لاحقًا.",
   "backupErrorNoBackupYet": "لا توجد نسخة احتياطية محفوظة لهذا الحساب بعد.",
   "backupErrorOffline": "تعذّر الوصول إلى الخادم. تحقّق من اتصالك وحاول مرة أخرى.",
   "backupErrorCorrupt": "تعذّرت قراءة هذه النسخة الاحتياطية. ربما أُنشئت بإصدار أحدث من التطبيق.",
@@ -98,7 +103,7 @@
   "backupErrorUnknown": "حدث خطأ ما. حاول مرة أخرى.",
 
   "backupSectionTitle": "النسخ الاحتياطي للحساب",
-  "backupSectionSubtitle": "مؤقّت أثناء فترة اختبار التطبيق — نسخة احتياطية واحدة لكل حساب، تُستبدل في كل مرة تنسخ فيها",
+  "backupSectionSubtitle": "نسخة احتياطية واحدة لكل حساب، وكل نسخة جديدة تحلّ محلّ السابقة",
   "backupSignInTitle": "سجّل الدخول لإنشاء نسخة احتياطية",
   "backupSignInSubtitle": "تُحفظ النسخة الاحتياطية مع حسابك، فيمكنك إعادة تثبيت التطبيق وتسجيل الدخول لاستعادة بياناتك.",
   "backupLastBackup": "آخر نسخة احتياطية",
@@ -129,21 +134,16 @@
   "backupRestoreSubtitle": "يستبدل البيانات الموجودة على هذا الجهاز بنسختك الاحتياطية",
   "backupRestoreConfirmTitle": "الاستعادة من حسابك؟",
   "backupRestoreConfirmWhich": "ستُستعاد النسخة الاحتياطية المحفوظة بتاريخ {backup}.",
-  "backupRestoreConfirmBody": "ستُستبدل كل بياناتك الحالية على هذا الجهاز بنسختك الاحتياطية.\n\nتُحفظ نسخة من البيانات الحالية أولًا، ويمكنك التراجع عن ذلك من إدارة البيانات.",
+  "backupRestoreConfirmBody": "ستُستبدل كل بياناتك الحالية على هذا الجهاز بنسختك الاحتياطية.\n\nتُحفظ نسخة من البيانات الحالية أولًا، ويمكنك التراجع عن ذلك من الإعدادات ← البيانات.",
   "backupRestoreAction": "استعادة",
   "backupRestoring": "جارٍ الاستعادة…",
   "backupRestored": "تمت الاستعادة من حسابك",
 
   "actionGotIt": "فهمت",
 
-  "navTracker": "التمارين",
+  "navTracker": "التدريب",
   "routeNotFoundTitle": "غير موجود",
-  "routeNotFoundBody": "لا يوجد مسار لـ {uri}",
-  "@routeNotFoundBody": {
-    "placeholders": {
-      "uri": { "type": "String" }
-    }
-  },
+  "routeNotFoundBody": "هذه الصفحة غير موجودة.",
 
   "dayCount": "{count, plural, zero{لا أيام} one{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
   "@dayCount": {
@@ -162,17 +162,17 @@
   "trackerShowCalendar": "عرض التقويم",
   "trackerHideCalendar": "إخفاء التقويم",
   "trackerImportMenu": "استيراد",
-  "trackerImportWorkoutsXlsx": "استيراد تمارين من XLSX",
+  "trackerImportWorkoutsXlsx": "استيراد جلسات من XLSX",
   "trackerMoreExercises": "+{count}",
   "trackerMonthSummary": "{workouts} · {volume}",
-  "trackerNoWorkouts": "لا توجد تمارين بعد",
-  "trackerNoWorkoutsMessage": "أنهِ تمرينًا وسيظهر هنا، مع حجمك التدريبي وأي أرقام قياسية.",
+  "trackerNoWorkouts": "لا توجد جلسات بعد",
+  "trackerNoWorkoutsMessage": "أنهِ جلسة تدريبية وستظهر هنا، مع حجمك التدريبي وأي أرقام قياسية.",
   "trackerHistoryLoadFailed": "تعذّر تحميل السجلّ",
   "trackerHistoryLoading": "جارٍ تحميل السجلّ",
   "trackerProgramsLoadFailed": "تعذّر تحميل البرامج",
-  "trackerDayWorkoutsTitle": "تمارين يوم {date}",
+  "trackerDayWorkoutsTitle": "جلسات يوم {date}",
   "trackerSetCount": "{count, plural, zero{لا مجموعات} one{مجموعة واحدة} two{مجموعتان} few{{count} مجموعات} many{{count} مجموعةً} other{{count} مجموعة}}",
-  "trackerWorkoutSemanticSets": "تمرين في {date}، {sets}",
+  "trackerWorkoutSemanticSets": "جلسة في {date}، {sets}",
   "trackerProgramSemantic": "{name}، {days}",
   "@trackerProgramSemantic": {
     "placeholders": {
@@ -180,20 +180,20 @@
       "days": { "type": "String" }
     }
   },
-  "trackerResumeWithCount": "متابعة التمرين · {exercises}",
+  "trackerResumeWithCount": "متابعة الجلسة · {exercises}",
   "@trackerResumeWithCount": {
     "placeholders": {
       "exercises": { "type": "String" }
     }
   },
-  "trackerWorkoutSemantic": "تمرين في {date}، حجم تدريبي {volume}",
+  "trackerWorkoutSemantic": "جلسة في {date}، حجم تدريبي {volume}",
   "@trackerWorkoutSemantic": {
     "placeholders": {
       "date": { "type": "String" },
       "volume": { "type": "String" }
     }
   },
-  "trackerWorkoutSemanticPr": "تمرين في {date}، حجم تدريبي {volume}، رقم قياسي",
+  "trackerWorkoutSemanticPr": "جلسة في {date}، حجم تدريبي {volume}، رقم قياسي",
   "@trackerWorkoutSemanticPr": {
     "placeholders": {
       "date": { "type": "String" },
@@ -223,14 +223,14 @@
   "statExercises": "التمارين",
   "statSets": "المجموعات",
 
-  "workoutDetailTitle": "التمرين",
-  "workoutEditTitle": "تعديل التمرين",
-  "workoutEditTooltip": "تعديل التمرين",
-  "workoutDeleteTooltip": "حذف التمرين",
-  "workoutNotFound": "التمرين غير موجود",
-  "workoutNotFoundMessage": "ربما حُذف بالفعل.",
-  "workoutLoadFailed": "تعذّر تحميل التمرين",
-  "workoutDeleteConfirmTitle": "حذف التمرين؟",
+  "workoutDetailTitle": "الجلسة",
+  "workoutEditTitle": "تعديل الجلسة",
+  "workoutEditTooltip": "تعديل الجلسة",
+  "workoutDeleteTooltip": "حذف الجلسة",
+  "workoutNotFound": "الجلسة غير موجودة",
+  "workoutNotFoundMessage": "ربما حُذفت بالفعل.",
+  "workoutLoadFailed": "تعذّر تحميل الجلسة",
+  "workoutDeleteConfirmTitle": "حذف الجلسة؟",
   "workoutDeleteConfirmBody": "لا يمكن التراجع عن هذا.",
   "workoutDateTime": "{date} · {time}",
   "@workoutDateTime": {
@@ -284,7 +284,7 @@
   "workoutNoExercisesLeftMessage": "أضف تمرينًا واحدًا على الأقل قبل الحفظ.",
   "workoutAddExercise": "إضافة تمرين",
   "workoutSaveChanges": "حفظ التغييرات",
-  "workoutUpdated": "تم تحديث التمرين",
+  "workoutUpdated": "تم تحديث الجلسة",
   "workoutSaveChangesFailed": "تعذّر حفظ تغييراتك. ما زالت هنا — حاول مرة أخرى.",
 
   "actionOk": "حسنًا",
@@ -292,7 +292,7 @@
   "dataExportTitle": "تصدير البيانات",
   "dataExportSubtitle": "انسخ تمارينك ومؤقّتاتك وتقدّمك احتياطيًا",
   "dataExportJson": "نسخة JSON (يمكن استيرادها لاحقًا)",
-  "dataExportCsv": "جدول CSV (التمارين والمجموعات فقط)",
+  "dataExportCsv": "جدول CSV (الجلسات والمجموعات فقط)",
   "dataExportSaveDialog": "حفظ الملف المُصدَّر",
   "dataExportSaved": "تم حفظ الملف المُصدَّر",
   "dataExportFailed": "تعذّر تصدير بياناتك. حاول مرة أخرى.",
@@ -303,7 +303,7 @@
   "dataImportTooLarge": "هذا الملف أكبر من أن يكون نسخة احتياطية (أكثر من {max} ميغابايت).",
   "dataImportBackupTitle": "استيراد نسخة احتياطية",
   "dataImportConfirmAction": "استيراد",
-  "dataImportNoWorkoutData": "لا تحتوي هذه النسخة الاحتياطية على بيانات تمارين.",
+  "dataImportNoWorkoutData": "لا تحتوي هذه النسخة الاحتياطية على بيانات تدريب.",
   "dataImportModeMerge": "دمج",
   "dataImportModeMergeSubtitle": "الإبقاء على البيانات الحالية وإضافة هذه فوقها",
   "dataImportModeReplace": "استبدال",
@@ -341,12 +341,12 @@
   "dataSnapshotNone": "لا توجد نسخ محفوظة من عمليات استيراد حديثة.",
   "dataSnapshotDialogTitle": "استعادة نسخة محفوظة",
   "dataSnapshotConfirmTitle": "استعادة النسخة المحفوظة؟",
-  "dataSnapshotConfirmBody": "سيحلّ هذا محلّ بياناتك الحالية بالنسخة المحفوظة في ذلك الوقت. تُحفظ نسخة من بياناتك الحالية أولًا، فيمكن التراجع عن ذلك بالطريقة نفسها.",
+  "dataSnapshotConfirmBody": "ستُستبدل بياناتك الحالية بالنسخة المحفوظة في ذلك الوقت. تُحفظ نسخة من بياناتك الحالية أولًا، فيمكنك التراجع بالطريقة نفسها.",
   "dataSnapshotRestored": "تمت استعادة النسخة المحفوظة",
   "dataSnapshotRestoreFailed": "تعذّرت استعادة هذه النسخة. لم يتغيّر شيء على هذا الجهاز — حاول مرة أخرى.",
   "programImportTooltip": "\u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0628\u0631\u0627\u0645\u062c \u0645\u0646 CSV",
   "programImportPickerTitle": "\u0627\u062e\u062a\u0631 \u062c\u062f\u0648\u0644 \u0628\u0631\u0627\u0645\u062c",
-  "programImportInvalidHeader": "\u064a\u062c\u0628 \u0623\u0646 \u064a\u062d\u062a\u0648\u064a \u0627\u0644\u0635\u0641 \u0627\u0644\u0623\u0648\u0644 \u0639\u0644\u0649 \u0627\u0644\u0623\u0639\u0645\u062f\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629: \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c\u060c \u0648\u0627\u0644\u064a\u0648\u0645\u060c \u0648\u0627\u0644\u062a\u0645\u0631\u064a\u0646.",
+  "programImportInvalidHeader": "اكتب أسماء الأعمدة في الصف الأول بالإنجليزية: program، day، exercise.",
   "programImportTooLarge": "هذا الملف أكبر من أن يكون جدول برامج (أكثر من 1 ميغابايت).",
   "programImportDone": "\u062a\u0645 \u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0627\u0644\u0628\u0631\u0627\u0645\u062c.",
   "programImportConfirmTitle": "\u0627\u0633\u062a\u064a\u0631\u0627\u062f \u0627\u0644\u0628\u0631\u0627\u0645\u062c\u061f",
@@ -383,7 +383,7 @@
   "programImportApplyFailed": "\u062a\u0639\u0630\u0651\u0631 \u062d\u0641\u0638 \u0627\u0644\u0628\u0631\u0627\u0645\u062c \u0627\u0644\u0645\u0633\u062a\u0648\u0631\u062f\u0629. \u0644\u0645 \u064a\u064f\u062d\u0641\u0638 \u0623\u064a \u0634\u064a\u0621 \u2014 \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.",
   "dataAllDeleted": "تم حذف كل البيانات",
   "dataDeleteAllConfirmTitle": "حذف كل البيانات؟",
-  "dataDeleteAllConfirmBody": "سيحذف هذا نهائيًا كل تمرين وجلسة مؤقّت وبرنامج وقالب وقياس جسم وكل تمرين أضفته بنفسك، والتمرين الجاري، والنسخ التلقائية المحفوظة لاستعادة لقطة (ستُستعاد البرامج المدمجة). تبقى مكتبة التمارين كما هي. لا يمكن التراجع عن هذا.",
+  "dataDeleteAllConfirmBody": "سيحذف هذا نهائيًا كل جلساتك التدريبية وجلسات المؤقّت والبرامج والقوالب وقياسات الجسم والتمارين التي أضفتها، ومعها الجلسة المفتوحة والنسخ المحفوظة تلقائيًا قبل الاستيراد أو الاستعادة. تبقى مكتبة التمارين، وتُستعاد البرامج المدمجة. لا يمكن التراجع عن هذا.",
   "dataDeleteConfirmWord": "حذف",
   "dataDeleteAllTypeToConfirm": "اكتب {word} للتأكيد",
   "@dataDeleteAllTypeToConfirm": {
@@ -396,12 +396,37 @@
   "dataDeleteIncomplete": "حُذفت بياناتك، لكن تعذّر مسح بعضها من هذا الجهاز. احذف كل البيانات مرة أخرى لإكمال الحذف.",
   "dataDeleteFailed": "حدث خطأ أثناء حذف بياناتك. حاول مرة أخرى.",
   "dataDeleteAllTitle": "حذف كل البيانات",
-  "dataDeleteAllSubtitle": "التمارين والمؤقّتات والبرامج والقوالب وقياسات الجسم",
-  "dataTableWorkouts": "تمرين",
-  "dataTableWorkoutSets": "مجموعة تمرين",
-  "dataTableTimerSessions": "جلسة مؤقّت",
-  "dataTableBodyMetrics": "قياس جسم",
-  "dataTableTemplates": "قالب",
+  "dataDeleteAllSubtitle": "الجلسات والمؤقّتات والبرامج والقوالب وقياسات الجسم",
+  "dataTableWorkouts": "{count, plural, zero{لا جلسات} one{جلسة واحدة} two{جلستان} few{{count} جلسات} many{{count} جلسة} other{{count} جلسة}}",
+  "@dataTableWorkouts": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableWorkoutSets": "{count, plural, zero{لا مجموعات} one{مجموعة واحدة} two{مجموعتان} few{{count} مجموعات} many{{count} مجموعة} other{{count} مجموعة}}",
+  "@dataTableWorkoutSets": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableTimerSessions": "{count, plural, zero{لا جلسات مؤقّت} one{جلسة مؤقّت واحدة} two{جلستا مؤقّت} few{{count} جلسات مؤقّت} many{{count} جلسة مؤقّت} other{{count} جلسة مؤقّت}}",
+  "@dataTableTimerSessions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableBodyMetrics": "{count, plural, zero{لا قياسات للجسم} one{قياس واحد للجسم} two{قياسان للجسم} few{{count} قياسات للجسم} many{{count} قياسًا للجسم} other{{count} قياس للجسم}}",
+  "@dataTableBodyMetrics": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "dataTableTemplates": "{count, plural, zero{لا قوالب} one{قالب واحد} two{قالبان} few{{count} قوالب} many{{count} قالبًا} other{{count} قالب}}",
+  "@dataTableTemplates": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
 
   "categoryStrength": "قوة",
   "categoryCardio": "هوائي",
@@ -430,7 +455,7 @@
 
   "calendarPreviousMonth": "الشهر السابق",
   "calendarNextMonth": "الشهر التالي",
-  "calendarDayWithWorkout": "{day}، يوجد تمرين",
+  "calendarDayWithWorkout": "{day}، فيه جلسة تدريبية",
   "@calendarDayWithWorkout": {
     "placeholders": {
       "day": { "type": "int" }
@@ -521,7 +546,7 @@
   "importXlsxWrongType": "الرجاء اختيار ملف بصيغة ‎.xlsx‎.",
   "importXlsxTooLarge": "هذا الملف أكبر من أن يُستورد (أكثر من 10 ميغابايت).",
   "importXlsxReadFailed": "تعذّرت قراءة هذا الملف. تأكد من أنه ملف ‎.xlsx‎ المُصدَّر من سجلّ تمارينك.",
-  "importXlsxApplyFailed": "تعذّر حفظ التمارين المستوردة. لم يُحفظ أي شيء — حاول مرة أخرى.",
+  "importXlsxApplyFailed": "تعذّر حفظ الجلسات المستوردة. لم يُحفظ أي شيء — حاول مرة أخرى.",
   "importXlsxDone": "{count, plural, zero{لم تُستورد أي جلسة تدريبية} one{تم استيراد جلسة تدريبية واحدة} two{تم استيراد جلستين تدريبيتين} few{تم استيراد {count} جلسات تدريبية} many{تم استيراد {count} جلسة تدريبية} other{تم استيراد {count} جلسة تدريبية}}.",
   "@importXlsxDone": {
     "placeholders": {
@@ -535,12 +560,12 @@
       "skipped": { "type": "int" }
     }
   },
-  "importXlsxUnitTitle": "ما الوحدة المستخدمة في الملف؟",
-  "importXlsxUnitBody": "تُحوَّل القيم المستوردة إلى الكيلوغرام للتخزين. يبدو أن هذا الملف يستخدم الأرطال (lb).",
+  "importXlsxUnitTitle": "ما وحدة الأوزان في الملف؟",
+  "importXlsxUnitBody": "اختر الوحدة التي سُجّلت بها الأوزان. يحفظها التطبيق بالكيلوغرام.",
   "importXlsxUnitKg": "كيلوغرام",
-  "importXlsxUnitLb": "رطل (موصى به)",
+  "importXlsxUnitLb": "رطل",
   "importXlsxConfirmTitle": "استيراد سجلّ التمارين؟",
-  "importXlsxConfirmSummary": "{workouts} تمرين · {sets} مجموعة\n{firstDate} ← {lastDate}\nتُقرأ الأوزان بوحدة {unit} وتُخزَّن بالكيلوغرام.",
+  "importXlsxConfirmSummary": "{workouts, plural, zero{لا جلسات} one{جلسة واحدة} two{جلستان} few{{workouts} جلسات} many{{workouts} جلسة} other{{workouts} جلسة}} · {sets, plural, zero{لا مجموعات} one{مجموعة واحدة} two{مجموعتان} few{{sets} مجموعات} many{{sets} مجموعة} other{{sets} مجموعة}}\n{firstDate} ← {lastDate}\nتُقرأ الأوزان بوحدة {unit} وتُخزَّن بالكيلوغرام.",
   "@importXlsxConfirmSummary": {
     "placeholders": {
       "workouts": { "type": "int" },
@@ -551,28 +576,28 @@
     }
   },
   "importXlsxNoDates": "لا توجد تواريخ",
-  "importXlsxDuplicateNote": "{duplicates} من أصل {total} تمرين موجودة بالفعل في سجلّك (نفس التاريخ والتمارين والمجموعات) وسيتم تخطّيها.",
+  "importXlsxDuplicateNote": "الجلسات المكررة: {duplicates} من أصل {total}. لها التاريخ والتمارين والمجموعات نفسها في سجلّك، ولن تُستورد مرة ثانية.",
   "@importXlsxDuplicateNote": {
     "placeholders": {
       "duplicates": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "importXlsxUnknownExercises": "هذه التمارين غير موجودة في الفهرس وستُضاف كتمارين مخصّصة:",
+  "importXlsxUnknownExercises": "هذه التمارين غير موجودة في المكتبة، وستُضاف إلى تمارينك الخاصة:",
   "importXlsxConfirmAction": "استيراد",
 
-  "activeWorkoutMinimise": "تصغير التمرين",
-  "activeWorkoutOptions": "خيارات التمرين",
-  "activeWorkoutDiscardTooltip": "تجاهل التمرين",
+  "activeWorkoutMinimise": "تصغير الجلسة",
+  "activeWorkoutOptions": "خيارات الجلسة",
+  "activeWorkoutDiscardTooltip": "تجاهل الجلسة",
   "activeWorkoutAddFirstExercise": "أضف تمرينك الأول",
   "activeWorkoutAddFirstExerciseMessage": "اختر حركة وابدأ تسجيل المجموعات. تُحفظ مسوّدتك أولًا بأول.",
-  "activeWorkoutFinish": "إنهاء التمرين",
-  "activeWorkoutSaved": "تم حفظ التمرين",
-  "activeWorkoutSaveFailed": "تعذّر حفظ تمرينك. مجموعاتك ما زالت هنا — حاول مرة أخرى.",
-  "activeWorkoutDiscardTitle": "تجاهل التمرين؟",
+  "activeWorkoutFinish": "إنهاء الجلسة",
+  "activeWorkoutSaved": "تم حفظ الجلسة",
+  "activeWorkoutSaveFailed": "تعذّر حفظ جلستك. مجموعاتك ما زالت هنا — حاول مرة أخرى.",
+  "activeWorkoutDiscardTitle": "تجاهل الجلسة؟",
   "activeWorkoutDiscardBody": "ستُزال مسوّدتك الحالية.",
   "activeWorkoutDiscardAction": "تجاهل",
-  "activeWorkoutDiscarded": "تم تجاهل التمرين",
+  "activeWorkoutDiscarded": "تم تجاهل الجلسة",
   "activeWorkoutElapsedSemantic": "الوقت المنقضي {time}",
   "@activeWorkoutElapsedSemantic": {
     "placeholders": {
@@ -599,6 +624,10 @@
   },
   "timerCompletionNotificationTitle": "اكتمل المؤقّت",
   "timerCompletionNotificationBody": "انتهت جلستك.",
+  "notificationChannelComplete": "انتهاء المؤقّت",
+  "notificationChannelCompleteDescription": "تظهر عند انتهاء المؤقّت",
+  "notificationChannelPhases": "تغيّر مرحلة المؤقّت",
+  "notificationChannelPhasesDescription": "تظهر حين ينتقل المؤقّت من مرحلة إلى أخرى",
   "timerEndTooltip": "إنهاء المؤقّت",
   "timerEndConfirmTitle": "إنهاء هذا المؤقّت؟",
   "timerEndConfirmBody": "يُحفظ الوقت المنقضي حتى الآن، لكن لا يمكن استئناف هذه الجلسة.",
@@ -687,11 +716,11 @@
   "greetingEvening": "مساء الخير",
 
   "dashboardInProgressBadge": "قيد التنفيذ",
-  "dashboardWorkoutInProgress": "تمرين قيد التنفيذ",
+  "dashboardWorkoutInProgress": "جلسة جارية",
   "dashboardReadyToTrain": "جاهز للتمرين",
   "dashboardReadyToTrainCaption": "ابدأ جلسة وسجّل مجموعاتك أثناء التمرين.",
-  "dashboardResumeWorkout": "متابعة التمرين",
-  "dashboardStartWorkout": "ابدأ التمرين",
+  "dashboardResumeWorkout": "متابعة الجلسة",
+  "dashboardStartWorkout": "ابدأ الجلسة",
   "dashboardStartFromProgram": "ابدأ من برنامج",
   "dashboardNoExercisesYet": "لم تُضف أي تمارين بعد.",
   "dashboardDraftSummary": "{exercises} · {sets}",
@@ -722,6 +751,10 @@
   "dashboardFirstWeek": "أسبوعك الأول يبدأ من هنا",
   "dashboardVolumeEyebrow": "الحجم التدريبي",
   "dashboardSessionGoal": "الهدف الأسبوعي للجلسات",
+  "dashboardSessionGoalSemantic": "الهدف الأسبوعي للجلسات، {completed} من {target}",
+  "dashboardSessionGoalChange": "تغيير الهدف",
+  "dashboardSessionGoalNote": "يُقاس التزامك في تبويب التقدّم بهذا الهدف، حتى في الأسابيع الماضية.",
+  "dashboardSessionGoalSaveFailed": "تعذّر حفظ هدفك. حاول مرة أخرى.",
   "dashboardSessionGoalProgress": "{completed} / {target}",
   "@dashboardSessionGoalProgress": {
     "description": "الجلسات المكتملة مقارنة بالهدف الأسبوعي للمستخدم.",
@@ -734,7 +767,7 @@
   "dashboardLastWeekVolume": "الأسبوع الماضي {volume}",
   "dashboardSamePointLastWeekVolume": "في مثل هذا الوقت الأسبوع الماضي: {volume}",
   "dashboardNoWorkoutsForWeeks": "{weeks, plural, zero{لا تمارين مؤخّرًا} one{لا تمارين منذ أسبوع} two{لا تمارين منذ أسبوعين} few{لا تمارين منذ {weeks} أسابيع} many{لا تمارين منذ {weeks} أسبوعًا} other{لا تمارين منذ {weeks} أسبوع}}",
-  "dashboardLastTrained": "آخر تمرين: {when}",
+  "dashboardLastTrained": "آخر جلسة: {when}",
   "dashboardDaysAgo": "{days, plural, zero{اليوم} one{أمس} two{قبل يومين} few{قبل {days} أيام} many{قبل {days} يومًا} other{قبل {days} يوم}}",
   "dashboardStreakEmpty": "تمرّن هذا الأسبوع لتبدأ سلسلة",
   "dashboardStreakWeeks": "{count, plural, zero{لا أسابيع متتالية} one{أسبوع واحد متواصل} two{أسبوعان متواصلان} few{{count} أسابيع متتالية} many{{count} أسبوعًا متتاليًا} other{{count} أسبوع متتالٍ}}",
@@ -746,13 +779,13 @@
   "dashboardSeeAll": "عرض الكل",
   "dashboardRecent": "الأحدث",
   "dashboardNothingYet": "لا شيء بعد",
-  "dashboardLastWorkout": "آخر تمرين",
+  "dashboardLastWorkout": "آخر جلسة",
   "dashboardLastTimer": "آخر مؤقّت",
-  "dashboardEstOneRm": "أقصى تكرار تقديري",
+  "dashboardEstOneRm": "أقصى وزن تقديري",
   "dashboardLogALiftToSeeThis": "سجّل تمرينًا بالأوزان لعرض هذا",
   "dashboardBodyWeight": "وزن الجسم",
   "dashboardWorkoutsThisMonth": "هذا الشهر",
-  "dashboardWorkoutsThisMonthEmpty": "لا تمارين بعد هذا الشهر",
+  "dashboardWorkoutsThisMonthEmpty": "لا جلسات بعد هذا الشهر",
   "dashboardNotRecorded": "غير مسجَّل",
   "dashboardRowSemantic": "{title}، {value}، {caption}",
   "@dashboardRowSemantic": {
@@ -778,7 +811,7 @@
 
   "unitCentimetres": "سم",
 
-  "profileIntro": "لتخصيص برنامجك وتتبّع تقدّمك، يستخدم Liftanium بعض البيانات الشخصية. تبقى هذه البيانات على هذا الجهاز.",
+  "profileIntro": "كل هذه البيانات اختيارية. نستخدم الوزن والطول لحساب مؤشر كتلة الجسم، والوزن لحساب القوة النسبية. تبقى على هذا الجهاز إلا إذا صدّرتها أو أخذت نسخة احتياطية.",
   "profileLoadFailed": "تعذّر تحميل بياناتك",
   "profileName": "الاسم",
   "profileDateOfBirth": "تاريخ الميلاد",
@@ -796,12 +829,7 @@
   "profileSexFemale": "أنثى",
   "profileSexPreferNotToSay": "أفضّل عدم الإفصاح",
   "profileSaved": "تم حفظ البيانات الشخصية",
-  "profileSaveFailed": "تعذّر حفظ بياناتك: {error}",
-  "@profileSaveFailed": {
-    "placeholders": {
-      "error": { "type": "String" }
-    }
-  },
+  "profileSaveFailed": "تعذّر حفظ بياناتك. حاول مرة أخرى.",
   "profileEnterANumber": "أدخل رقمًا.",
   "profileEnterValueBetween": "أدخل قيمة بين {min} و{max}.",
   "@profileEnterValueBetween": {
@@ -810,16 +838,16 @@
       "max": { "type": "String" }
     }
   },
-  "profileBmiUnderweight": "تشير القيم المُدخَلة إلى نقص في الوزن. تحقّق من صحة الوزن والطول ثم أكّد.",
-  "profileBmiOverweight": "تشير القيم المُدخَلة إلى زيادة في الوزن. تحقّق من صحة الوزن والطول ثم أكّد.",
+  "profileBmiUnderweight": "يبدو الوزن منخفضًا بالنسبة إلى طولك. تأكد من صحة الرقمين.",
+  "profileBmiOverweight": "يبدو الوزن مرتفعًا بالنسبة إلى طولك. تأكد من صحة الرقمين.",
 
   "welcomeTagline": "سجّل تدريبك، وتابع تقدّمك.",
   "welcomeFeatureLogTitle": "سجّل كل مجموعة وتكرار",
-  "welcomeFeatureLogDetail": "الوزن والتكرارات والراحة، تُسجَّل أثناء تمرينك.",
+  "welcomeFeatureLogDetail": "الوزن والتكرارات، تُحفظ أثناء تمرينك.",
   "welcomeFeatureProgramsTitle": "اتبع برامج جاهزة أو أنشئ برنامجك",
   "welcomeFeatureProgramsDetail": "ابدأ من تقسيمة جاهزة أو اكتب برنامجك الخاص.",
-  "welcomeFeatureTimerTitle": "مؤقّت راحة دقيق",
-  "welcomeFeatureTimerDetail": "يعمل في الخلفية، مع صوت واهتزاز.",
+  "welcomeFeatureTimerTitle": "مؤقّت للعمل والراحة",
+  "welcomeFeatureTimerDetail": "صوت واهتزاز عند كل مرحلة، وإشعارات حين يكون التطبيق في الخلفية.",
   "welcomeFeatureChartsTitle": "رسوم بيانية تُظهر تقدّمك",
   "welcomeFeatureChartsDetail": "الحجم التدريبي، والوزن التقديري لأقصى تكرار واحد، وقياسات الجسم.",
   "welcomeCreateAccount": "أنشئ حسابًا مجانيًا",
@@ -827,10 +855,10 @@
   "welcomeContinueAsGuest": "المتابعة بدون حساب",
   "welcomeGetStarted": "لنبدأ",
   "welcomeDataNotice": "تبقى تمارينك على هذا الجهاز. إلغاء تثبيت التطبيق يحذفها — يمكنك إنشاء نسخة احتياطية لبياناتك من الإعدادات في أي وقت.",
-  "welcomeDataNoticeWithAccounts": "تبقى تمارينك على هذا الجهاز، بحساب أو بدونه. إلغاء تثبيت التطبيق يحذفها — يمكنك إنشاء نسخة احتياطية لبياناتك من الإعدادات في أي وقت. ويحفظ الحساب المجاني ملفك الشخصي.",
+  "welcomeDataNoticeWithAccounts": "تبقى تمارينك على هذا الجهاز، بحساب أو بدونه. إلغاء تثبيت التطبيق يحذفها — يمكنك إنشاء نسخة احتياطية لبياناتك من الإعدادات في أي وقت. ومع حساب مجاني يمكنك أيضًا حفظ نسخة على الإنترنت.",
 
   "authSignInTitle": "تسجيل الدخول",
-  "authSignInIntro": "تبقى تمارينك على هذا الجهاز في كل الأحوال — الحساب يحفظ بياناتك معك فقط.",
+  "authSignInIntro": "سجّل الدخول لتحفظ نسخة احتياطية من بياناتك على الإنترنت. لا يُرفع شيء قبل أن تضغط «أنشئ نسخة احتياطية الآن».",
   "authSignedIn": "تم تسجيل الدخول",
   "authSignOut": "تسجيل الخروج",
   "authSignedOut": "تم تسجيل الخروج",
@@ -902,7 +930,7 @@
   "accountSectionSubtitle": "اختياري — تُحفظ تمارينك على هذا الجهاز في كل الأحوال",
   "accountUnavailableTitle": "الحسابات غير متاحة",
   "accountUnavailableSubtitle": "لم يُهيّأ تسجيل الدخول في هذه النسخة.",
-  "accountSignInSubtitle": "سجّل الدخول للوصول إلى النسخ الاحتياطي للحساب",
+  "accountSignInSubtitle": "سجّل الدخول لتحفظ نسخة احتياطية على الإنترنت",
   "accountEmailNotConfirmedTitle": "البريد الإلكتروني غير مؤكَّد",
   "accountEmailNotConfirmedSubtitle": "افتح الرابط الذي أرسلناه لإكمال إعداد حسابك.",
   "accountPersonalDetailsTitle": "البيانات الشخصية",
@@ -913,7 +941,7 @@
   "accountDeleteTitle": "حذف الحساب",
   "accountDeleteSubtitle": "يحذف حسابك والنسخة الاحتياطية السحابية نهائيًا",
   "accountDeleteConfirmTitle": "حذف حسابك؟",
-  "accountDeleteConfirmBody": "سيحذف هذا حسابك ونسختك الاحتياطية السحابية نهائيًا. تبقى التمارين المحفوظة على هذا الجهاز حتى تحذفها من إدارة البيانات. لا يمكن التراجع عن هذا.",
+  "accountDeleteConfirmBody": "سيحذف هذا حسابك ونسختك الاحتياطية السحابية نهائيًا. تبقى تمارينك المحفوظة على هذا الجهاز حتى تحذفها من الإعدادات ← البيانات. لا يمكن التراجع عن هذا.",
   "accountDeleteConfirmWord": "حذف",
   "accountDeleteTypeToConfirm": "اكتب {word} للتأكيد",
   "@accountDeleteTypeToConfirm": {
@@ -960,7 +988,7 @@
   "programAddDayValidation": "أضف يومًا واحدًا على الأقل.",
   "programDayNeedsExercise": "يجب أن يحتوي كل يوم على تمرين واحد على الأقل.",
   "programDeleteTitle": "حذف البرنامج؟",
-  "programDeleteBody": "سيؤدي هذا إلى حذف البرنامج وأيامه نهائيًا. لن تتأثر التمارين التي سبق أن سجّلتها منه.",
+  "programDeleteBody": "سيؤدي هذا إلى حذف البرنامج وأيامه نهائيًا. لن تتأثر الجلسات التي سبق أن سجّلتها منه.",
   "programDetails": "التفاصيل",
   "programNameField": "اسم البرنامج",
   "programDescriptionField": "الوصف (اختياري)",
@@ -997,8 +1025,8 @@
   "programDaysSubtitle": "بدء يوم يحمّل تمارينه ومجموعاته المستهدفة مسبقًا",
   "programNoDays": "لا توجد أيام بعد",
   "programNoDaysMessage": "عدّل هذا البرنامج لإضافة يوم تدريب.",
-  "programWorkoutInProgress": "يوجد تمرين جارٍ",
-  "programWorkoutInProgressBody": "لديك تمرين جارٍ بالفعل. سيؤدي بدء هذا التمرين إلى تجاهله مع مجموعاته المسجّلة.",
+  "programWorkoutInProgress": "توجد جلسة جارية",
+  "programWorkoutInProgressBody": "لديك جلسة جارية بالفعل. إذا بدأت هذه فستفقد الجلسة الجارية ومجموعاتها المسجّلة.",
   "programDiscardAndStart": "تجاهل وابدأ",
   "programStart": "ابدأ",
   "programTargetSets": "{count, plural, zero{لا مجموعات} one{مجموعة واحدة} two{مجموعتان} few{{count} مجموعات} many{{count} مجموعة} other{{count} مجموعة}}",
@@ -1056,7 +1084,7 @@
   "progressConsistencyTitle": "المواظبة",
   "progressEffortRecoveryTitle": "الجهد والاستشفاء",
   "progressTrainingBalanceTitle": "توازن التدريب",
-  "progressWorkoutFrequencyTitle": "وتيرة التمرين",
+  "progressWorkoutFrequencyTitle": "وتيرة التدريب",
   "progressRepRangeDistributionTitle": "توزيع نطاقات التكرار",
   "progressTrainingDaysTitle": "أيام التدريب",
   "progressVolumeByMuscleGroupTitle": "الحجم حسب المجموعة العضلية",
@@ -1078,7 +1106,7 @@
   "@progressStrengthFirstSession": { "placeholders": { "estimate": { "type": "String" } } },
   "progressInsightsSemantic": "استنتاجات التقدّم",
   "progressInsightsTitle": "استنتاجات",
-  "progressInsightsEmpty": "واصل تسجيل التمارين للحصول على استنتاجات مخصّصة عن تقدّمك.",
+  "progressInsightsEmpty": "واصل تسجيل تمارينك لتظهر لك استنتاجات عن تقدّمك.",
   "progressInsightTargetStrength": "القوة",
   "progressInsightTargetVolume": "الحجم التدريبي",
   "progressInsightTargetConsistency": "المواظبة",
@@ -1089,13 +1117,13 @@
   "@progressInsightStrengthSinceFirstHeadline": { "placeholders": { "direction": { "type": "String" }, "exercise": { "type": "String" }, "percent": { "type": "int" } } },
   "progressInsightStrengthFigure": "الوزن التقديري لأقصى تكرار واحد: {estimate}",
   "@progressInsightStrengthFigure": { "placeholders": { "estimate": { "type": "String" } } },
-  "progressInsightConsistencyHeadline": "المواظبة على التدريب آخذة في التراجع",
-  "progressInsightConsistencyFigure": "بمتوسط {average} جلسة أسبوعيًا",
+  "progressInsightConsistencyHeadline": "تتدرّب أقل من مرة في الأسبوع",
+  "progressInsightConsistencyFigure": "المتوسط {average} جلسة أسبوعيًا",
   "@progressInsightConsistencyFigure": { "placeholders": { "average": { "type": "String" } } },
-  "progressInsightVolumeHeadline": "الحجم التدريبي الأسبوعي آخذ في الانخفاض",
+  "progressInsightVolumeHeadline": "حجمك التدريبي الأسبوعي ينخفض",
   "progressInsightVolumeFigure": "أقل بنسبة {percent}% من الأسابيع السابقة",
   "@progressInsightVolumeFigure": { "placeholders": { "percent": { "type": "int" } } },
-  "progressInsightNeglectedHeadline": "لم تحظَ عضلة {muscle} بالاهتمام الكافي",
+  "progressInsightNeglectedHeadline": "{muscle}: حجم أقل بكثير من السابق",
   "@progressInsightNeglectedHeadline": { "placeholders": { "muscle": { "type": "String" } } },
   "progressInsightNeglectedFigure": "أقل من 10% من الحجم السابق",
   "progressInsightBalanceHeadline": "{side, select, pushAhead{تدفع أكثر مما تسحب} pullAhead{تسحب أكثر مما تدفع} upperAhead{تمرّن الجزء العلوي أكثر من السفلي} lowerAhead{تمرّن الجزء السفلي أكثر من العلوي} other{تدريبك غير متوازن}}",
@@ -1122,7 +1150,7 @@
   "@progressOneRmMonthlyTrend": { "placeholders": { "change": { "type": "String" }, "count": { "type": "int" } } },
   "progressOneDataPoint": "نقطة بيانات واحدة ضمن هذه الفترة",
   "progressSessionVolumeSubtitle": "حجم مجموعات العمل للرفعة المحدّدة",
-  "progressVolumeEmpty": "أكمل تمرينًا لعرض الحجم التدريبي.",
+  "progressVolumeEmpty": "أكمل جلسة لعرض الحجم التدريبي.",
   "progressVolumeActiveWeeks": "خلال {activeWeeks, plural, zero{لا أسابيع نشطة} one{أسبوع نشط واحد} two{أسبوعين نشطين} few{{activeWeeks} أسابيع نشطة} many{{activeWeeks} أسبوعًا نشطًا} other{{activeWeeks} أسبوع نشط}} من أصل {totalWeeks, plural, one{أسبوع واحد} two{أسبوعين} few{{totalWeeks} أسابيع} many{{totalWeeks} أسبوعًا} other{{totalWeeks} أسبوع}}",
   "@progressVolumeActiveWeeks": { "placeholders": { "activeWeeks": { "type": "int" }, "totalWeeks": { "type": "int" } } },
   "progressCurrentStreak": "سلسلة المواظبة الحالية",
@@ -1157,18 +1185,18 @@
   "@progressWeekdayShort": { "placeholders": { "weekday": { "type": "String" } } },
   "progressWeekdayFull": "{weekday, select, monday{الاثنين} tuesday{الثلاثاء} wednesday{الأربعاء} thursday{الخميس} friday{الجمعة} saturday{السبت} sunday{الأحد} other{يوم غير معروف}}",
   "@progressWeekdayFull": { "placeholders": { "weekday": { "type": "String" } } },
-  "progressWeekdaySemantic": "{weekday}: {trainingDays, plural, zero{لا أيام تدريب} one{يوم تدريب واحد} two{يوما تدريب} few{{trainingDays} أيام تدريب} many{{trainingDays} يوم تدريب} other{{trainingDays} يوم تدريب}}، {workouts, plural, zero{لا تمارين} one{تمرين واحد} two{تمرينان} few{{workouts} تمارين} many{{workouts} تمرينًا} other{{workouts} تمرين}}",
+  "progressWeekdaySemantic": "{weekday}: {trainingDays, plural, zero{لا أيام تدريب} one{يوم تدريب واحد} two{يوما تدريب} few{{trainingDays} أيام تدريب} many{{trainingDays} يوم تدريب} other{{trainingDays} يوم تدريب}}، {workouts, plural, zero{لا جلسات} one{جلسة واحدة} two{جلستان} few{{workouts} جلسات} many{{workouts} جلسة} other{{workouts} جلسة}}",
   "@progressWeekdaySemantic": { "placeholders": { "weekday": { "type": "String" }, "trainingDays": { "type": "int" }, "workouts": { "type": "int" } } },
-  "progressFrequencyEmpty": "أكمل تمارين لعرض وتيرتك الأسبوعية.",
+  "progressFrequencyEmpty": "أكمل جلسات لعرض وتيرتك الأسبوعية.",
   "progressAveragePerWeek": "{average} أسبوعيًا",
   "@progressAveragePerWeek": { "placeholders": { "average": { "type": "String" } } },
-  "progressFrequencySummary": "{workouts, plural, zero{لا تمارين} one{تمرين واحد} two{تمرينان} few{{workouts} تمارين} many{{workouts} تمرينًا} other{{workouts} تمرين}} · تدربت في {activeWeeks} من أصل {weeks, plural, one{أسبوع واحد} two{أسبوعين} few{{weeks} أسابيع} many{{weeks} أسبوعًا} other{{weeks} أسبوع}}",
+  "progressFrequencySummary": "{workouts, plural, zero{لا جلسات} one{جلسة واحدة} two{جلستان} few{{workouts} جلسات} many{{workouts} جلسة} other{{workouts} جلسة}} · تدربت في {activeWeeks} من أصل {weeks, plural, one{أسبوع واحد} two{أسبوعين} few{{weeks} أسابيع} many{{weeks} أسبوعًا} other{{weeks} أسبوع}}",
   "@progressFrequencySummary": { "placeholders": { "workouts": { "type": "int" }, "weeks": { "type": "int" }, "activeWeeks": { "type": "int" } } },
-  "progressWorkoutCount": "{count, plural, zero{لا تمارين} one{تمرين واحد} two{تمرينان} few{{count} تمارين} many{{count} تمرينًا} other{{count} تمرين}}",
+  "progressWorkoutCount": "{count, plural, zero{لا جلسات} one{جلسة واحدة} two{جلستان} few{{count} جلسات} many{{count} جلسة} other{{count} جلسة}}",
   "@progressWorkoutCount": { "placeholders": { "count": { "type": "int" } } },
   "progressWeekOf": "أسبوع {date}",
   "@progressWeekOf": { "placeholders": { "date": { "type": "String" } } },
-  "progressMuscleGroupEmpty": "أكمل تمرينًا لعرض توزيع الحجم على المجموعات العضلية.",
+  "progressMuscleGroupEmpty": "أكمل جلسة لعرض توزيع الحجم على المجموعات العضلية.",
   "progressOtherMuscles": "أخرى",
   "progressMostTrained": "الأكثر تدريبًا · {volume}",
   "@progressMostTrained": { "placeholders": { "volume": { "type": "String" } } },
@@ -1210,46 +1238,46 @@
   "explainerOneRmPoint1": "يضع مجموعة ثقيلة من ثلاثة تكرارات ومجموعة أخف من عشرة على المقياس نفسه، فترى تقدّمك أيًّا كانت طريقة تدريبك ذلك اليوم.",
   "explainerOneRmPoint2": "تُحتسب المجموعات من 1 إلى 12 تكرارًا فقط، لأن المعادلة تبتعد عن الدقة بعد ذلك أكثر مما يستحق العرض.",
   "explainerOneRmPoint3": "ارتفاع الخط يعني أنك تزداد قوة، بما في ذلك حين يبقى الوزن كما هو وتزيد عدد التكرارات.",
-  "explainerOneRmCaveat": "هذا تقدير وليس هدفًا، فلا تتوجّه إلى البار وتحاول رفع الرقم مباشرة.",
+  "explainerOneRmCaveat": "هذا رقم تقديري. أحمِ جيدًا وتدرّج في الأوزان قبل أن تحاول رفع وزن قريب منه.",
 
   "explainerRelativeStrengthSummary": "الوزن التقديري لأقصى تكرار واحد مقسومًا على وزن جسمك؛ أي مقدار القوة نسبةً إلى كل كيلوغرام من وزن جسمك. فرفع 100 kg يختلف تمامًا عند وزن جسم 60 kg عنه عند وزن 100 kg.",
   "explainerRelativeStrengthFormula": "القوة النسبية = 1RM ÷ وزن الجسم",
   "explainerRelativeStrengthExample": "101 kg ÷ 80 kg ← 1.26 ×",
   "explainerRelativeStrengthPoint1": "القيمة 1.0 × تعني أنك ترفع ما يعادل وزن جسمك في ذلك التمرين.",
   "explainerRelativeStrengthPoint2": "ترتفع إذا ازددت قوة، وترتفع أيضًا إذا خفّ وزنك مع محافظتك على القوة نفسها.",
-  "explainerRelativeStrengthCaveat": "تحتاج إلى وزن جسم حديث مسجّل في «قياسات الجسم»، وإلا فلا يوجد ما تُقسم عليه.",
+  "explainerRelativeStrengthCaveat": "تحتاج إلى وزن مسجّل في «قياسات الجسم»، وإلا فلا يوجد ما تُقسم عليه.",
 
-  "explainerVolumeSummary": "الحجم هو مجموع الوزن الذي حرّكته: وزن كل مجموعة مضروبًا في عدد تكراراتها، ثم يُجمع الكل. وهو الاختصار المعتاد لمقدار العمل الذي احتوته الجلسة أو الأسبوع فعلًا.",
+  "explainerVolumeSummary": "الحجم هو مجموع الوزن الذي رفعته: وزن كل مجموعة مضروبًا في عدد تكراراتها، ثم يُجمع الكل. وبه يُقاس عادةً مقدار العمل في الجلسة أو الأسبوع.",
   "explainerVolumeFormula": "الحجم = الوزن × التكرارات، مجموعًا",
   "explainerVolumeExample": "80 kg × 8 + 80 kg × 6 ← 1,120 kg",
   "explainerVolumePoint1": "ارتفاع الحجم أسبوعًا بعد أسبوع يعني أنك تتدرّب أكثر، أما كونه أفضل فيتوقف على قدرتك على التعافي منه.",
   "explainerVolumePoint2": "مجموعات وزن الجسم لا تحمل حِملًا خارجيًا، لذلك لا تُحتسب هنا.",
-  "explainerVolumePoint3": "راقب القفزات المفاجئة أكثر من الأرقام العالية، فالارتفاع الحاد بين أسبوع وآخر هو النمط الذي تسبق به الإصابات عادةً.",
+  "explainerVolumePoint3": "راقب القفزات المفاجئة أكثر من الأرقام العالية، فالارتفاع الحاد من أسبوع إلى آخر قد يصعب التعافي منه.",
 
-  "explainerRpeSummary": "RPE اختصار لمعدّل الجهد المُدرَك: مدى صعوبة المجموعة بإحساسك أنت، على مقياس من 1 إلى 10، تسجّله فور انتهائك منها. وهي أبسط طريقة لالتقاط ما لا يخبرك به الوزن على البار.",
+  "explainerRpeSummary": "RPE هو معدّل الجهد المُدرَك: كم كانت المجموعة صعبة عليك، من 1 إلى 10. سجّله فور انتهائك منها، فهو يخبرك بما لا يظهر من الوزن وحده.",
   "explainerRpeFormula": "10 = لم يتبقَّ شيء · 8 ≈ تكراران متبقيان · 6 = مريح",
-  "explainerRpePoint1": "عند رسمه مقابل الحجم يُظهر ما إذا كان العمل نفسه قد بدأ يصبح أسهل، وهذا هو شكل التأقلم.",
+  "explainerRpePoint1": "قارنه بالحجم لتعرف هل صار العمل نفسه أسهل عليك، وهذه علامة على أن جسمك يتكيّف.",
   "explainerRpePoint2": "ارتفاع الجهد المُدرَك تدريجيًا عند وزن ثابت مؤشر مبكر على تراكم الإرهاق.",
-  "explainerRpeCaveat": "المقياس شخصي، ولا بأس بذلك؛ فاتساقك مع نفسك أهم من مطابقة مقياس أي شخص آخر.",
+  "explainerRpeCaveat": "التقييم شخصي. قيّم نفسك بالطريقة نفسها كل مرة، ولا تهتم بمطابقة تقييم غيرك.",
 
-  "explainerRepRangeSummary": "كيفية توزّع مجموعاتك على نطاقات التكرار. كل نطاق يميل إلى تكيّف مختلف، فيُظهر لك هذا ما دربته فعلًا لا ما نويت تدريبه.",
+  "explainerRepRangeSummary": "كيف تتوزّع مجموعاتك على نطاقات التكرار. لكل نطاق أثر مختلف قليلًا، فترى هنا على ماذا ركّز تدريبك فعلًا.",
   "explainerRepRangeFormula": "1–5 قوة · 6–12 تضخيم · 13+ تحمّل",
-  "explainerRepRangePoint1": "من 1 إلى 5 تكرارات: أثقل الأحمال، وتقود القوة القصوى.",
-  "explainerRepRangePoint2": "من 6 إلى 12 تكرارًا: النطاق الكلاسيكي لنمو العضلات، وفيه تقضي معظم البرامج وقتها.",
-  "explainerRepRangePoint3": "13 تكرارًا فأكثر: عمل أخف من أجل التحمّل العضلي وحجم ألطف على المفاصل.",
-  "explainerRepRangeCaveat": "لا يوجد توزيع صحيح واحد، فالأمر يتوقف على هدفك. اعتبر هذا مرآة لا درجة تقييم.",
+  "explainerRepRangePoint1": "من 1 إلى 5 تكرارات: أثقل الأوزان، لبناء القوة القصوى.",
+  "explainerRepRangePoint2": "من 6 إلى 12 تكرارًا: النطاق المعروف لنمو العضلات، وعليه تعتمد معظم البرامج.",
+  "explainerRepRangePoint3": "13 تكرارًا فأكثر: أوزان أخف لتحمّل العضلات، وأرفق بالمفاصل.",
+  "explainerRepRangeCaveat": "لا يوجد توزيع صحيح واحد، فالأمر يتوقف على هدفك.",
 
-  "explainerBalanceSummary": "يقارن عدد مجموعاتك بين الحركات المتقابلة: الدفع مقابل السحب، والجزء العلوي مقابل السفلي. العدّ بالمجموعات، فتمارين وزن الجسم والتمارين بالمساعدة تُحسب مثل غيرها. والاختلال إذا استمر شهورًا تبدأ منه غالبًا الآلام المزمنة.",
+  "explainerBalanceSummary": "يقارن عدد مجموعاتك بين الحركات المتقابلة: الدفع مقابل السحب، والجزء العلوي مقابل السفلي. العدّ بالمجموعات، فتمارين وزن الجسم والتمارين بالمساعدة تُحسب مثل غيرها. وإذا بقي أحد الجانبين متقدمًا بفارق كبير شهورًا، فالأفضل أن توازن بينهما.",
   "explainerBalanceFormula": "الدفع / السحب = مجموعات الدفع ÷ مجموعات السحب",
   "explainerBalanceExample": "النطاق المرجعي: الدفع / السحب 0.75 – 1.33، العلوي / السفلي 1.00 – 2.00",
   "explainerBalancePoint1": "إذا كانت نسبة الدفع إلى السحب قريبة من 1.0 فالجانبان متقاربان. فوق 1.33 يغلب الدفع، وتحت 0.75 يغلب السحب.",
   "explainerBalancePoint2": "الجزء العلوي فيه حركتان، الدفع والسحب، والساقان فيهما حركة واحدة. لذلك عند 1.0 تأخذ الساقان من المجموعات بقدر الجزء العلوي كله، وعند 2.0 بقدر الدفع وحده أو السحب وحده. فوق 2.0 تكون الساقان متأخرتين.",
   "explainerBalanceCaveat": "الاختلال المقصود في مرحلة تدريبية لا بأس به. راقب الاختلال الذي لم تقصده. تمارين البطن والدوران والحمل، وبعض تمارين العزل، لا تُحسب في أي من الجانبين.",
 
-  "explainerConsistencySummary": "هل تواظب على الحضور. تحتسب السلسلة الأسابيع المتتالية التي سجّلت فيها تمرينًا واحدًا على الأقل.",
-  "explainerConsistencyPoint1": "الالتزام هو نسبة الأسابيع التي بلغت فيها هدفك الأسبوعي من الجلسات. الهدف مأخوذ من ملفك الشخصي، فيُقاس الالتزام وفق خطتك أنت لا وفق رقم ثابت.",
+  "explainerConsistencySummary": "مدى انتظامك في التدريب. تحسب السلسلة الأسابيع المتتالية التي سجّلت فيها جلسة واحدة على الأقل.",
+  "explainerConsistencyPoint1": "الالتزام هو نسبة الأسابيع التي بلغت فيها هدفك الأسبوعي من الجلسات. يمكنك تغيير الهدف من الشاشة الرئيسية.",
   "explainerConsistencyPoint2": "تُحتسب السلسلتان عبر تاريخك كله، لا ضمن النطاق المحدّد أعلاه فقط. والأسبوع الجاري لا يقطع السلسلة قبل أن ينتهي.",
-  "explainerConsistencyCaveat": "على مدى سنة، انتظام الحضور يتنبأ بالتقدّم أفضل من أي جلسة منفردة.",
+  "explainerConsistencyCaveat": "الانتظام في التدريب على مدى الشهور أهم من أي جلسة منفردة.",
 
   "explainerStrengthChangeSummary": "أعلى وزن تقديري لأقصى تكرار واحد لكل تمرين ضمن النطاق المحدّد، مقارنةً بأعلى وزن سجّلته في أي وقت قبله. والتمرين الذي بدأته داخل النطاق يُقارَن بأول جلسة له فيه.",
   "explainerStrengthChangePoint1": "الأخضر يعني أن أفضل رفعة لك في هذه الفترة تجاوزت أفضل رفعة سابقة، والأحمر يعني أنك لم تبلغها بعد.",
@@ -1257,7 +1285,7 @@
   "explainerStrengthChangeCaveat": "جلسة واحدة أخف لا تُحتسب تراجعًا، فالمقارنة بأفضل رفعة في الفترة فقط. والأحمر غالبًا يعني أنك تدرّب تلك الرفعة بأوزان أخف حاليًا، لا أنك فقدت قوتك.",
   "progressOverviewRange": "{range, select, twoWeeks{آخر 14 يومًا} month{آخر 30 يومًا} quarter{آخر 90 يومًا} year{آخر 12 شهرًا} all{كل الوقت} other{كل الوقت}}",
   "progressOverviewTotalVolume": "إجمالي الحجم التدريبي",
-  "progressOverviewWorkouts": "التمارين",
+  "progressOverviewWorkouts": "الجلسات",
   "progressOverviewPerWeek": "أسبوعيًا",
   "progressOverviewRecords": "أرقام قياسية",
   "progressChapterStrength": "القوة",
@@ -1270,7 +1298,7 @@
   "progressShareSemantic": "{label}: {value}، {percent}% من الإجمالي",
   "progressRangeSemantic": "النطاق الزمني",
   "progressChartMetricSemantic": "المخطط يعرض",
-  "progressMetricOneRm": "أقصى تكرار",
+  "progressMetricOneRm": "أقصى وزن تقديري",
   "progressMetricVolume": "الحجم",
   "progressMetricEffort": "الجهد",
   "progressMetricRest": "الراحة",

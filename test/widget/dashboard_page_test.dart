@@ -171,7 +171,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Could not load'), findsOneWidget);
+      expect(find.text("Couldn't load"), findsOneWidget);
       // The rest of the page survived the one failure. (Not the "Last
       // timer" row: it is hidden until a timer has been used.)
       expect(find.text('Recent'), findsOneWidget);
@@ -225,7 +225,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Could not load this week'), findsNothing);
+      expect(find.text("Couldn't load this week"), findsNothing);
       expect(find.text('300 kg'), findsOneWidget);
       expect(find.text('1 / 3'), findsOneWidget);
       // No like-for-like figure, so no badge: last week's total as context.
@@ -257,7 +257,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Could not load this week'), findsOneWidget);
+      expect(find.text("Couldn't load this week"), findsOneWidget);
       // The card failing must not take the hero, or the goal bar's absence,
       // down with anything else on the page.
       expect(find.text('Start workout'), findsOneWidget);

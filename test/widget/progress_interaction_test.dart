@@ -340,7 +340,7 @@ void main() {
         (tester) async {
       await pumpProgress(tester);
 
-      await tapInPage(tester, insight('Legs has been neglected'));
+      await tapInPage(tester, insight('Legs: far less volume than before'));
       // The balance card is inside the Volume chapter, well below its top.
       expect(activeChapter(tester), 'volume');
       expect(
@@ -407,7 +407,7 @@ void main() {
       await pumpProgress(tester);
 
       final Finder tile =
-          find.bySemanticsLabel(RegExp('^Legs has been neglected'));
+          find.bySemanticsLabel(RegExp('^Legs: far less volume than before'));
       expect(
         tester.getSemantics(tile),
         matchesSemantics(

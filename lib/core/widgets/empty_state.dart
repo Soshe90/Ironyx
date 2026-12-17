@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_spacing.dart';
+import 'trend_icons.dart';
 
 /// Shown when a query legitimately returns nothing.
 ///
@@ -34,6 +35,7 @@ class EmptyState extends StatelessWidget {
           children: <Widget>[
             Icon(
               icon,
+              textDirection: trendIconDirection(icon),
               size: 48,
               color: theme.colorScheme.onSurfaceVariant,
             ),

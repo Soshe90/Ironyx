@@ -55,13 +55,13 @@ void main() {
     test('asks the user to check their input rather than judging them', () {
       final String? high =
           BmiAdvisory.message(weightKg: 94, heightCm: 172, l10n: l10n);
-      expect(high, contains('overweight'));
-      expect(high, contains('check'));
+      expect(high, contains('high for your height'));
+      expect(high, contains('Check'));
 
       final String? low =
           BmiAdvisory.message(weightKg: 45, heightCm: 175, l10n: l10n);
-      expect(low, contains('underweight'));
-      expect(low, contains('check'));
+      expect(low, contains('low for your height'));
+      expect(low, contains('Check'));
     });
   });
 }

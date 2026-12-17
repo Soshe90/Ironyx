@@ -13,7 +13,8 @@ backup. This page explains how to delete what does leave it, and what stays.
 
 1. Open Liftanium and go to **Settings → Account**.
 2. Tap **Delete account**.
-3. Type `DELETE` to confirm.
+3. Type the word the app shows to confirm (`DELETE` in English, `حذف` in
+   Arabic).
 
 This permanently removes:
 
@@ -25,8 +26,8 @@ It cannot be undone.
 ## Delete the workouts stored on your phone
 
 Deleting your account does **not** erase the workouts, programs and body
-metrics stored on your device. To remove them, open **Settings → Data
-management → Delete everything** in the app, or uninstall Liftanium. If you never
+metrics stored on your device. To remove them, open **Settings → Data →
+Delete all data** in the app, or uninstall Liftanium. If you never
 created an account, this is the only step you need: Liftanium has no copy of your
 data.
 

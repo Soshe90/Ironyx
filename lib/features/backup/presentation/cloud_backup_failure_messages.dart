@@ -13,6 +13,7 @@ extension CloudBackupFailureL10n on CloudBackupFailure {
         CloudBackupFailureKind.notProvisioned => l10n.backupErrorNotProvisioned,
         CloudBackupFailureKind.noBackupYet => l10n.backupErrorNoBackupYet,
         CloudBackupFailureKind.offline => l10n.backupErrorOffline,
+        CloudBackupFailureKind.serverUnavailable => l10n.errorServerUnavailable,
         CloudBackupFailureKind.corrupt => l10n.backupErrorCorrupt,
         CloudBackupFailureKind.accountMismatch =>
           l10n.backupErrorAccountMismatch,

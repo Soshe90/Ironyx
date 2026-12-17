@@ -211,7 +211,7 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: Text(context.l10n.routeNotFoundTitle)),
       body: Center(
-        child: Text(context.l10n.routeNotFoundBody('${state.uri}')),
+        child: Text(context.l10n.routeNotFoundBody),
       ),
     ),
   );

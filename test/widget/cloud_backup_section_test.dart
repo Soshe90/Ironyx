@@ -15,7 +15,10 @@ import '../helpers/pump_app.dart';
 
 /// A backend with a backup waiting whose download is supplied per test.
 class _FakeBackupService implements CloudBackupService {
-  _FakeBackupService(this._download);
+  _FakeBackupService(this._download, {this.headFailure});
+
+  /// Thrown by every status check, when set.
+  final CloudBackupFailure? headFailure;
 
   final Future<String> Function() _download;
   int downloads = 0;
@@ -24,12 +27,15 @@ class _FakeBackupService implements CloudBackupService {
   bool get isAvailable => true;
 
   @override
-  Future<CloudBackupInfo?> head() async => CloudBackupInfo(
-        updatedAt: DateTime(2026, 9, 1),
-        sizeBytes: 2048,
-        appVersion: '1.0.0',
-        dbSchemaVersion: 1,
-      );
+  Future<CloudBackupInfo?> head() async {
+    if (headFailure case final CloudBackupFailure failure) throw failure;
+    return CloudBackupInfo(
+      updatedAt: DateTime(2026, 9, 1),
+      sizeBytes: 2048,
+      appVersion: '1.0.0',
+      dbSchemaVersion: 1,
+    );
+  }
 
   @override
   Future<CloudBackupInfo> upload({
@@ -110,6 +116,28 @@ void main() {
     auth.dispose();
     await database.close();
   }
+
+  testWidgets('a status check that fails says why while it keeps trying',
+      (tester) async {
+    // "Checking…" stayed up for over a minute through a server fault.
+    await pumpSettings(
+      tester,
+      _FakeBackupService(
+        () async => throw StateError('unused'),
+        headFailure: const CloudBackupFailure(
+          CloudBackupFailureKind.serverUnavailable,
+        ),
+      ),
+    );
+
+    expect(
+      find.textContaining("The server isn't responding right now"),
+      findsOneWidget,
+    );
+    expect(find.text('Checking…'), findsNothing);
+
+    await disposeApp(tester);
+  });
 
   testWidgets('the restore confirmation says which backup it restores',
       (tester) async {

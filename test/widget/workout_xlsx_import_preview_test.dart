@@ -69,12 +69,55 @@ void main() {
     expect(text, contains('نوفمبر'));
   });
 
+  testWidgets('one workout is not "1 workouts"', (tester) async {
+    final WorkoutXlsxImportResult one = result(<DateTime>[
+      DateTime.utc(2026, 11, 4),
+    ]);
+
+    expect(
+      await summaryIn(tester, const Locale('en'), one),
+      startsWith('1 workout · 1 set\n'),
+    );
+    expect(
+      await summaryIn(tester, const Locale('ar'), one),
+      startsWith('جلسة واحدة · مجموعة واحدة\n'),
+    );
+  });
+
+  testWidgets('the unit question recommends neither unit', (tester) async {
+    // It is asked before the file is read, and used to say that the file
+    // "looks like it uses pounds" whatever was in it.
+    WeightUnit? chosen;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async =>
+                chosen = await WorkoutXlsxImportAction.chooseUnit(context),
+            child: const Text('go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('looks like'), findsNothing);
+    expect(find.textContaining('recommended'), findsNothing);
+
+    await tester.tap(find.text('Kilograms'));
+    await tester.pumpAndSettle();
+    expect(chosen, WeightUnit.kg);
+  });
+
   testWidgets('with nothing to import it says there are no dates',
       (tester) async {
     final String text =
         await summaryIn(tester, const Locale('en'), result(const []));
 
-    expect(text, contains('0 workouts'));
+    expect(text, contains('0 workouts · 0 sets'));
     expect(text, contains('No dates'));
   });
 }

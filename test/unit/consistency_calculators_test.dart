@@ -14,6 +14,17 @@ void main() {
         workoutCount: count,
       );
 
+  test('the weekly target is the stored one, the default, or the nearest bound',
+      () {
+    expect(effectiveWeeklySessionTarget(null), 3);
+    expect(effectiveWeeklySessionTarget(1), 1);
+    expect(effectiveWeeklySessionTarget(7), 7);
+    // Only an imported backup can hold these. At 0 every week was a hit.
+    expect(effectiveWeeklySessionTarget(0), 1);
+    expect(effectiveWeeklySessionTarget(-4), 1);
+    expect(effectiveWeeklySessionTarget(99), 7);
+  });
+
   test('calculates streaks and adherence over elapsed weeks', () {
     final result = calculateConsistency(
       weeks: [week(0, 4), week(1, 0), week(2, 3), week(3, 3)],

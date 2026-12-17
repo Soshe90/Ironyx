@@ -45,8 +45,13 @@ const double _dotRadius = 3;
 const double _recordDotRadius = 5;
 const double _recordDotRing = 2;
 
-/// Width kept for value-axis labels ("1,250", "242.5").
-const double _valueAxisReserved = _axisReserved + AppSpacing.lg;
+/// Clear space between a value-axis label and the plot. The oldest point of
+/// a line sits on the plot's edge, and half of its dot falls outside: a
+/// record's covered the last digit of the label beside it ("40" read "4").
+const double _valueAxisGap = _recordDotRadius + _recordDotRing;
+
+/// Width kept for value-axis labels ("1,250", "242.5") and their gap.
+const double _valueAxisReserved = _axisReserved + AppSpacing.lg + _valueAxisGap;
 const double _barWidth = 22;
 
 /// Dash pattern for chart gridlines: present enough to read values against,
@@ -526,7 +531,14 @@ Widget _valueAxisTick(
   if (value == meta.min || value == meta.max) {
     return const SizedBox.shrink();
   }
-  return Text(label(value), style: AppTypography.eyebrow(Theme.of(context)));
+  return Padding(
+    // `right`, not `end`: the axis is on the left in Arabic too.
+    padding: const EdgeInsets.only(right: _valueAxisGap),
+    child: Text(
+      label(value),
+      style: AppTypography.eyebrow(Theme.of(context)),
+    ),
+  );
 }
 
 /// Keeps x-axis labels from colliding by showing at most a handful.

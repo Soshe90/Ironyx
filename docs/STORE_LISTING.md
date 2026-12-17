@@ -55,16 +55,16 @@ Log every set, follow your training plan, and see your progress — offline.
 ### English
 
 ```
-Make every workout count with Liftanium, a workout tracker that keeps your training log on your device and works offline.
+Liftanium is a workout tracker that keeps your training log on your device and works offline.
 
 LOG YOUR WORKOUTS
-Record exercises, sets, reps, and weights as you train. Check your workout history whenever you need it, and use the built-in rest timer to stay focused between sets.
+Record exercises, sets, reps, and weights as you train. Check your workout history whenever you need it, and time your rest between sets with the built-in timer.
 
 PLAN YOUR TRAINING
 Create multi-day programs, reuse your routines, or start with a built-in template. Explore a library of more than 300 exercises with instructions to help you get started.
 
 SEE HOW YOU’RE PROGRESSING
-Follow your training over time with charts for workout volume, estimated one-rep max, and consistency. Your history helps you see the work behind your progress.
+Follow your training over time with charts for workout volume, estimated one-rep max, and consistency.
 
 YOUR TRAINING, YOUR CHOICE
 No account is needed to use the core workout tracker. Your workouts are stored on your device, and Liftanium does not show ads or use analytics. If you choose to create an account, you can manually back up your data to the cloud. Nothing is backed up until you choose “Back up now.”
@@ -80,7 +80,7 @@ Questions or feedback: mustafa.salih15@gmail.com
 ### Arabic
 
 ```
-اجعل لكل تمرين قيمة مع Liftanium، تطبيق يساعدك على تسجيل تدريباتك ومتابعة تقدمك، مع حفظ سجلّك على جهازك وإمكانية استخدام الميزات الأساسية دون إنترنت.
+سجّل تدريبك وتابع تقدمك مع Liftanium. يُحفظ سجلّك على جهازك، وتعمل الميزات الأساسية دون إنترنت.
 
 سجّل تمارينك
 دوّن التمارين والمجموعات والتكرارات والأوزان أثناء التدريب، وارجع إلى سجل تمارينك متى احتجت. استخدم مؤقّت الراحة المدمج لتنظيم فترات الراحة بين المجموعات.
@@ -89,10 +89,10 @@ Questions or feedback: mustafa.salih15@gmail.com
 أنشئ برامج تدريبية متعددة الأيام وأعد استخدام خططك، أو ابدأ بأحد القوالب الجاهزة. استكشف مكتبة تضم أكثر من 300 تمرين مع إرشادات تساعدك على البدء.
 
 تابع تقدمك
-استخدم الرسوم البيانية لمتابعة حجم التدريب، والقوة التقديرية لتكرار واحد، وانتظامك في التمرين بمرور الوقت. راجع سجلّك لترى كيف يتراكم جهدك.
+استخدم الرسوم البيانية لمتابعة حجم التدريب، وأقصى وزن تقديري لتكرار واحد، وانتظامك في التمرين بمرور الوقت.
 
 تدريبك وبياناتك تحت اختيارك
-لا تحتاج إلى حساب لاستخدام الميزات الأساسية. تُحفظ تمارينك على جهازك، ولا يعرض Liftanium إعلانات ولا يستخدم أدوات التحليلات. إذا رغبت، يمكنك إنشاء حساب وعمل نسخة احتياطية من بياناتك على السحابة يدويًا. لا تُرفع بياناتك حتى تختار «النسخ الاحتياطي الآن».
+لا تحتاج إلى حساب لاستخدام الميزات الأساسية. تُحفظ تمارينك على جهازك، ولا يعرض Liftanium إعلانات ولا يستخدم أدوات التحليلات. إذا رغبت، يمكنك إنشاء حساب وعمل نسخة احتياطية من بياناتك على السحابة يدويًا. لا تُرفع بياناتك حتى تضغط «أنشئ نسخة احتياطية الآن».
 
 تدرّب دون إنترنت
 لا يوجد اتصال بالإنترنت في النادي؟ واصل تسجيل تمارينك واستخدام برامجك والمؤقّت والاطلاع على تقدمك دون اتصال.
@@ -145,7 +145,7 @@ Play shows these in order, and most users don't scroll past the first
 2. Progress chart showing a trend line (proof the app produces insight,
    not just data entry)
 3. Program builder or program detail (shows depth beyond a basic logger)
-4. Settings → Data Management, framed to show local export/no-lock-in
+4. Settings → Data, framed to show local export/no-lock-in
    (reinforces the privacy angle visually, not just in text)
 5. (optional) Dashboard
 6. (optional) Exercise library
@@ -244,8 +244,8 @@ questionnaire (same answers as Data Safety above).
 | Claim in the copy | Status |
 |---|---|
 | "No account required. No internet required." | True — auth is optional and everything core is local |
-| "Pick from a library of 300+ exercises" | True — 304, seed v18 (the earlier plan said 150) |
-| "A built-in rest timer **with sound** and haptics" | **True on Android** as of 2026-09-20: three bundled cues (countdown, phase change, completion) play through `just_audio`, ducking other audio — confirmed in logcat on an Android 15 emulator's release build. Not yet heard on a physical device, and not checked on iOS at all. Re-verify both before claiming it for iOS |
+| "more than 300 exercises" | True — 339, seed v28 (checked 2026-12-17) |
+| "A built-in rest timer **with sound** and haptics" | **Only for the Timer tab** (corrected 2026-12-17): the rest countdown inside a workout is a silent 60 seconds with no alert, so the copy must not promise sound for it. For the Timer tab: true on Android as of 2026-09-20: three bundled cues (countdown, phase change, completion) play through `just_audio`, ducking other audio — confirmed in logcat on an Android 15 emulator's release build. Not yet heard on a physical device, and not checked on iOS at all. Re-verify both before claiming it for iOS |
 | "Liftanium does not run ads or analytics" | True today (no such SDK in `pubspec.yaml`). **Breaks if D2 adds Sentry** — crash reporting is not "analytics", but the privacy policy currently says "no crash-reporting service" too |
 | "Your local training log stays on your device unless you explicitly enable cloud backup" | True. Nothing uploads without tapping "Back up now" |
 | "Charts show volume, estimated one-rep max, and consistency" | True — Progress phases 0–4 shipped |

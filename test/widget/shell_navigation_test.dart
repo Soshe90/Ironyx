@@ -48,6 +48,18 @@ void main() {
       await disposeApp(tester);
     });
 
+    testWidgets('an unknown address shows a plain message, not the route',
+        (tester) async {
+      await pumpApp(
+        tester,
+        initialLocation: '/no-such-page',
+        overrides: overrides(),
+      );
+      expect(find.text("This page doesn't exist."), findsOneWidget);
+      expect(find.textContaining('no-such-page'), findsNothing);
+      await disposeApp(tester);
+    });
+
     testWidgets('exposes exactly five destinations', (tester) async {
       await pumpApp(tester, overrides: overrides());
       expect(find.byType(NavigationDestination), findsNWidgets(5));
@@ -88,7 +100,7 @@ void main() {
 
       await tester.tap(find.text('Start workout'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Minimise workout'));
+      await tester.tap(find.byTooltip('Minimize workout'));
       await tester.pumpAndSettle();
 
       expect(find.byType(NavigationBar), findsOneWidget);

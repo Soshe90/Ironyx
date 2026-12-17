@@ -10,6 +10,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/sticky_action_bar.dart';
+import '../../../core/widgets/trend_icons.dart';
 import '../../auth/domain/auth_controller.dart';
 import '../domain/onboarding_controller.dart';
 
@@ -201,7 +202,11 @@ class _Feature extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, color: scheme.primary),
+          Icon(
+            icon,
+            color: scheme.primary,
+            textDirection: trendIconDirection(icon),
+          ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(

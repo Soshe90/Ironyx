@@ -158,7 +158,7 @@ void main() {
 
     // The strength list loaded; the card under it failed and says so.
     expect(find.text('Bench Press'), findsOneWidget);
-    final Finder failure = find.text('Could not load this chart');
+    final Finder failure = find.text("Couldn't load this chart");
     expect(failure, findsOneWidget);
 
     final int before = calls;

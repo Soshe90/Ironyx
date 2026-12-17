@@ -23,14 +23,18 @@ dedication. No attribution required, no share-alike obligation, cleared
 for commercial redistribution.
 
 **Covers:** 335 of the 339 exercises in `assets/data/exercises_seed.json`
-(seed version 27; every one of them carries a
+(seed version 28; every one of them carries a
 `Public domain (Unlicense)` source record; the other four are ours, below) — their names, instructions,
 muscle and equipment classifications — and all 670 images in
 `assets/images/exercises/free_exercise_db/` (two per exercise).
 
 **Modifications:** images are resized to 600px wide and re-encoded as
 JPEG at quality 80 to keep the download reasonable. Instruction steps
-that are blank upstream are dropped (the Clean had one). Movement patterns
+that are blank upstream are dropped (the Clean had one). Since seed
+version 28 the English steps are also edited by us
+(`scripts/exercise_text_en.py`): typos, stock phrases and the closing step
+of most exercises. Push Press, Side Plank and One-Arm Kettlebell Swings
+have no steps upstream; theirs were written for this app. Movement patterns
 (`horizontalPush`, `hipDominant`, …) are our own classification; upstream
 has no equivalent field.
 
