@@ -29,6 +29,15 @@ this entry).
   `profiles_table`. README and STORE_LISTING status brought up to date.
 - **Checked:** format, analyze and the licence check clean; `flutter test`
   1,427 passed, 2 skipped.
+- **Built the same day** from `7c2a035`, tagged `v1.0.11+12`: signed AAB
+  and APK, checksums and symbols in `ironyx-releases/1.0.11+12`. Checked on
+  the files: upload key 57:08:11:C8 on both, 1.0.11 (12), target SDK 36,
+  seed 30 with 339 exercises, the same nine permissions as 1.0.10, every
+  native library stripped and aligned for 16 KB pages, the Supabase
+  address compiled in. **Not uploaded, and not run on a device.** Built
+  with Flutter 3.47.5.
+- **`main` now requires the CI `verify` check** before a merge (GitHub
+  branch protection; the owner, as admin, can still override it).
 - **Not done, on purpose:** a "copy error details" button (a 1.0.12
   idea, not a launch need); matching this machine's Flutter 3.47.5 to CI's
   3.47.9 (not the day before a release build).
