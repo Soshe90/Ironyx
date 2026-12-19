@@ -8,9 +8,9 @@ Adding a version: bump `pubspec.yaml` and `kAppVersion`, add its section
 here, and paste its release notes into Play Console (500 characters at most
 per language).
 
-## Next build — not built yet
+## 1.0.11 (12) — built 2026-12-19, not released yet
 
-These came after the 1.0.10 (11) files were built, so they are not in them.
+Everything listed under 1.0.10 (11), which was never uploaded, and:
 
 - Finishing a workout asks about sets you filled in but didn't tick, and
   doesn't save a workout with nothing done.
@@ -26,7 +26,34 @@ These came after the 1.0.10 (11) files were built, so they are not in them.
   changes asks first. Renaming a built-in program works in Arabic.
 - Imported workouts no longer show a time and duration the file didn't have.
 
-## 1.0.10 (11) — not released yet
+Release notes, English (what is new since 1.0.9, the version testers have):
+
+```
+• Finishing a workout asks about sets you didn't tick
+• Fixed: clearing a weight or reps field kept the old number
+• Rest timer stays in view; choose its length
+• Mark a set as a warm-up; see your program's target reps
+• Set your weekly workout goal on Home
+• Clearer wording and corrected exercise steps
+• Privacy policy and contact address in Settings
+```
+
+Release notes, Arabic:
+
+```
+• عند إنهاء الجلسة يسألك التطبيق عن المجموعات التي لم تؤشّر عليها
+• إصلاح: مسح خانة الوزن أو التكرارات كان يُبقي الرقم القديم
+• مؤقّت الراحة يبقى ظاهرًا أمامك، وتختار مدّته
+• علّم المجموعة على أنها إحماء، وشاهد التكرارات المطلوبة في برنامجك
+• حدّد هدفك الأسبوعي من الجلسات في الشاشة الرئيسية
+• نصوص أوضح وخطوات تمارين مصحَّحة
+• سياسة الخصوصية وعنوان التواصل في الإعدادات
+```
+
+## 1.0.10 (11) — built 2026-12-17, not uploaded, replaced by 1.0.11
+
+Two files carried this number: the archived bundle, and a later test APK
+that also held the first of the 1.0.11 changes. Neither went to Play.
 
 - Set your own weekly workout goal, from 1 to 7, by tapping it on Home.
 - Privacy policy and a contact address in Settings → About.

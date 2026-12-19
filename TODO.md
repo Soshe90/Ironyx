@@ -10,6 +10,136 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Accounts run end to end on the live server, and 1.0.11 seen on the phone,
+2026-12-19.** With the owner's go-ahead for both. Same branch; no code
+changed.
+
+- **C4, server half: passed.** By API against the live project, as the app
+  does it (PKCE), with a throwaway `+` alias of the owner's Gmail, read
+  through the Gmail connector; script in `ironyx-audit-tools/c4.py`.
+  Sign-up: no session before confirming, and sign-in refused
+  (`email_not_confirmed`). The confirmation mail came within a minute; its
+  link redirected to `com.soshe90.ironyx://login-callback` with a code, and
+  the code gave a session (so the redirect address is on the allow-list).
+  A backup written and read back as that user; a row under another user id
+  refused on insert and on update (42501); a payload over 5 MiB refused
+  (23514). Reset mail came, its link gave a recovery session, the new
+  password worked and the old one did not. `delete_my_account()` answered
+  204: the old token then names no user, and neither password signs in.
+- **Found: the mails come from Supabase's own sender**
+  (`noreply@mail.app.supabase.io`, "Supabase Auth", English only, "an
+  application powered by Supabase"), so custom SMTP (C3, item 3) is not
+  set. Supabase documents that sender as for testing: a few mails an hour,
+  and only to the project's own members. Both mails reached the owner's
+  address; delivery to an outside address was **not tested**. Until it is,
+  treat public sign-up and password reset as unproven. This is the open
+  blocker.
+- **The `revoke ... from anon` is applied now.** A signed-out read of
+  `backups` answered 200 with no rows at about 16:10 UTC (the review entry
+  below) and 401 "permission denied" at 17:39 UTC. I did not change the
+  server; the SQL was presumably re-run in between.
+- **Not covered by this:** the app half of C4 (the link reopening the app
+  signed in, the reset screen, Restore after clearing data), and the
+  dashboard (that the deleted user is gone there, rate limits).
+- **Seen on the phone** (owner's SM-N970F, debug build of `9b299a5`
+  installed over the debug copy with its data kept, light, the owner's
+  data; evidence in `ironyx-phone-audit/2026-12-19-release-1.0.11`, 01 to
+  27; 08, 15, 16, 25 and 26 show an email address, keep them out of the
+  repo). All five tabs, the Full Body program and Settings in Arabic;
+  About reads 1.0.11 with the policy and contact rows; the Library says
+  339 exercises. **Offline cold start:** app stopped, airplane mode on (no
+  network, ping unreachable), launched: Home and Progress with all data,
+  first screen in 4.4 s, signed in; airplane mode off again. Then the same
+  screens in English (17 to 24), and the language put back to Arabic.
+  Nothing else was changed: 13 workouts before and after.
+- **Not checked on the phone:** an open workout (not asked this pass), a
+  timer with sound, dark mode, and the release build itself: the Play copy
+  on this phone is 1.0.8 and a release file signed with the upload key
+  cannot replace it, so that waits for the closed track.
+- **Store screenshots:** 17 to 24 (English) and 02 to 07 (Arabic) are
+  candidates. They show the owner's real training figures and a status
+  bar with other apps' icons, so none was copied into
+  `assets/branding/store-screenshots`: the owner chooses. The open-workout
+  picture, first in the listing's order, is still missing.
+
+**Release 1.0.11+12 and the review's fixes, 2026-12-19.** Branch
+`release/1.0.11-2026-12-19`, from `main` at `5c3d98a`. What the review
+below asked for and a developer can do; the rest is the owner's (end of
+this entry).
+
+- **Version** 1.0.10+11 -> 1.0.11+12 (`pubspec.yaml`, `kAppVersion`).
+  `CHANGELOG.md`: the "Next build" section is 1.0.11 (12), with release
+  notes in both languages written against 1.0.9, the version testers have
+  (353 and 370 characters). 1.0.10 (11) is marked never uploaded.
+- **Privacy policy** names the network-state permission, which the audio
+  library (`androidx.media3`, through `just_audio`) adds to the build; the
+  list said nothing else was requested. Dated December 19. Live once this
+  is on `main`. Removing the permission instead was not tried: it changes
+  the shrunk release build and would need its own device test.
+- **Data safety draft** (`docs/STORE_LISTING.md`): name, user ids and
+  other info (date of birth, sex) added as personal info, checked against
+  `profiles_table`. README and STORE_LISTING status brought up to date.
+- **Checked:** format, analyze and the licence check clean; `flutter test`
+  1,427 passed, 2 skipped.
+- **Built the same day** from `7c2a035`, tagged `v1.0.11+12`: signed AAB
+  and APK, checksums and symbols in `ironyx-releases/1.0.11+12`. Checked on
+  the files: upload key 57:08:11:C8 on both, 1.0.11 (12), target SDK 36,
+  seed 30 with 339 exercises, the same nine permissions as 1.0.10, every
+  native library stripped and aligned for 16 KB pages, the Supabase
+  address compiled in. **Not uploaded, and not run on a device.** Built
+  with Flutter 3.47.5.
+- **`main` now requires the CI `verify` check** before a merge (GitHub
+  branch protection; the owner, as admin, can still override it).
+- **Not done, on purpose:** a "copy error details" button (a 1.0.12
+  idea, not a launch need); matching this machine's Flutter 3.47.5 to CI's
+  3.47.9 (not the day before a release build).
+- **Still open, owner:** custom SMTP, and a sign-up from an address outside
+  the project (*the SQL re-run and the server half of C4 were done the same
+  day, entry above*); upload 1.0.11 (12) to the closed track;
+  correct the Data safety answers in Play Console; new screenshots (needs
+  the phone).
+
+**Release-readiness review, 2026-12-19: apply for production access now; no
+production release until the three items below are done.** Review only, no
+code changed; this entry was uncommitted when written. PR 24 (the Workouts
+review, entry below) was merged on 2026-12-17: `main` is `5c3d98a`, with the
+same files as `faaf4ae`. The owner reported the second 14-day closed test
+passed.
+
+1. **No bundle of `main` exists.** The 1.0.10 (11) AAB is from `206e497`,
+   without the Workouts fixes; an APK from `faaf4ae` carries the same
+   1.0.10 (11). Two different builds share one version. Next: 1.0.11+12
+   from `main`, the changelog's "Next build" section under it, a git tag.
+2. **No 1.0.10 release build has run on a device,** and testers have 1.0.9
+   (10) at most. Put the new bundle on the closed track and walk through it
+   before promoting that same bundle.
+3. **C4 is still open** for sign-up mail, the reset link and account
+   deletion on the live server; custom SMTP is not confirmed.
+
+- **Checked today:** `flutter test` 1,427 passed, 2 skipped; CI on `5c3d98a`
+  green (verify and ios). Archive checksums match; both AABs and the APK
+  carry the upload key 57:08:11:C8. The APK: target SDK 36, min 24, the
+  manifest's permissions plus `ACCESS_NETWORK_STATE` (a plugin's; the privacy
+  policy's list does not name it); 64-bit libraries aligned for 16 KB pages.
+  Policy and deletion pages answer 200, dated December 17. No Supabase
+  address or key in git or its history. Schema is 13 in 1.0.9 and on `main`,
+  and the open-workout draft only gained optional fields.
+- **The live Supabase project, asked without signing in:** sign-ups on,
+  email confirmation required; `delete_my_account()` exists and refuses a
+  signed-out caller (42501; a made-up name gives "not found"). A signed-out
+  read of `backups` answers 200 with no rows, not "permission denied", so
+  the 2026-11-30 `revoke ... from anon` had not been applied then (*applied
+  later the same day, entry above*). Row-level security hid every row.
+- **Also found:** the Data safety draft in `docs/STORE_LISTING.md` leaves out
+  name, user id, date of birth and sex as personal info; the store
+  screenshots are the October screens (301 exercises, a status bar with
+  other apps' icons), no Arabic set; README's status paragraph and "still
+  open" list are out of date; `main` is unprotected and the CI run for PR
+  23's merge failed on a Maven 429 and was not re-run; still no tags, no
+  crash reporting (D2), no remote switch.
+- **Not checked:** Play Console, the Supabase dashboard, format and analyze
+  locally (CI ran them), a phone, airplane mode, iOS.
+
 **Workouts tab review fixed, 2026-12-17.** Branch
 `fix/workouts-review-2026-12-17`, from `main` after PR 23 was merged;
 **Not in the 1.0.10+11 bundle**, which was

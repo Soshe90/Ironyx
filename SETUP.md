@@ -5,7 +5,8 @@ How to get from `git clone` to a running, testable, releasable Liftanium.
 `android/`, `ios/` and `web/` folders are now committed, so that is over.)
 
 Last verified end to end on Windows 11 with **Flutter 3.47.5 / Dart 3.13.4
-(stable)** on 2026-09-20. Re-checked on 2026-12-17 on `fix/workouts-review-2026-12-17`
+(stable)** on 2026-09-20. Re-checked on 2026-12-19 on `release/1.0.11-2026-12-19`
+(version 1.0.11+12; same four results, 1,427 passed, 2 skipped), on 2026-12-17 on `fix/workouts-review-2026-12-17`
 (same four results, 1,427 passed, 2 skipped, after the Workouts review), the same day on `fix/home-review-2026-12-17`
 (same four results, 1,369 passed, 2 skipped, after the Home review), the same day on `fix/progress-review-2026-12-17`
 (same four results, 1,348 passed, 2 skipped, after the exercise and Progress reviews), the same day on `fix/release-walk-2026-12-01`
