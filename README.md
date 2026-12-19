@@ -46,11 +46,11 @@ confirmed by certificate fingerprint.)
 | M5 | Progress & analytics: insights, consistency, strength, RPE/rest | done |
 | M6 | Dashboard, settings, versioned export/import, delete-all | done |
 | M7 | Hardening, a11y, release | superseded by the launch plan in `TODO.md` |
-| Accounts | Optional Supabase sign-in, password recovery, in-app account deletion, manual cloud backup (ADR-8) | built; not yet tested against a real project end to end |
+| Accounts | Optional Supabase sign-in, password recovery, in-app account deletion, manual cloud backup (ADR-8) | built; sign-up, backup rules, password reset and deletion passed against the live project by API on 2026-12-19; the mails still come from Supabase's test sender (custom SMTP not set) |
 
-What is still open before launch, in short (2026-12-19): sign-up mail,
-password reset and account deletion run end to end against the real
-Supabase project, a release-build walk on a device, new store screenshots,
+What is still open before launch, in short (2026-12-19): custom SMTP for the
+sign-up and reset mails (they come from Supabase's test sender), the
+release build on the closed track and on a device, new store screenshots,
 and Google's answer on production access. Done since this list was first
 written: the Play developer account, the policy pages on GitHub Pages, the
 feature graphic and two closed tests.
