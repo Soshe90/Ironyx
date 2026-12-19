@@ -10,6 +10,74 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Release 1.0.11+12 and the review's fixes, 2026-12-19.** Branch
+`release/1.0.11-2026-12-19`, from `main` at `5c3d98a`. What the review
+below asked for and a developer can do; the rest is the owner's (end of
+this entry).
+
+- **Version** 1.0.10+11 -> 1.0.11+12 (`pubspec.yaml`, `kAppVersion`).
+  `CHANGELOG.md`: the "Next build" section is 1.0.11 (12), with release
+  notes in both languages written against 1.0.9, the version testers have
+  (353 and 370 characters). 1.0.10 (11) is marked never uploaded.
+- **Privacy policy** names the network-state permission, which the audio
+  library (`androidx.media3`, through `just_audio`) adds to the build; the
+  list said nothing else was requested. Dated December 19. Live once this
+  is on `main`. Removing the permission instead was not tried: it changes
+  the shrunk release build and would need its own device test.
+- **Data safety draft** (`docs/STORE_LISTING.md`): name, user ids and
+  other info (date of birth, sex) added as personal info, checked against
+  `profiles_table`. README and STORE_LISTING status brought up to date.
+- **Checked:** format, analyze and the licence check clean; `flutter test`
+  1,427 passed, 2 skipped.
+- **Not done, on purpose:** a "copy error details" button (a 1.0.12
+  idea, not a launch need); matching this machine's Flutter 3.47.5 to CI's
+  3.47.9 (not the day before a release build).
+- **Still open, owner:** re-run `docs/cloud_backup_setup.sql`; C4 on the
+  live server and custom SMTP; upload 1.0.11 (12) to the closed track;
+  correct the Data safety answers in Play Console; new screenshots (needs
+  the phone).
+
+**Release-readiness review, 2026-12-19: apply for production access now; no
+production release until the three items below are done.** Review only, no
+code changed; this entry was uncommitted when written. PR 24 (the Workouts
+review, entry below) was merged on 2026-12-17: `main` is `5c3d98a`, with the
+same files as `faaf4ae`. The owner reported the second 14-day closed test
+passed.
+
+1. **No bundle of `main` exists.** The 1.0.10 (11) AAB is from `206e497`,
+   without the Workouts fixes; an APK from `faaf4ae` carries the same
+   1.0.10 (11). Two different builds share one version. Next: 1.0.11+12
+   from `main`, the changelog's "Next build" section under it, a git tag.
+2. **No 1.0.10 release build has run on a device,** and testers have 1.0.9
+   (10) at most. Put the new bundle on the closed track and walk through it
+   before promoting that same bundle.
+3. **C4 is still open** for sign-up mail, the reset link and account
+   deletion on the live server; custom SMTP is not confirmed.
+
+- **Checked today:** `flutter test` 1,427 passed, 2 skipped; CI on `5c3d98a`
+  green (verify and ios). Archive checksums match; both AABs and the APK
+  carry the upload key 57:08:11:C8. The APK: target SDK 36, min 24, the
+  manifest's permissions plus `ACCESS_NETWORK_STATE` (a plugin's; the privacy
+  policy's list does not name it); 64-bit libraries aligned for 16 KB pages.
+  Policy and deletion pages answer 200, dated December 17. No Supabase
+  address or key in git or its history. Schema is 13 in 1.0.9 and on `main`,
+  and the open-workout draft only gained optional fields.
+- **The live Supabase project, asked without signing in:** sign-ups on,
+  email confirmation required; `delete_my_account()` exists and refuses a
+  signed-out caller (42501; a made-up name gives "not found"). A signed-out
+  read of `backups` answers 200 with no rows, not "permission denied", so
+  the 2026-11-30 `revoke ... from anon` has not been applied: re-run
+  `docs/cloud_backup_setup.sql`. Row-level security still hides every row.
+- **Also found:** the Data safety draft in `docs/STORE_LISTING.md` leaves out
+  name, user id, date of birth and sex as personal info; the store
+  screenshots are the October screens (301 exercises, a status bar with
+  other apps' icons), no Arabic set; README's status paragraph and "still
+  open" list are out of date; `main` is unprotected and the CI run for PR
+  23's merge failed on a Maven 429 and was not re-run; still no tags, no
+  crash reporting (D2), no remote switch.
+- **Not checked:** Play Console, the Supabase dashboard, format and analyze
+  locally (CI ran them), a phone, airplane mode, iOS.
+
 **Workouts tab review fixed, 2026-12-17.** Branch
 `fix/workouts-review-2026-12-17`, from `main` after PR 23 was merged;
 **Not in the 1.0.10+11 bundle**, which was

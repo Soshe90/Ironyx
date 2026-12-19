@@ -4,7 +4,7 @@ permalink: /privacy/
 ---
 # Privacy Policy — Liftanium
 
-**Last updated: December 17, 2026**
+**Last updated: December 19, 2026**
 
 Liftanium ("the app") is an offline-first workout and fitness log. This policy
 explains what data the app collects, where it goes, how it is used, and what
@@ -102,6 +102,10 @@ required for those purposes.
 - **Exact alarms** — so a timer phase-change notification arrives at the
   moment the phase changes rather than being delayed by the system. It is
   used only for the timers you start.
+- **Network state** — added by the audio library that plays the timer's
+  sounds. It lets an app see whether the phone is online, nothing more.
+  Liftanium's sounds are bundled with the app, and no information is
+  collected or sent through this permission.
 
 The app does not request location, camera, microphone, contacts, or any
 other permission not listed here.

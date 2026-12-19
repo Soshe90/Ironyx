@@ -18,6 +18,15 @@ is on the closed track. Whether the listing name and texts were changed to
 Liftanium is still not recorded here. Detail in `TODO.md`.
 The 2026-09-21 status below is kept as history.
 
+**Status, 2026-12-19:** the second 14-day closed test passed (owner's
+report) and the production-access application is being filled in. Version
+1.0.9 (10) is the newest one uploaded; 1.0.11 (12) is built and waits for
+the closed track. The screenshots in `assets/branding/store-screenshots`
+are still the October screens and have no Arabic set; which pictures and
+which Data safety answers Play Console holds is still not recorded here.
+The Data safety row for data types was corrected today: compare the
+console with it.
+
 **Status, 2026-09-21:** nothing here has been entered into Play Console or
 App Store Connect yet (no developer account exists). Character counts were
 re-measured 2026-09-20 and the description again after the deletion sentence
@@ -210,7 +219,7 @@ build does not support just because a row here says so.
 | Target audience | **18 and over** only, which avoids the Families-policy obligations. If you deliberately want younger teens, that is a separate decision: the policy says "not directed at children under 13" |
 | News app / COVID-19 / government | **No** to each |
 | Data safety: collection | **Yes**, the app collects data, but only if the user opts in. Never collected without an account |
-| Data safety: types | Email address (*Personal info*) and the password used to sign in (*Personal info / authentication* *(verify)*); *Health info* and *Fitness info*, because a cloud backup contains workouts, body metrics, date of birth, sex and height |
+| Data safety: types | *Personal info*: **Email address** and the password used to sign in (*authentication* *(verify)*); **Name**, **User IDs** and **Other info**, because a cloud backup carries the profile's display name, the account id, and date of birth and sex (added 2026-12-19: the earlier draft filed all of these under health only; checked against `profiles_table`). *Health info* and *Fitness info*, because the backup contains workouts, body weight and body fat, and height |
 | Data safety: per type | **Collected**, not shared (Supabase acts as a service provider on our behalf *(verify Play's "service provider" wording)*). **Optional**, not required. Purposes: *App functionality* and *Account management*. Not used for analytics, advertising or personalisation |
 | Data safety: practices | **Encrypted in transit: yes** (HTTPS/TLS). **Users can request deletion: yes**, in-app (Settings → Account → Delete account) and by the deletion URL above. Data is not sold. No independent security review to declare |
 | Health apps declaration | Features: activity and fitness tracking (manual logging only). Does **not** use Health Connect or any health platform, and is not a medical device (the policy says so). Complete the form as the "fitness / activity tracking" type *(verify)* |
