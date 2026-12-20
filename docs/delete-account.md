@@ -33,7 +33,7 @@ data.
 
 ## If you cannot use the app
 
-Email **mustafa.salih15@gmail.com** from the address you signed up with, with
+Email **support@enkivara.com** from the address you signed up with, with
 the subject "Delete my Liftanium account". We may ask you to verify that the
 account is yours. We will delete the account, the email address and any cloud
 backup once the request is verified.
