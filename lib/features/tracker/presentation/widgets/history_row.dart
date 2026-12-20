@@ -13,6 +13,7 @@ import '../../../../core/formatters/weight_unit_controller.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/services/clock.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/loading_shimmer.dart';
@@ -341,7 +342,7 @@ class _DateTile extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isToday
-              ? scheme.primary.withValues(alpha: 0.16)
+              ? scheme.primary.withValues(alpha: AppColors.selectedTintAlpha)
               : scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),

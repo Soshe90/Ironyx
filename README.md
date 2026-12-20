@@ -22,7 +22,7 @@ The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
 Latest check, 2026-12-20, on branch `test/strategy-2026-12-20` (PR 28: upgrade,
 fuzz, property and accessibility tests, and the fixes they led to): the same
-four gates, **1,487 passed, 2 skipped, 0 failed**. Earlier that day, on branch
+four gates, **1,509 passed, 2 skipped, 0 failed**. Earlier that day, on branch
 `fix/rest-alert-2026-12-20` (the rest
 alert on a locked phone, after PR 26): the same four gates, **1,435 passed,
 2 skipped, 0 failed**. Earlier that day, on `release/1.0.12-2026-12-20` (version

@@ -10,7 +10,8 @@ import '../helpers/screen_data.dart';
 
 /// Flutter's own accessibility guidelines on every main screen, with data,
 /// in both languages: tap targets of at least 48x48, a label on everything
-/// tappable (what a screen reader says), and readable text contrast. Then
+/// tappable (what a screen reader says), and readable text contrast (in
+/// English; see below). Then
 /// each screen at twice the text size, where a layout that overflows fails
 /// the test by itself.
 ///
@@ -34,11 +35,24 @@ void main() {
       testWidgets('${screen.key} ($language) meets the guidelines',
           (WidgetTester tester) async {
         final AppDatabase db = await _open(tester, screen.value, language);
+        // Released even when a check fails, inside the test: left active,
+        // it failed every later test too (seen in CI, 2026-12-20), and a
+        // tearDown runs after the framework's own check for it.
         final SemanticsHandle semantics = tester.ensureSemantics();
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        semantics.dispose();
+        try {
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          // The contrast guideline samples rendered pixels. The test font
+          // has no Arabic glyphs, and on Linux it read a pair whose
+          // contrast is 9.00:1 as 3.11:1. So Arabic screens are not
+          // sampled; the colour pairs themselves are checked exactly, in
+          // both themes, by test/unit/theme_contrast_test.dart.
+          if (language == 'en') {
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          }
+        } finally {
+          semantics.dispose();
+        }
         await _close(tester, db);
       });
     }

@@ -10,6 +10,12 @@ abstract final class AppColors {
   /// (`theme_color`). Drives the whole generated scheme.
   static const Color seed = Color(0xFF38D6C0);
 
+  /// How strongly [ColorScheme.primary] tints a selected pill or today's
+  /// date tile, under text drawn in primary. 0.16 left that text at 4.37:1
+  /// in the light theme, under the 4.5:1 WCAG AA asks for small text
+  /// (`theme_contrast_test.dart`, 2026-12-20); 0.12 gives 4.64:1.
+  static const double selectedTintAlpha = 0.12;
+
   /// Focused workout surface, intentionally distinct from browsing surfaces.
   static const Color workoutHero = Color(0xFF092F32);
   // Deep enough that the vivid accent button and its label keep 4.5:1

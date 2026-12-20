@@ -53,6 +53,15 @@ PR 28, from `main` at `381f99f` (PR 27 merged). Not in any bundle yet.
   Body header's action, a share row's value, and the badge's Arabic label.
   Fixed with `TrailingFit` (new) and a wrapping, shrinking badge; nothing
   moves at ordinary sizes. **Not checked on a phone.**
+- **Colour contrast** (`test/unit/theme_contrast_test.dart`): the app's
+  text and background pairs in both themes, computed exactly. The selected
+  pill (and today's date tile) drew primary text at 4.37:1 in the light
+  theme, under WCAG AA's 4.5:1; the tint is now `AppColors.selectedTintAlpha`
+  0.12 (4.64:1). Found after CI's pixel-sampled contrast check failed an
+  Arabic pill at 3.11:1 whose real contrast is 9.00:1: the test font has no
+  Arabic glyphs, so pixel sampling now runs for English only. A failed
+  guideline left its semantics handle open and failed every later test;
+  it is released in a `finally` now (forced failure: one test fails).
 - **Nightly** (`.github/workflows/nightly.yaml`, `tool/ci/device_checks.sh`):
   long fuzz; on an API 34 emulator the shrunk release APK launched (it was
   only compiled), a fixed-seed monkey run on it, and the 24 journeys in
@@ -64,7 +73,7 @@ PR 28, from `main` at `381f99f` (PR 27 merged). Not in any bundle yet.
   against a second Supabase project (the owner's to create); cold-start and
   scroll timings on a real mid-range phone; moving tests that wait on real
   time to a fake clock; changed-line coverage on PRs.
-- Gates: format, analyze, licences clean; `flutter test` **1,487 passed,
+- Gates: format, analyze, licences clean; `flutter test` **1,509 passed,
   2 skipped**.
 
 **The workout rest now alerts a locked phone, and 1.0.12 seen from Play,
