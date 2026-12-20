@@ -66,7 +66,8 @@ jobs:
               test/unit/dashboard_providers_test.dart \
               test/unit/consistency_calculators_test.dart \
               test/unit/workout_dao_test.dart \
-              test/widget/history_calendar_test.dart
+              test/widget/history_calendar_test.dart \
+              test/unit/property_test.dart
             echo "::endgroup::"
           done
 
