@@ -65,6 +65,14 @@ at `fcb3fba` (PR 25 merged 2026-12-19).
   alert for the rest is a candidate for the next version, not in this one.
   Notifications are switched off for both copies on this phone, so the
   Timer tab's alerts could not be judged either.
+- **Build record.** Built from `9d4149a` with `scripts/build_android.sh
+  bundle` and `apk` (Flutter 3.47.5); archived with symbols in
+  `ironyx-releases/1.0.12+13`, tag `v1.0.12+13`. Bundle SHA-256
+  `f15c5cee…ab46f8`, APK `3aee0a9a…2644a0` (full values in `SHA256SUMS`).
+  **Verified on the files:** versionCode 13, versionName 1.0.12, target
+  36, the same nine permissions, signed with the upload key
+  (`57:08:11:C8…`), native libraries stripped, the new contact address
+  and the Supabase address compiled in and the old Gmail address absent.
 - **Not checked:** the 1.0.12 release build on a device (it has to come
   from Play), timer sound (phone on silent), TalkBack.
 - Gates on this branch: format clean, analyze clean, asset licences OK,
