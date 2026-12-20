@@ -4,13 +4,13 @@ permalink: /privacy/
 ---
 # Privacy Policy — Liftanium
 
-**Last updated: December 19, 2026**
+**Last updated: December 20, 2026**
 
 Liftanium ("the app") is an offline-first workout and fitness log. This policy
 explains what data the app collects, where it goes, how it is used, and what
 choices you have. Liftanium is not a medical device and is not a substitute for
 professional medical advice, diagnosis, or treatment. If anything here is
-unclear, contact mustafa.salih15@gmail.com.
+unclear, contact support@enkivara.com.
 
 ## The short version
 
@@ -133,7 +133,7 @@ behavioral tracking.
   English, `حذف` in Arabic). Workouts and other data
   stored locally on this device remain until you separately remove them from
   Settings → Data. If you cannot use the in-app option, email
-  mustafa.salih15@gmail.com to request deletion of your Supabase account,
+  support@enkivara.com to request deletion of your Supabase account,
   email address, cloud backup, and other personal data held for your account.
   We may ask you to verify ownership before processing the request.
 - **Email address:** You can stop using the account at any time. We do not
@@ -152,4 +152,4 @@ for any material change, we will note it in the app's release notes.
 
 ## Contact
 
-mustafa.salih15@gmail.com
+support@enkivara.com

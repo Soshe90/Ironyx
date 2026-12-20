@@ -10,6 +10,78 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Custom SMTP, the Play tracks as they really are, a phone pass and
+1.0.12+13, 2026-12-20.** Branch `release/1.0.12-2026-12-20`, from `main`
+at `fcb3fba` (PR 25 merged 2026-12-19).
+
+- **What Play Console shows** (owner's screenshots, 2026-12-20): 1.0.10
+  (11) on internal testing since 2026-12-17 15:31 and on open testing
+  since 2026-12-19 20:12, install base 0%; 1.0.9 (10) on closed testing
+  (Alpha), 70% of installs; an empty draft on Alpha. The entries below
+  and `CHANGELOG.md` said 1.0.10 was never uploaded; that was written
+  without the Console and is corrected. The bundle on Play is the one
+  from `206e497` (**Reasoned** from times: it was archived at 14:16, the
+  only other code-11 file is an APK made at 16:45; its checksum was not
+  compared with Play's). So open testers do not have the Workouts fixes
+  of PR 24.
+- **Custom SMTP is set (C3, item 3): closed.** The owner's domain
+  `enkivara.com` (DNS and inbound mail on Cloudflare) sends through
+  Resend: DKIM `resend._domainkey`, SPF and bounce on `send.` and
+  `rsend.`, region ap-northeast-1. Supabase sends as `Liftanium
+  <no-reply@enkivara.com>` over `smtp.resend.com:465` with a sending-only
+  key that is stored only in Supabase. The domain had two DMARC records,
+  which makes receivers ignore both; the owner merged them into one
+  (`p=none`, reports to Cloudflare and `support@`). **Verified** by public
+  DNS and by a second run of the C4 server test with a new `+` alias:
+  both mails arrived in the Gmail inbox within seconds, headers show
+  `dkim=pass header.i=@enkivara.com`, `spf=pass`, `dmarc=pass`; the links
+  worked, the new password worked, the account was deleted (204) and its
+  password refused afterwards. **Not tested:** a non-Gmail inbox, and the
+  link opening the app on a phone. Later: raise DMARC to `p=quarantine`
+  once the reports are clean.
+- **Contact address** is `support@enkivara.com` (was the owner's personal
+  Gmail) in `SupportLinks.email`, the privacy policy (dated December 20),
+  the deletion page, the site index and the store listing text.
+  `support@` forwards to the owner: two mails to it were in the inbox on
+  2026-12-20. The Play Console contact field is the owner's to change.
+- **Version** 1.0.11+12 -> 1.0.12+13. 1.0.11+12 was never uploaded; its
+  tag `v1.0.11+12` stays as the record of that build.
+- **Phone pass** (owner's SM-N970F, Android 12, debug copy 1.0.11, the
+  owner's data, Arabic; evidence in
+  `ironyx-phone-audit/2026-12-20-phone-pass`, 01 to 20; 01 to 03 show an
+  email address, keep them out of the repo). Play copy is 1.0.8 (9),
+  last updated from Play on 2026-11-18, so this phone's account is not
+  getting the test tracks. **Dark theme:** Home, Workouts, Library, Timer,
+  Progress and an open workout read correctly; theme put back to light.
+  **Open workout:** started, bench press added (last time's sets shown),
+  45 kg x 6 typed, set ticked, volume 270 kg; the draft survived the app
+  being closed and reopened ("workout in progress" on Home). Discarded:
+  13 workouts before and after. **Rest with the screen off:** the 1:00
+  rest ended while the screen was off and nothing told the user: no
+  vibration in the system's record, no alarm, no notification. That is
+  the documented design of `RestCountdownController` ("counts only while
+  the app runs"), now seen on a device; `CHANGELOG.md` says "the phone
+  vibrates when it ends", which holds only with the screen on. A scheduled
+  alert for the rest is a candidate for the next version, not in this one.
+  Notifications are switched off for both copies on this phone, so the
+  Timer tab's alerts could not be judged either.
+- **Build record.** Built from `9d4149a` with `scripts/build_android.sh
+  bundle` and `apk` (Flutter 3.47.5); archived with symbols in
+  `ironyx-releases/1.0.12+13`, tag `v1.0.12+13`. Bundle SHA-256
+  `f15c5cee…ab46f8`, APK `3aee0a9a…2644a0` (full values in `SHA256SUMS`).
+  **Verified on the files:** versionCode 13, versionName 1.0.12, target
+  36, the same nine permissions, signed with the upload key
+  (`57:08:11:C8…`), native libraries stripped, the new contact address
+  and the Supabase address compiled in and the old Gmail address absent.
+- **Not checked:** the 1.0.12 release build on a device (it has to come
+  from Play), timer sound (phone on silent), TalkBack.
+- Gates on this branch: format clean, analyze clean, asset licences OK,
+  `flutter test` **1,427 passed, 2 skipped**.
+- **Still the owner's:** upload 1.0.12 (13) to internal testing and add the
+  phone's account to its testers; Data safety answers; the Console's
+  contact address; a sign-up from a non-Gmail address; discard the Alpha
+  draft; screenshots; Google's answer on production access.
+
 **Accounts run end to end on the live server, and 1.0.11 seen on the phone,
 2026-12-19.** With the owner's go-ahead for both. Same branch; no code
 changed.
@@ -33,7 +105,7 @@ changed.
   and only to the project's own members. Both mails reached the owner's
   address; delivery to an outside address was **not tested**. Until it is,
   treat public sign-up and password reset as unproven. This is the open
-  blocker.
+  blocker. (Closed 2026-12-20: custom SMTP is set, see the entry above.)
 - **The `revoke ... from anon` is applied now.** A signed-out read of
   `backups` answered 200 with no rows at about 16:10 UTC (the review entry
   below) and 401 "permission denied" at 17:39 UTC. I did not change the
@@ -71,6 +143,8 @@ this entry).
   `CHANGELOG.md`: the "Next build" section is 1.0.11 (12), with release
   notes in both languages written against 1.0.9, the version testers have
   (353 and 370 characters). 1.0.10 (11) is marked never uploaded.
+  (Wrong, corrected 2026-12-20: Play Console shows it on internal testing
+  since 2026-12-17. That line was written without looking at the Console.)
 - **Privacy policy** names the network-state permission, which the audio
   library (`androidx.media3`, through `just_audio`) adds to the build; the
   list said nothing else was requested. Dated December 19. Live once this

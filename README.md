@@ -6,10 +6,12 @@ Arabic (RTL).
 
 ## Status
 
-**Closed test passed, production access being applied for, not public yet
-(2026-12-19, owner's report).** Version 1.0.11 (12) is built from `main`
-and not uploaded; before it is promoted it goes to the closed track and is
-run on a phone. The history up to then: The v1 feature set is built, the
+**On open testing, not in production yet (2026-12-20).** Play Console shows
+1.0.10 (11) on internal testing since 2026-12-17 and on open testing since
+2026-12-19, and 1.0.9 (10) on the closed track. Version 1.0.12 (13) is built
+from `main` and not uploaded; it goes to internal testing first and is run
+on a phone from Play before it is promoted. 1.0.11 (12) was built on
+2026-12-19 and never uploaded. The history up to then: The v1 feature set is built, the
 policy pages are hosted, and version 1.0.9 (10) was uploaded to Play on
 2026-12-01 (owner's report; 1.0.8 (9) was on the closed track before it). The
 first application for production access was refused on 2026-11-22 ("more
@@ -18,9 +20,10 @@ least 12 testers from that date, so the earliest new application is about
 2026-12-06, and public availability follows Google's review after that. What is still open is tracked in `TODO.md`.
 The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
-Latest check, 2026-12-19, on branch `release/1.0.11-2026-12-19` (version
-1.0.11+12, `main` after PR 24 plus the version and docs): the same four
-gates, **1,427 passed, 2 skipped, 0 failed**. Before that, 2026-12-17, on branch `fix/workouts-review-2026-12-17`
+Latest check, 2026-12-20, on branch `release/1.0.12-2026-12-20` (version
+1.0.12+13, `main` after PR 25 plus the contact address): the same four
+gates, **1,427 passed, 2 skipped, 0 failed**. On 2026-12-19, on
+`release/1.0.11-2026-12-19` (1.0.11+12), the same result. Before that, 2026-12-17, on branch `fix/workouts-review-2026-12-17`
 (the Workouts review, not in any bundle yet, on top of `main` after PR 23:
 the four fixes from the walk through release 1.0.9 on a second phone,
 the Single-Leg Hack Squat, the wording fixes, the weekly goal, the release-review fixes, the exercise review, the Progress review and the Home review; those are all in the 1.0.10+11 bundle, built 2026-12-17 and not uploaded yet; not in 1.0.9+10): `dart format` and
@@ -46,12 +49,12 @@ confirmed by certificate fingerprint.)
 | M5 | Progress & analytics: insights, consistency, strength, RPE/rest | done |
 | M6 | Dashboard, settings, versioned export/import, delete-all | done |
 | M7 | Hardening, a11y, release | superseded by the launch plan in `TODO.md` |
-| Accounts | Optional Supabase sign-in, password recovery, in-app account deletion, manual cloud backup (ADR-8) | built; sign-up, backup rules, password reset and deletion passed against the live project by API on 2026-12-19; the mails still come from Supabase's test sender (custom SMTP not set) |
+| Accounts | Optional Supabase sign-in, password recovery, in-app account deletion, manual cloud backup (ADR-8) | built; sign-up, backup rules, password reset and deletion passed against the live project by API on 2026-12-19 and again on 2026-12-20 with custom SMTP: the mails come from `no-reply@enkivara.com` through Resend and pass DKIM, SPF and DMARC at Gmail; a non-Gmail inbox is not tested |
 
-What is still open before launch, in short (2026-12-19): custom SMTP for the
-sign-up and reset mails (they come from Supabase's test sender), the
-release build on the closed track and on a device, new store screenshots,
-and Google's answer on production access. Done since this list was first
+What is still open before launch, in short (2026-12-20): the release build
+on internal testing and on a device from Play, the Data safety answers, new
+store screenshots, a sign-up from a non-Gmail address, and Google's answer
+on production access. Custom SMTP is done. Done since this list was first
 written: the Play developer account, the policy pages on GitHub Pages, the
 feature graphic and two closed tests.
 `TODO.md` has the dated, owner-tagged list.

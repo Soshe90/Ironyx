@@ -7,7 +7,7 @@ abstract final class SupportLinks {
   static final Uri privacyPolicy =
       Uri.parse('https://soshe90.github.io/Ironyx/privacy/');
 
-  static const String email = 'mustafa.salih15@gmail.com';
+  static const String email = 'support@enkivara.com';
 
   /// A new message to [email]. The version is in the subject because it is
   /// the first thing to ask about any problem; nothing else is filled in.

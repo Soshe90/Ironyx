@@ -8,9 +8,22 @@ Adding a version: bump `pubspec.yaml` and `kAppVersion`, add its section
 here, and paste its release notes into Play Console (500 characters at most
 per language).
 
-## 1.0.11 (12) — built 2026-12-19, not released yet
+## 1.0.12 (13) — built 2026-12-20, not uploaded yet
 
-Everything listed under 1.0.10 (11), which was never uploaded, and:
+Everything in 1.0.11 (12), and:
+
+- The contact address in Settings → About, in the privacy policy and on the
+  store page is now `support@enkivara.com`.
+
+Sign-up and password-reset emails now come from `no-reply@enkivara.com`
+(a server setting, live for every version since 2026-12-20).
+
+Release notes: the 1.0.11 notes below, unchanged. They describe what is new
+since 1.0.9, the version most testers have.
+
+## 1.0.11 (12) — built 2026-12-19, never uploaded, replaced by 1.0.12
+
+Everything listed under 1.0.10 (11), and:
 
 - Finishing a workout asks about sets you filled in but didn't tick, and
   doesn't save a workout with nothing done.
@@ -50,10 +63,12 @@ Release notes, Arabic:
 • سياسة الخصوصية وعنوان التواصل في الإعدادات
 ```
 
-## 1.0.10 (11) — built 2026-12-17, not uploaded, replaced by 1.0.11
+## 1.0.10 (11) — internal testing 2026-12-17, open testing 2026-12-19
 
 Two files carried this number: the archived bundle, and a later test APK
-that also held the first of the 1.0.11 changes. Neither went to Play.
+that also held the first of the 1.0.11 changes. The bundle went to Play
+(seen in Play Console on 2026-12-20; this file said "not uploaded" until
+then, which was wrong). The test APK did not.
 
 - Set your own weekly workout goal, from 1 to 7, by tapping it on Home.
 - Privacy policy and a contact address in Settings → About.

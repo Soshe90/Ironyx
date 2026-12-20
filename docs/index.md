@@ -11,4 +11,4 @@ English and Arabic.
 - [Privacy policy](privacy/)
 - [Delete your account and data](delete-account/)
 
-Questions or feedback: mustafa.salih15@gmail.com
+Questions or feedback: support@enkivara.com
