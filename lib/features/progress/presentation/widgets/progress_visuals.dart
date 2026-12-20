@@ -13,6 +13,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/loading_shimmer.dart';
 import '../../../../core/widgets/metric_value.dart';
+import '../../../../core/widgets/trailing_fit.dart';
 import '../../../../core/widgets/trend_icons.dart';
 import '../../domain/consistency_calculators.dart';
 import '../../domain/progress_providers.dart';
@@ -784,11 +785,14 @@ class ProportionBar extends StatelessWidget {
                       Expanded(
                         child: Text(s.label, style: theme.textTheme.bodyMedium),
                       ),
-                      Text(
-                        s.value,
-                        style: AppTypography.numeric(
-                          theme.textTheme.bodyMedium!
-                              .copyWith(fontWeight: FontWeight.w600),
+                      TrailingFit(
+                        maxWidthFraction: 0.3,
+                        child: Text(
+                          s.value,
+                          style: AppTypography.numeric(
+                            theme.textTheme.bodyMedium!
+                                .copyWith(fontWeight: FontWeight.w600),
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),

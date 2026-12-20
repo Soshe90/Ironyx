@@ -17,6 +17,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/loading_shimmer.dart';
 import '../../../../core/widgets/pr_badge.dart';
+import '../../../../core/widgets/trailing_fit.dart';
 
 /// Width of a history row's date tile; the row dividers are inset by it so
 /// they start under the text, not under the tile.
@@ -141,34 +142,38 @@ class WorkoutHistoryTile extends ConsumerWidget {
                     children: [
                       _HistoryTitle(names: exerciseNames, fallback: time),
                       const SizedBox(height: AppSpacing.xxs),
-                      Row(
+                      // A Wrap, so the PR badge goes under the time when
+                      // there is no room beside it: in Arabic its label is
+                      // wider and the row overflowed at ordinary text size
+                      // on a 390-wide screen (accessibility_test.dart).
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.xxs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              <String>[
-                                if (title != null) time,
-                                if (duration != null) duration,
-                              ].join(' · '),
-                              style: AppTypography.caption(theme),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Text(
+                            <String>[
+                              if (title != null) time,
+                              if (duration != null) duration,
+                            ].join(' · '),
+                            style: AppTypography.caption(theme),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          if (isPersonalRecord) ...[
-                            const SizedBox(width: AppSpacing.sm),
-                            const PrBadge(),
-                          ],
+                          if (isPersonalRecord) const PrBadge(),
                         ],
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
-                Text(
-                  volumeText,
-                  style: AppTypography.cardMetric(
-                    scheme,
-                    size: AppTypography.metricSizeSm,
+                TrailingFit(
+                  child: Text(
+                    volumeText,
+                    style: AppTypography.cardMetric(
+                      scheme,
+                      size: AppTypography.metricSizeSm,
+                    ),
                   ),
                 ),
               ],
