@@ -970,6 +970,95 @@ void main() {
         rows.add(Map<String, dynamic>.of(rows.first as Map<String, dynamic>));
       }, 'duplicate primary key');
     });
+
+    // Found by parser_fuzz_test.dart (2026-12-20): one column list per
+    // table wrote NULL for a column a row left out, and NOT NULL refused it
+    // with a raw SqliteException ("import failed"). Validation allows the
+    // gap when the column has a default; the database must then apply it.
+    for (final ImportMode mode in ImportMode.values) {
+      test(
+          'a row that leaves out a defaulted column gets the default '
+          '(${mode.name})', () async {
+        const service = DataExportService();
+        final database = AppDatabase.forTesting();
+        final tables = await exportedTables();
+        final workouts = tables['workouts_table'] as List<dynamic>;
+        final second = Map<String, dynamic>.of(
+          workouts.first as Map<String, dynamic>,
+        )
+          ..['id'] = 'w2'
+          ..remove('total_volume_kg')
+          ..remove('schema_version');
+        workouts.add(second);
+        await service.applyImport(
+          database,
+          ImportEnvelope(
+            formatVersion: DataExportService.formatVersion,
+            dbSchemaVersion: database.schemaVersion,
+            appVersion: '0.1.0',
+            exportedAt: DateTime.utc(2026),
+            tables: tables.map(
+              (key, value) => MapEntry(
+                key,
+                (value as List<dynamic>)
+                    .map((row) =>
+                        (row as Map<String, dynamic>).cast<String, Object?>())
+                    .toList(),
+              ),
+            ),
+          ),
+          mode: mode,
+          snapshotDirPath: snapshotDir.path,
+        );
+        final rows = await database
+            .customSelect(
+              'SELECT id, total_volume_kg, schema_version FROM workouts_table '
+              'ORDER BY id',
+            )
+            .get();
+        expect(rows.map((r) => r.data), [
+          {'id': 'w1', 'total_volume_kg': 300.0, 'schema_version': 1},
+          {'id': 'w2', 'total_volume_kg': 0.0, 'schema_version': 1},
+        ]);
+        await database.close();
+      });
+    }
+  });
+
+  // Found by parser_fuzz_test.dart (2026-12-20): the steps that bring an
+  // older backup up to date read values before validation, and a value of
+  // the wrong type made a cast throw a TypeError, shown as "import failed".
+  test(
+      'an older backup with a wrongly typed value is refused as damaged, '
+      'with nothing changed', () async {
+    const service = DataExportService();
+    final database = AppDatabase.forTesting();
+    await seed(database);
+    final Map<String, dynamic> file = jsonDecode(
+      File('test/fixtures/exports/export_schema_11.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final set = ((file['tables'] as Map<String, dynamic>)['workout_sets_table']
+            as List<dynamic>)
+        .first as Map<String, dynamic>;
+    set['weight_kg'] = '42.5';
+    final ImportEnvelope envelope = service.parseImport(jsonEncode(file));
+
+    await expectLater(
+      service.applyImport(
+        database,
+        envelope,
+        mode: ImportMode.replace,
+        snapshotDirPath: snapshotDir.path,
+      ),
+      throwsA(
+        isA<ImportValidationException>()
+            .having((e) => e.problem, 'problem', ImportProblem.damaged),
+      ),
+    );
+    final workouts =
+        await database.customSelect('SELECT id FROM workouts_table').get();
+    expect(workouts.map((r) => r.data['id']), ['w1']);
+    await database.close();
   });
 
   test('rejects a file that is not valid JSON', () {

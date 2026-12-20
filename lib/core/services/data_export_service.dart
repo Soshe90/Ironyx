@@ -386,24 +386,43 @@ class DataExportService {
         }
         if (rows.isEmpty) continue;
 
-        final Set<String> rowColumns = {
-          for (final row in rows) ...row.keys,
-        };
-        final List<String> columns = rowColumns.toList()..sort();
-        final String placeholders = List.filled(columns.length, '?').join(', ');
-        final String columnList = columns.map(_quoteIdentifier).join(', ');
-
+        // Each row is written with its own columns. Validation lets a row
+        // leave out a column that has a default, and SQLite fills that in
+        // only when the column is absent from the INSERT. One column list
+        // for the whole table wrote NULL for it instead, which a NOT NULL
+        // column refused (found by `parser_fuzz_test.dart`, 2026-12-20).
+        // In a merge it also overwrote that column of an existing row.
+        // Rows of one table nearly always share a shape, so the SQL is
+        // built once per shape.
         final String quotedTableName = _quoteIdentifier(tableName);
-        final String sql = switch (mode) {
-          ImportMode.replace =>
-            'INSERT INTO $quotedTableName ($columnList) VALUES ($placeholders)',
-          ImportMode.merge => 'INSERT INTO $quotedTableName ($columnList) '
-              'VALUES ($placeholders) ON CONFLICT(id) DO UPDATE SET '
-              '${columns.where((c) => c != 'id').map((c) => '${_quoteIdentifier(c)} = excluded.${_quoteIdentifier(c)}').join(', ')}',
-        };
-
+        final Map<String, (List<String>, String)> sqlByShape = {};
         for (final row in rows) {
-          await db.customStatement(sql, [for (final c in columns) row[c]]);
+          final List<String> columns = row.keys.toList()..sort();
+          final (List<String>, String) statement =
+              sqlByShape.putIfAbsent(columns.join('\u0000'), () {
+            final String placeholders =
+                List.filled(columns.length, '?').join(', ');
+            final String columnList = columns.map(_quoteIdentifier).join(', ');
+            final List<String> updated =
+                columns.where((c) => c != 'id').toList();
+            final String sql = switch (mode) {
+              ImportMode.replace => 'INSERT INTO $quotedTableName '
+                  '($columnList) VALUES ($placeholders)',
+              // A row holding only its id has nothing to update.
+              ImportMode.merge when updated.isEmpty =>
+                'INSERT INTO $quotedTableName ($columnList) VALUES '
+                    '($placeholders) ON CONFLICT(id) DO NOTHING',
+              ImportMode.merge => 'INSERT INTO $quotedTableName '
+                  '($columnList) VALUES ($placeholders) ON CONFLICT(id) DO '
+                  'UPDATE SET '
+                  '${updated.map((c) => '${_quoteIdentifier(c)} = excluded.${_quoteIdentifier(c)}').join(', ')}',
+            };
+            return (columns, sql);
+          });
+          await db.customStatement(
+            statement.$2,
+            [for (final c in statement.$1) row[c]],
+          );
         }
       }
     });

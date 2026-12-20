@@ -11,9 +11,13 @@ after the schema moves on (ADR-7, amendment of 2026-09-24).
 | `export_schema_5.json` | 5 | `951836b` (Initial commit) |
 | `export_schema_7.json` | 7 | `56c5411` (Supabase auth, user profile) |
 | `export_schema_9.json` | 9 | `ba4377a` (progress analytics phases 2 and 3) |
+| `export_schema_11.json` | 11 | `a6c3305` (release 1.0.5, the last on schema 11) |
+| `export_schema_13.json` | 13 | `9d4149a` (release 1.0.12) |
 
 Schemas 6, 8 and 10 were never the version of any commit, so no build could
-have written them. Schema 11 is covered by exporting from the current code.
+have written them. Schema 12 lived for a few hours on 2026-11-12 and was
+never released. 11 and 13 were added on 2026-12-20: 11 is what releases
+1.0.0 to 1.0.5 wrote, 13 what 1.0.6 onwards write.
 
 **Never regenerate these to make a test pass.** They are only useful because
 old code wrote them. Add a new fixture when a new schema version ships.
