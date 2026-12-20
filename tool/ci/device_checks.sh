@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks run on the Android emulator by .github/workflows/nightly.yaml.
+# Checks run on an Android 12 emulator by .github/workflows/nightly.yaml.
 #
 # 1. Release smoke: the shrunk, obfuscated release APK starts and stays up.
 #    R8 can strip something a plugin needs, and that only shows when the

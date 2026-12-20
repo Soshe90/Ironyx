@@ -63,10 +63,16 @@ PR 28, from `main` at `381f99f` (PR 27 merged). Not in any bundle yet.
   guideline left its semantics handle open and failed every later test;
   it is released in a `finally` now (forced failure: one test fails).
 - **Nightly** (`.github/workflows/nightly.yaml`, `tool/ci/device_checks.sh`):
-  long fuzz; on an API 34 emulator the shrunk release APK launched (it was
-  only compiled), a fixed-seed monkey run on it, and the 24 journeys in
-  `integration_test/` (they ran nowhere automatically). Also runs on a PR
-  that changes those files.
+  long fuzz; on an Android 12 (API 31) emulator the shrunk release APK
+  launched (it was only compiled), a fixed-seed monkey run on it, and the
+  24 journeys in `integration_test/` (they ran nowhere automatically). Also
+  runs on a PR that changes those files. **First run, on API 34:** the
+  release build stayed up with nothing logged, 3,000 monkey events found no
+  crash or ANR, and 6 timer journeys timed out: on Android 13+ starting a
+  timer opens the notification permission dialog, which a test cannot
+  answer (the journeys were written for Android 12, where it is granted at
+  install). Hence API 31. **Not covered:** the Android 13+ permission prompt;
+  check it by hand on a 13+ phone.
 - **Found, not changed:** the golden screen pictures are a review harness,
   skipped in CI (`dart_test.yaml`), not an assertion.
 - **Still open from the strategy:** the server contract script in the repo
