@@ -20,7 +20,9 @@ least 12 testers from that date, so the earliest new application is about
 2026-12-06, and public availability follows Google's review after that. What is still open is tracked in `TODO.md`.
 The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
-Latest check, 2026-12-20, on branch `release/1.0.12-2026-12-20` (version
+Latest check, 2026-12-20, on branch `fix/rest-alert-2026-12-20` (the rest
+alert on a locked phone, after PR 26): the same four gates, **1,435 passed,
+2 skipped, 0 failed**. Earlier that day, on `release/1.0.12-2026-12-20` (version
 1.0.12+13, `main` after PR 25 plus the contact address): the same four
 gates, **1,427 passed, 2 skipped, 0 failed**. On 2026-12-19, on
 `release/1.0.11-2026-12-19` (1.0.11+12), the same result. Before that, 2026-12-17, on branch `fix/workouts-review-2026-12-17`

@@ -10,6 +10,74 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**The workout rest now alerts a locked phone, and 1.0.12 seen from Play,
+2026-12-20.** Branch `fix/rest-alert-2026-12-20`, from `main` at `fc5baf1`
+(PR 26 merged). Not in any bundle yet; 1.0.12 (13) does not have it.
+
+- **The problem** (owner: "notification of rest is never working when the
+  screen off"; seen the same morning on the SM N970F): the workout's rest
+  countdown only counted inside the app. With the screen off nothing
+  reached the user: Android drops a touch vibration while the screen is
+  off, and nothing was scheduled with the system.
+- **The fix** follows ADR-4, as the Timer tab already does: when the app
+  leaves the screen during a running rest, `RestCountdownController`
+  schedules one "Rest over / Time for your next set." notification for
+  the rest's end (`NotificationService.scheduleRestEnd`, its own id 30000
+  on the "Timer finished" channel, exact when the OS allows); coming back
+  cancels it, also clearing one already shown, since the bar says it.
+  Pause, stop, restart cancel it too. An end the alert already announced
+  does not vibrate again on return. Permission is asked on the first rest
+  of each run that finds it missing; refused, the bar shows a closable
+  line saying a locked phone will not be told (`RestAlertsOff`; ADR-4's
+  "never a silent failure"). The check is awaited before scheduling, so a
+  phone locked at once still gets the alert.
+- **Known limit:** the Timer tab clears every pending alert when it
+  reschedules (`cancelAll`), so an interval timer run during a rest takes
+  the rest's alert with it. Rare; written in the controller's comment.
+- **Tests:** `test/unit/rest_alert_test.dart`, 8 cases (scheduled on
+  leaving at start + length, in Arabic too; cancelled on return with the
+  vibration there; no second signal after an announced end; nothing for a
+  paused, stopped or finished rest; a lock before the permission answer;
+  refused permission asked once per run and the note closable; a
+  permission granted later picked up). Broken on purpose twice (no
+  scheduling: 6 failed; double signal: 1 failed) and restored.
+- **On the phone, read-only:** the Play copy is 1.0.12 (13), installed
+  from Play at 12:05; About reads 1.0.12 and `support@enkivara.com`; no
+  crash or Flutter error in the log. **Notifications are switched off for
+  both Liftanium copies** in the phone's settings (`allowNoti=false`;
+  Android 12 has no runtime prompt, so they were turned off by hand). That
+  alone silences every alert, the Timer tab's included, until the owner
+  turns them on.
+- **The fix on the phone** (SM N970F, Android 12, debug build of this
+  branch, the owner's data, Arabic, light, phone on silent; evidence in
+  `ironyx-phone-audit/2026-12-20-rest-alert`, 01 to 07). **Locked during
+  a 1:00 rest:** an exact alarm was set for the rest's end
+  (`exactAllowReason=permission`), and at that second notification 30000
+  was posted on the "Timer finished" channel, «انتهت الراحة — حان وقت
+  المجموعة التالية.», and the phone vibrated once (notification
+  vibration; no app buzz on top). **Unlocked after the end:** the bar read
+  «انتهت الراحة», the shown notification was gone, no second vibration.
+  **Back 6 s before the end:** the alarm was cancelled at that moment
+  (`alarm_cancelled`), and the end vibrated in the app instead.
+  Then the test workout was discarded: 13 workouts before and after.
+  **Not seen on a device:** the "notifications are off" line (the
+  reinstalled debug copy has them on by default; the tests cover it),
+  Android 13+ with its permission prompt, iOS, a locked phone with sound.
+- **The PC's `~/.android` folder was reset on 2026-12-20** (new adb key at
+  12:32, new debug keystore at 14:39; not by anything run in this
+  session), so the old debug copy could not be updated. With the owner's
+  choice ("Replace the debug copy"), its data was copied off first with
+  `run-as` (database, snapshots, settings; checksums matched; integrity
+  ok; 13 workouts, 290 sets, 3 programs, 4 body measurements), the copy
+  uninstalled, the new build installed, the files put back before the
+  first launch (checksums matched; permissions back to app-only), and the
+  app opened with all 13 workouts and still signed in. The copy is in
+  `ironyx-phone-audit/2026-12-20-debug-copy-backup`. Binary files must go
+  by `adb push` to `/data/local/tmp` and `run-as cp`: piping them through
+  `adb shell` corrupts them (seen with the database; caught by checksum).
+- Gates on this branch: format clean, analyze clean, asset licences OK,
+  `flutter test` **1,435 passed, 2 skipped**.
+
 **Custom SMTP, the Play tracks as they really are, a phone pass and
 1.0.12+13, 2026-12-20.** Branch `release/1.0.12-2026-12-20`, from `main`
 at `fcb3fba` (PR 25 merged 2026-12-19).

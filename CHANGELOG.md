@@ -8,6 +8,13 @@ Adding a version: bump `pubspec.yaml` and `kAppVersion`, add its section
 here, and paste its release notes into Play Console (500 characters at most
 per language).
 
+## Next build — not built yet
+
+- The rest timer in a workout now tells you when the rest is over even with
+  the phone locked or another app open: a "Rest over" notification. It asks
+  for notification permission the first time, and says so under the timer if
+  notifications are off.
+
 ## 1.0.12 (13) — built 2026-12-20, not uploaded yet
 
 Everything in 1.0.11 (12), and:

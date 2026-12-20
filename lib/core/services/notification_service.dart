@@ -43,8 +43,21 @@ abstract interface class NotificationService {
     required String body,
   });
 
+  /// Schedules the "rest over" alert of the open workout's rest countdown,
+  /// replacing any earlier one. Implementations must be best-effort and
+  /// never throw.
+  Future<void> scheduleRestEnd({
+    required DateTime at,
+    required String title,
+    required String body,
+  });
+
+  /// Cancels the rest alert, pending or already shown, and nothing else:
+  /// an interval timer may have its own alerts scheduled at the same time.
+  Future<void> cancelRestEnd();
+
   /// Cancels any pending timer notifications (called when a session ends or
-  /// the app returns to the foreground).
+  /// the app returns to the foreground). This includes the rest alert.
   Future<void> cancelAll();
 }
 
@@ -76,6 +89,16 @@ class NoopNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {}
+
+  @override
+  Future<void> scheduleRestEnd({
+    required DateTime at,
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> cancelRestEnd() async {}
 
   @override
   Future<void> cancelAll() async {}
@@ -116,6 +139,10 @@ class PlatformNotificationService implements NotificationService {
   /// boundary notifications from 10000, so this stays clear of them, and a
   /// reschedule replaces the pending one instead of stacking a second.
   static const int _completionNotificationId = 20000;
+
+  /// Fixed id for the workout's rest alert, clear of the timer's ids, so
+  /// it can be cancelled on its own.
+  static const int _restEndNotificationId = 30000;
 
   /// Read on each use, not held: the language can change while the app runs.
   final Future<AppLocalizations> Function() _localizations;
@@ -332,6 +359,44 @@ class PlatformNotificationService implements NotificationService {
       body: body,
       details: details,
     );
+  }
+
+  @override
+  Future<void> scheduleRestEnd({
+    required DateTime at,
+    required String title,
+    required String body,
+  }) async {
+    await _initialization;
+    if (kIsWeb || !_initialized) return;
+    // The "Timer finished" channel: a rest ending is a timer finishing, and
+    // one switch in system settings covers both.
+    final NotificationDetails details = NotificationDetails(
+      android: await _channel(_TimerChannel.complete),
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+    await _scheduleAt(
+      id: _restEndNotificationId,
+      at: at,
+      title: title,
+      body: body,
+      details: details,
+    );
+  }
+
+  @override
+  Future<void> cancelRestEnd() async {
+    await _initialization;
+    if (kIsWeb || !_initialized) return;
+    try {
+      await _plugin.cancel(_restEndNotificationId);
+    } on Object {
+      // Ignore.
+    }
   }
 
   Future<void> _scheduleAt({
