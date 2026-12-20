@@ -131,6 +131,10 @@ void main() {
     await tester.enterText(setField(0, 1), '8');
     // Tap without waiting for the 300 ms debounce.
     await tester.tap(find.text('Finish workout'));
+    // The set is filled in but not ticked, so Finish asks first (since
+    // 2026-12-17); ticking it from the prompt must keep the typed value.
+    await pumpUntilFound(tester, find.text('Tick and finish'));
+    await tester.tap(find.text('Tick and finish'));
     await pumpUntilFound(tester, find.text('Workout saved'));
 
     final List<WorkoutSetsTableData> sets =
@@ -144,6 +148,12 @@ void main() {
       (tester) async {
     final E2eApp app = await launchOnDashboard(tester);
     await startWithBenchPress(tester);
+    // A set done, so Finish saves without asking: a workout with nothing
+    // done is not saved at all (since 2026-12-17).
+    await typeInto(tester, setField(0, 0), '60');
+    await typeInto(tester, setField(0, 1), '8');
+    await tester.tap(semanticsLabelled('Set 1 complete'));
+    await pumpFor(tester, const Duration(milliseconds: 300));
 
     // Both taps arrive before a frame rebuilds the disabled button.
     await tester.tap(find.text('Finish workout'));
@@ -316,6 +326,9 @@ void main() {
     await startWithBenchPress(tester);
     await typeInto(tester, setField(0, 0), '70');
     await typeInto(tester, setField(0, 1), '6');
+    // Ticked, so Finish goes straight to saving rather than asking.
+    await tester.tap(semanticsLabelled('Set 1 complete'));
+    await pumpFor(tester, const Duration(milliseconds: 300));
     final WorkoutDraft before = draftOf(tester, app)!;
 
     await tester.tap(find.text('Finish workout'));

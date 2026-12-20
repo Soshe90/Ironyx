@@ -73,13 +73,30 @@ PR 28, from `main` at `381f99f` (PR 27 merged). Not in any bundle yet.
   answer (the journeys were written for Android 12, where it is granted at
   install). Hence API 31. **Not covered:** the Android 13+ permission prompt;
   check it by hand on a 13+ phone.
+  **Second run, on API 31:** release smoke and monkey clean again; 20 of
+  28 journeys passed. The 8 failures were journeys out of date with the
+  app (they had run nowhere since November) and one real bug.
+  Out of date, now matching the app, purpose kept: Finish asks about
+  unticked sets and refuses an empty workout (2026-12-17); the timer
+  queues alarms only while the app is away (2026-11-13; the journeys
+  expected them on screen and now drive the lifecycle and poll the queue,
+  which is filled asynchronously); timer field errors sit under the field
+  and a rest of 0 is allowed; saving a preset asks for a name.
+  Real: the exercise picker's "No exercises found" overflowed above the
+  keyboard (28 px on the emulator, 80 px on a 360x640 screen with a 280 px
+  keyboard). It now sits in a `SliverFillRemaining`, as on the Workouts
+  page: centred with room, scrolling without
+  (`test/widget/exercise_picker_sheet_test.dart`, fails on the old code).
+  A first fix inside `EmptyState` with a `LayoutBuilder` broke 45 tests:
+  `SliverFillRemaining` asks its child for an intrinsic height, which a
+  `LayoutBuilder` cannot give; reverted.
 - **Found, not changed:** the golden screen pictures are a review harness,
   skipped in CI (`dart_test.yaml`), not an assertion.
 - **Still open from the strategy:** the server contract script in the repo
   against a second Supabase project (the owner's to create); cold-start and
   scroll timings on a real mid-range phone; moving tests that wait on real
   time to a fake clock; changed-line coverage on PRs.
-- Gates: format, analyze, licences clean; `flutter test` **1,509 passed,
+- Gates: format, analyze, licences clean; `flutter test` **1,510 passed,
   2 skipped**.
 
 **The workout rest now alerts a locked phone, and 1.0.12 seen from Play,

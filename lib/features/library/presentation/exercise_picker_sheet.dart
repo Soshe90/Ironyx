@@ -108,10 +108,23 @@ class _ExercisePickerSheetState extends ConsumerState<ExercisePickerSheet>
                 final List<ExerciseSummary> exercises =
                     shownExercises(context, all, query);
                 if (exercises.isEmpty) {
-                  return EmptyState(
-                    icon: Icons.search_off,
-                    title: context.l10n.libraryNoResults,
-                    message: context.l10n.libraryNoResultsMessage,
+                  // Centred when there is room, scrolling when not: above
+                  // the keyboard the space is short, and the message
+                  // overflowed by 28 px on an Android 12 emulator
+                  // (workout_journey_test, 2026-12-20). The sheet's own
+                  // controller, so dragging it still moves the sheet.
+                  return CustomScrollView(
+                    controller: scrollController,
+                    slivers: <Widget>[
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: EmptyState(
+                          icon: Icons.search_off,
+                          title: context.l10n.libraryNoResults,
+                          message: context.l10n.libraryNoResultsMessage,
+                        ),
+                      ),
+                    ],
                   );
                 }
                 return ListView.builder(
