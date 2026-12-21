@@ -11,10 +11,10 @@ import 'package:ironyx/core/database/daos/workout_dao.dart';
 import 'package:ironyx/core/formatters/date_formatters.dart';
 import 'package:ironyx/core/formatters/unit_formatters.dart';
 import 'package:ironyx/core/formatters/week_start.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
 import 'package:ironyx/core/set_volume.dart';
 import 'package:ironyx/features/progress/domain/progress_calculators.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 import 'package:ironyx/l10n/app_localizations.dart';
 
 /// Rules that must hold for any input, checked over many generated ones

@@ -1,5 +1,5 @@
 import '../../../core/l10n/l10n_extension.dart';
-import '../domain/export_envelope.dart';
+import '../../../core/models/export_envelope.dart';
 
 /// Turns an [ImportProblem] into a sentence in the user's language, as
 /// `CloudBackupFailureL10n` does for the cloud backup: the exception says

@@ -6,10 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../core/config/supabase_config.dart';
 import '../../../core/database/database_providers.dart';
+import '../../../core/models/export_envelope.dart';
 import '../../../core/services/data_export_service.dart';
 import '../../auth/domain/auth_controller.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../settings/domain/export_envelope.dart';
 import '../data/supabase_cloud_backup_service.dart';
 import 'cloud_backup_service.dart';
 

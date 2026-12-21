@@ -12,12 +12,12 @@ import '../../../../core/database/app_database.dart';
 import '../../../../core/error_reporting.dart';
 import '../../../../core/formatters/date_formatters.dart';
 import '../../../../core/l10n/l10n_extension.dart';
+import '../../../../core/models/export_envelope.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/services/data_export_service.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../backup/domain/cloud_backup_controller.dart';
 import '../../domain/erase_local_data.dart';
-import '../../domain/export_envelope.dart';
 import '../import_problem_messages.dart';
 
 /// Export / import / delete-all-data controls (ADR-7).

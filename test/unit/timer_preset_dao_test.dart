@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/timer_preset_dao.dart';
 import 'package:ironyx/core/database/tables/timer_presets.dart';
-import 'package:ironyx/features/timer/domain/timer_preset.dart';
+import 'package:ironyx/core/models/timer_preset.dart';
 
 void main() {
   late AppDatabase database;

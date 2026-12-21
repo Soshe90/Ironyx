@@ -11,6 +11,7 @@ import '../../../core/error_reporting.dart';
 import '../../../core/formatters/unit_formatters.dart';
 import '../../../core/l10n/l10n_extension.dart';
 import '../../../core/l10n/l10n_provider.dart';
+import '../../../core/models/timer_preset.dart';
 import '../../../core/providers.dart';
 import '../../../core/services/clock.dart';
 import '../../../core/services/haptics_service.dart';
@@ -18,7 +19,6 @@ import '../../../core/services/notification_service.dart';
 import '../../../core/services/timer_audio_service.dart';
 import '../../../core/services/wakelock_service.dart';
 import 'timer_engine.dart';
-import 'timer_preset.dart';
 import 'timer_settings_controller.dart';
 
 part 'timer_controller.g.dart';

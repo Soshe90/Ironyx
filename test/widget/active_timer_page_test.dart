@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/database_providers.dart';
+import 'package:ironyx/core/models/timer_preset.dart';
 import 'package:ironyx/core/router/routes.dart';
 import 'package:ironyx/core/theme/app_colors.dart';
 import 'package:ironyx/features/timer/domain/timer_controller.dart';
 import 'package:ironyx/features/timer/domain/timer_engine.dart';
-import 'package:ironyx/features/timer/domain/timer_preset.dart';
 import 'package:ironyx/features/timer/presentation/active_timer_page.dart';
 
 import '../helpers/pump_app.dart';

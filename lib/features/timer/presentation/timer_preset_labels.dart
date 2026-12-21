@@ -1,5 +1,5 @@
 import '../../../core/l10n/l10n_extension.dart';
-import '../domain/timer_preset.dart';
+import '../../../core/models/timer_preset.dart';
 
 /// The display name of a *saved session's* preset.
 ///

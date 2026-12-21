@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
 import 'package:ironyx/core/services/export_schema_upgrades.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 
 /// Genuine exports written by the app's own code at each historical schema
 /// version (5, 7 and 9 from development; 11 from release 1.0.5 and 13 from

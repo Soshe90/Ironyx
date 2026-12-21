@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../core/l10n/l10n_extension.dart';
+import '../l10n/l10n_extension.dart';
 
 part 'timer_preset.freezed.dart';
 

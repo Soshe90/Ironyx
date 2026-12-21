@@ -11,6 +11,7 @@ import '../../../core/error_reporting.dart';
 import '../../../core/formatters/number_input.dart';
 import '../../../core/formatters/unit_formatters.dart';
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/models/timer_preset.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -21,7 +22,6 @@ import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/trailing_fit.dart';
 import '../domain/timer_controller.dart';
-import '../domain/timer_preset.dart';
 import 'timer_preset_labels.dart';
 
 /// Timer hub (branch index 3). Quick-start presets, a custom builder, and
