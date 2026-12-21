@@ -10,6 +10,43 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Phone pass on current `main`, 2026-12-21.** Debug build of `09662d0`
+(PR 30 merged) installed over the debug copy, data kept; owner's SM-N970F,
+Android 12, Arabic, light, text size 1.1, phone on silent. Evidence in
+`ironyx-phone-audit/2026-12-21-main-pass`. No release build was made (owner:
+build only when production is ready).
+
+- **Notifications:** Android's settings page showed "Show notifications" on.
+  The `allowNoti=false` that `dumpsys notification` prints on this Samsung is
+  not that switch; the earlier notes that notifications were "off on the
+  owner's phone" (2026-12-20) rested on it and were probably wrong.
+- **Rest alert, screen locked:** alarm set, notification 30000 posted on time
+  («انتهت الراحة — حان وقت المجموعة التالية.»), one vibration; cleared on
+  return.
+- **Timer tab, screen locked (Tabata):** nothing queued on screen; 16 alarms
+  queued on lock; phase notifications posted («مرحلة راحة», «مرحلة عمل»);
+  queue empty on return. One completed Tabata session is now in the
+  owner's timer history.
+- **Two backups kept (the server SQL works):** two backups made; Restore
+  asked «أيّ نسخة تريد استعادتها؟» with the latest and the one before;
+  restoring the earlier succeeded; 13 workouts before and after. Not
+  captured: a screenshot of the earlier option selected before Restore.
+- **Copy diagnostics:** row in About; tapping shows «نُسخت. الصقها في رسالتك
+  إلينا.» The copied text itself was not read on the phone.
+- **Twice the text size (Workouts, Timer, Progress, Arabic):** no overflow;
+  the log recorded none. Seen: the history row's date tile breaks "14"
+  over two lines; Progress's «جلسات قياسية» is cut to «جلسات ق…»; the
+  "Volume" chapter tab scales its text down. Text size put back to 1.1.
+- **Store screenshot candidates:** `S-ar-01..06`, `S-en-01..06` (workout in
+  progress, Progress, a program, Settings → Data, Home, Library), light,
+  the owner's real figures; Samsung ignored demo mode, so the real clock
+  and the mute icon show. No email address in them.
+- **Questions for the owner:** the Full Body program shows "Type: Custom"
+  (right only if it was edited); the backup status line shows «KB 272»
+  with the unit first (older text).
+- One test workout started and discarded; 13 workouts before and after.
+  Language switched to English for screenshots and back to Arabic.
+
 **Architecture review and its changes, 2026-12-21.** Branch
 `arch/evolution-2026-12-21`, stacked on PR 28 (`test/strategy-2026-12-20`).
 Not in any bundle yet. The review rated the design 7/10: sound, well
