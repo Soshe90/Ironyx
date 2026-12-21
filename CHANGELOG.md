@@ -8,7 +8,10 @@ Adding a version: bump `pubspec.yaml` and `kAppVersion`, add its section
 here, and paste its release notes into Play Console (500 characters at most
 per language).
 
-## Next build — not built yet
+## 1.0.13 (14) — built 2026-12-21, not uploaded yet
+
+Everything in 1.0.12 (13), and:
+
 
 - The rest timer in a workout now tells you when the rest is over even with
   the phone locked or another app open: a "Rest over" notification. It asks
@@ -23,8 +26,35 @@ per language).
   into an email to us. Nothing is sent by itself.
 - Fixed: a cloud backup that isn't set up on the server said "Something went
   wrong" instead of saying so.
+- A damaged backup or export file is refused with "this file is damaged"
+  instead of a bare "import failed"; your data was never at risk.
+- Layouts fit with the phone's text size at its largest, and the PR badge no
+  longer runs out of room in Arabic; "No exercises found" fits above the
+  keyboard; the selected tab in range pickers is easier to read.
 
-## 1.0.12 (13) — built 2026-12-20, not uploaded yet
+Release notes, English (for production and for testers on 1.0.10 to 1.0.12):
+
+```
+• Rest timer alerts you when the rest is over, even with the phone locked
+• Restore the backup before your latest one if the latest went wrong
+• Settings → About → Copy diagnostics, to send us details of a problem
+• Better layouts with large text and in Arabic
+• Damaged backup files are refused with a clear message
+• Fixes and smaller improvements
+```
+
+Release notes, Arabic:
+
+```
+• ينبّهك مؤقّت الراحة عند انتهائها، حتى والهاتف مقفل
+• استعد النسخة الاحتياطية التي قبل الأخيرة إن كان في الأخيرة خلل
+• الإعدادات ← حول التطبيق ← نسخ معلومات الأعطال، لترسلها إلينا عند أي مشكلة
+• عرض أوضح مع الخط الكبير وباللغة العربية
+• ملفات النسخ الاحتياطي التالفة تُرفض برسالة واضحة
+• إصلاحات وتحسينات أخرى
+```
+
+## 1.0.12 (13) — built 2026-12-20, internal testing 2026-12-20
 
 Everything in 1.0.11 (12), and:
 
