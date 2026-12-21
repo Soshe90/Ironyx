@@ -24,7 +24,7 @@ void main() {
   /// Polls Android's queue until [ok] holds or [within] runs out, and
   /// returns the last look. Scheduling is asynchronous (it resolves the
   /// language and the channel first), so one look straight after an event
-  /// can come too early.
+  /// can come too early. Safe while the app is off screen.
   Future<List<PendingNotificationRequest>> alarmsWhen(
     WidgetTester tester,
     bool Function(List<PendingNotificationRequest>) ok, {
@@ -33,7 +33,15 @@ void main() {
     final Stopwatch clock = Stopwatch()..start();
     List<PendingNotificationRequest> queued = await pendingAlarms(tester);
     while (!ok(queued) && clock.elapsed < within) {
-      await pumpFor(tester, const Duration(milliseconds: 250));
+      // Plain time, not `pumpFor`: a pump waits for a frame, and Flutter
+      // draws none while the app is off screen. Each wait then stalled
+      // until the alarms had fired, and the queue was read empty (found
+      // with a trace on the emulator, 2026-12-21: the app had queued all
+      // four).
+      await io(
+        tester,
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
       queued = await pendingAlarms(tester);
     }
     return queued;
@@ -142,17 +150,8 @@ void main() {
     // enough that no alarm fires while the queue is being looked at.
     await setCustom(tester, work: '5', rest: '2', rounds: '2');
     final Stopwatch clock = Stopwatch()..start();
-    // ignore: avoid_print
-    print('[e2e] lifecycle before start: ${tester.binding.lifecycleState}');
     await startCustom(tester);
-    // ignore: avoid_print
-    print('[e2e] lifecycle after start: ${tester.binding.lifecycleState}, '
-        'queued: ${(await pendingAlarms(tester)).map((p) => p.id).toList()}');
     returnToScreen(tester);
-    await pumpFor(tester, const Duration(milliseconds: 500));
-    // ignore: avoid_print
-    print('[e2e] lifecycle on screen: ${tester.binding.lifecycleState}, '
-        'queued: ${(await pendingAlarms(tester)).map((p) => p.id).toList()}');
 
     expect(find.text('INTERVAL 1 OF 4'), findsOneWidget);
     expect(find.text('Work'), findsOneWidget);
@@ -162,14 +161,7 @@ void main() {
 
     // Away: three phase boundaries and the completion alert. On Android 12
     // the permission is granted at install, so all four are queued.
-    // Every lifecycle state the app is told about from here on, with its
-    // source: the test's own calls, or Android itself.
-    final _LifecycleLog seen = _LifecycleLog();
-    tester.binding.addObserver(seen);
-    addTearDown(() => tester.binding.removeObserver(seen));
     leaveScreen(tester);
-    // ignore: avoid_print
-    print('[e2e] lifecycle away: ${tester.binding.lifecycleState}');
     final List<PendingNotificationRequest> queued = await alarmsWhen(
       tester,
       (q) => q
@@ -178,9 +170,6 @@ void main() {
           .containsAll(<int>[10000, 10001, 10002, 20000]),
       within: const Duration(seconds: 8),
     );
-    // ignore: avoid_print
-    print('[e2e] lifecycle states seen while away: ${seen.states}; '
-        'now ${tester.binding.lifecycleState}');
     // ignore: avoid_print
     print('[e2e] pending alarms while away: '
         '${queued.map((p) => '${p.id}:${p.title}').join(', ')}');
@@ -213,27 +202,42 @@ void main() {
     expect(await pendingAlarms(tester), isEmpty);
   });
 
+  // Alarms exist only while the app is away (2026-11-13), and taps need it
+  // on screen, so these two go away to look at Android's queue and come
+  // back to act. They used to pass only because the journey above failed
+  // and left the app marked as away.
   testWidgets(
-      'pausing freezes the countdown and clears alarms; resuming restores '
-      'both', (tester) async {
+      'pausing freezes the countdown and queues no alarms; resuming '
+      'restores both', (tester) async {
     await openTimerTab(tester);
     await setCustom(tester, work: '30', rest: '10', rounds: '2');
     await startCustom(tester);
+    returnToScreen(tester);
 
     await tester.tap(semanticsLabelled('Pause timer'));
     await pumpFor(tester, const Duration(milliseconds: 400));
     expect(semanticsLabelled('Resume timer'), findsOneWidget);
-    expect(await pendingAlarms(tester), isEmpty,
-        reason: 'a paused timer must not buzz later');
 
     final String frozen = _countdownText(tester);
-    await pumpFor(tester, const Duration(milliseconds: 2500));
+    // Away for 2.5 s with the timer paused: nothing may be queued.
+    leaveScreen(tester);
+    await io(
+      tester,
+      () => Future<void>.delayed(const Duration(milliseconds: 2500)),
+    );
+    expect(await pendingAlarms(tester), isEmpty,
+        reason: 'a paused timer must not buzz later');
+    returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 400));
     expect(_countdownText(tester), frozen, reason: 'time passed while paused');
 
     await tester.tap(semanticsLabelled('Resume timer'));
     await pumpFor(tester, const Duration(milliseconds: 2200));
     expect(_countdownText(tester), isNot(frozen));
-    expect(await pendingAlarms(tester), isNotEmpty);
+    leaveScreen(tester);
+    expect(await alarmsWhen(tester, (q) => q.isNotEmpty), isNotEmpty);
+    returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 400));
 
     await endTimer(tester);
   });
@@ -244,16 +248,25 @@ void main() {
     final E2eApp app = await openTimerTab(tester);
     await setCustom(tester, work: '30', rest: '10', rounds: '3');
     await startCustom(tester);
+    returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 400));
     expect(find.text('INTERVAL 1 OF 6'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Skip interval'));
     await pumpFor(tester, const Duration(milliseconds: 400));
     expect(find.text('INTERVAL 2 OF 6'), findsOneWidget);
     expect(find.text('Rest'), findsOneWidget);
-    // The alarm for the phase just skipped is gone; later ones remain.
-    final Iterable<int> ids = (await pendingAlarms(tester)).map((p) => p.id);
+    // The alarm for the phase just skipped is not queued; later ones are.
+    leaveScreen(tester);
+    final Iterable<int> ids = (await alarmsWhen(
+      tester,
+      (q) => q.any((p) => p.id == 20000),
+    ))
+        .map((p) => p.id);
     expect(ids, isNot(contains(10000)));
     expect(ids, contains(20000));
+    returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 400));
 
     await endTimer(tester);
 
@@ -268,6 +281,8 @@ void main() {
     await openTimerTab(tester);
     await setCustom(tester, work: '30', rest: '10', rounds: '2');
     await startCustom(tester);
+    returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 400));
     final int before = _secondsLeft(tester);
 
     leaveScreen(tester);
@@ -378,15 +393,4 @@ String _countdownText(WidgetTester tester) {
 int _secondsLeft(WidgetTester tester) {
   final List<String> parts = _countdownText(tester).split(':');
   return int.parse(parts[0]) * 60 + int.parse(parts[1]);
-}
-
-/// Records each lifecycle state delivered to the app, with the time since
-/// it was attached.
-class _LifecycleLog with WidgetsBindingObserver {
-  final Stopwatch _clock = Stopwatch()..start();
-  final List<String> states = <String>[];
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) =>
-      states.add('${state.name}@${_clock.elapsedMilliseconds}ms');
 }

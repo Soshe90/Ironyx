@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
@@ -81,8 +80,6 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final bool wasOnScreen = _onScreen;
     _onScreen = state == AppLifecycleState.resumed;
-    _trace('lifecycle ${state.name}: wasOnScreen=$wasOnScreen '
-        'engine=${_engine != null} hash=$hashCode');
     if (_engine == null || _onScreen == wasOnScreen) return;
     if (_onScreen) {
       // Back in front: the in-app cues take over, and pending alerts would
@@ -130,8 +127,6 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
     _saveFailed = false;
     _notificationDenied = !notificationGranted;
     _notificationGranted = notificationGranted;
-    _trace('start: granted=$notificationGranted onScreen=$_onScreen '
-        'hash=$hashCode');
     _startedAt = _now().toUtc();
     _lastIndex = 0;
     _lastCountdownSecond = -1;
@@ -342,9 +337,6 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
 
   Future<void> _scheduleBoundaries() async {
     final TimerEngine? engine = _engine;
-    _trace('schedule?: engine=${engine != null} disposed=$_disposed '
-        'onScreen=$_onScreen granted=$_notificationGranted '
-        'running=${engine?.isRunning} hash=$hashCode');
     if (engine == null ||
         _disposed ||
         _onScreen ||
@@ -359,9 +351,7 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
     final AppLocalizations l10n = await ref.read(
       appLocalizationsProvider.future,
     );
-    _trace('schedule: language resolved');
     await notifications.cancelTimerAlerts();
-    _trace('schedule: old alerts cancelled, disposed=$_disposed');
     if (_disposed) return;
     final TimerSnapshot snapshot = engine.snapshot();
     var boundary = Duration.zero;
@@ -399,14 +389,7 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
     }
   }
 
-  /// TEMPORARY (2026-12-21): debug-only trace for the emulator journey
-  /// that finds no alarms queued. Remove once the cause is known.
-  void _trace(String message) {
-    if (kDebugMode) debugPrint('[timer-trace] $message');
-  }
-
   void _dispose() {
-    _trace('dispose hash=$hashCode');
     _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();

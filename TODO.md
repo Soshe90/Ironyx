@@ -25,9 +25,15 @@ recommended option on all four decisions it raised.
   diagnostics" copies it with the app and system versions; nothing is sent.
   The privacy policy says so (December 21). The notification service's nine
   bare catches now report too: they hid whatever leaves the emulator's alarm
-  queue empty in the first timer journey (logged on 2026-12-21: on screen
-  nothing queued, correct; after leaving, `paused`, still nothing; the cause
-  is not known yet and the next nightly run will show the error, if any).
+  queue empty in the first timer journey. **Cause found the same day, in
+  the test, not the app:** a debug trace on the emulator showed the timer
+  handing all four alarms to Android on leaving the screen. The journey
+  polled the queue with `pumpFor`, which waits for a frame, and Flutter
+  draws none while the app is off screen, so the wait stalled until the
+  alarms had fired. It now waits in plain time. The pause and skip journeys
+  had passed only because that failure left the app marked as away; they
+  now leave the screen themselves before reading the queue. (Ruled out on
+  the way: Android reporting the app back on screen; a swallowed error.)
 - **The backup before the latest is kept** (owner: keep two). A trigger in
   `docs/cloud_backup_setup.sql` moves the stored backup into `previous_*`
   columns in the same statement as the new write; the restore dialog asks
