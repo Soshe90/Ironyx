@@ -10,6 +10,32 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Release 1.0.13+14, the production candidate, 2026-12-21.** Branch
+`release/1.0.13-2026-12-21` from `main` at `42af4be` (PR 31). Production
+access is granted (Play Console dashboard offers a production release, seen
+2026-12-21). Not uploaded.
+
+- **Version** 1.0.12+13 -> 1.0.13+14. `CHANGELOG.md`: the next-build section
+  is 1.0.13 (14), with PR 28's user-visible fixes added, and release notes in
+  English and Arabic (349 and 310 characters) for production and for testers
+  on 1.0.10 to 1.0.12. The Arabic notes have not been read by a native
+  reader. 1.0.12 (13) marked as on internal testing since 2026-12-20.
+- **Gates:** format, analyze, licences clean; `flutter test` 1,526 passed,
+  2 skipped.
+- **Build:** `scripts/build_android.sh bundle` and `apk` from `1293d3a`
+  against production Supabase (the script printed `prod`); archived with
+  symbols in `ironyx-releases/1.0.13+14`; tag `v1.0.13+14`. Bundle SHA-256
+  `cc253bfd…69d552`, APK `aee11b5d…629f5c` (full values in `SHA256SUMS`).
+  **Verified on the files:** versionCode 14, versionName 1.0.13, target 36,
+  the same nine permissions, signed with the upload key (`57:08:11:C8…`),
+  native libraries stripped, `support@enkivara.com`, the Supabase address
+  and the diagnostics log compiled in, the old Gmail address absent.
+- **Not checked:** this signed build on a device (it has to come from Play).
+- **Next (owner):** upload to internal testing; update the phone from Play;
+  then promote the same bundle to production, staged. Before or during:
+  Data safety answers, Console contact email, discard the Alpha draft, store
+  screenshots, a non-Gmail sign-up, Supabase pause-on-idle.
+
 **Phone pass on current `main`, 2026-12-21.** Debug build of `09662d0`
 (PR 30 merged) installed over the debug copy, data kept; owner's SM-N970F,
 Android 12, Arabic, light, text size 1.1, phone on silent. Evidence in

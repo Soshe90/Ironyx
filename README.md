@@ -6,12 +6,13 @@ Arabic (RTL).
 
 ## Status
 
-**On open testing, not in production yet (2026-12-20).** Play Console shows
-1.0.10 (11) on internal testing since 2026-12-17 and on open testing since
-2026-12-19, and 1.0.9 (10) on the closed track. Version 1.0.12 (13) is built
-from `main` and not uploaded; it goes to internal testing first and is run
-on a phone from Play before it is promoted. 1.0.11 (12) was built on
-2026-12-19 and never uploaded. The history up to then: The v1 feature set is built, the
+**Production access granted, not in production yet (2026-12-21, Play
+Console dashboard).** Version 1.0.13 (14) is built from `main` as the
+release candidate and not uploaded; it goes to internal testing, is run on a
+phone from Play, and the same bundle is then promoted to production. Earlier:
+1.0.12 (13) on internal testing since 2026-12-20, 1.0.10 (11) on open
+testing since 2026-12-19, 1.0.9 (10) on the closed track; 1.0.11 (12) was
+never uploaded. The history up to then: The v1 feature set is built, the
 policy pages are hosted, and version 1.0.9 (10) was uploaded to Play on
 2026-12-01 (owner's report; 1.0.8 (9) was on the closed track before it). The
 first application for production access was refused on 2026-11-22 ("more
@@ -20,7 +21,9 @@ least 12 testers from that date, so the earliest new application is about
 2026-12-06, and public availability follows Google's review after that. What is still open is tracked in `TODO.md`.
 The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
-Latest check, 2026-12-21, on branch `arch/evolution-2026-12-21` (the
+Latest check, 2026-12-21, on branch `release/1.0.13-2026-12-21` (version
+1.0.13+14, `main` after PR 31): the same four gates, **1,526 passed, 2
+skipped, 0 failed**. Earlier that day, on branch `arch/evolution-2026-12-21` (the
 architecture review's changes, stacked on PR 28): the same four gates,
 **1,526 passed, 2 skipped, 0 failed**. On 2026-12-20, on branch
 `test/strategy-2026-12-20` (PR 28: upgrade, fuzz, property and accessibility
