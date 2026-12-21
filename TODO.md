@@ -10,6 +10,60 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Architecture review and its changes, 2026-12-21.** Branch
+`arch/evolution-2026-12-21`, stacked on PR 28 (`test/strategy-2026-12-20`).
+Not in any bundle yet. The review rated the design 7/10: sound, well
+documented, data integrity taken seriously; blind in production, one shared
+backend, one fragile backup, some boundary erosion. The owner chose the
+recommended option on all four decisions it raised.
+
+- **Errors are kept on the phone** (owner: on-device log, not a crash
+  service). `reportError` records into `ErrorLog` in every build (it did
+  nothing in release): last 200, type, context, time, first app frame, one
+  line of message cut to 300 characters with email addresses masked, no
+  workout data, kept in the app's preferences. Settings, About, "Copy
+  diagnostics" copies it with the app and system versions; nothing is sent.
+  The privacy policy says so (December 21). The notification service's nine
+  bare catches now report too: they hid whatever leaves the emulator's alarm
+  queue empty in the first timer journey (logged on 2026-12-21: on screen
+  nothing queued, correct; after leaving, `paused`, still nothing; the cause
+  is not known yet and the next nightly run will show the error, if any).
+- **The backup before the latest is kept** (owner: keep two). A trigger in
+  `docs/cloud_backup_setup.sql` moves the stored backup into `previous_*`
+  columns in the same statement as the new write; the restore dialog asks
+  which. Old servers and old apps keep working. **The owner must re-run the
+  SQL**; it was not run here (no admin access, no local Postgres). Found on
+  the way: under `maybeSingle()` the client rebuilds errors with the HTTP
+  status as the code, so `head()` and `download()` read a missing or refused
+  table as "unknown"; `databaseCode()` reads the real code back.
+- **One phone per account** (owner): ADR-8 amended; sync is a non-goal and
+  Roadmap Phase 5's per-table sync is withdrawn; the backup section says the
+  account does not sync between phones.
+- **Android first** (owner): ADR-6 amended; the web compile check stays;
+  the iOS compile moves to the nightly workflow.
+- **Interval timer alerts no longer delete the rest alert**: `cancelAll`
+  became `cancelTimerAlerts`, which cancels what Android holds except the
+  rest alert's id. Not checked on a device.
+- **Boundaries:** `TimerPreset` and the export envelope moved to
+  `lib/core/models/` (core imported features); `SupabaseAuthService` moved to
+  `features/auth/data/`; the six empty `data/` placeholders are gone.
+- **Development backend:** `SUPABASE_ENV=dev scripts/build_android.sh`
+  reads `supabase.dev.json`; a Play bundle is refused against it (checked).
+  The second project is the owner's to create (`SETUP.md`).
+- **Revised on inspection, left alone:** Tracker and Programs import each
+  other only between screens (the Workouts page shows programs; a program
+  starts a workout), which is composition, not a domain cycle.
+- **Deferred, as the review said:** splitting `workout_dao.dart`,
+  `data_export_service.dart` and `draft_editor_widgets.dart` when next
+  touched; Flutter 3.50 and a stable `freezed` as their own task; the
+  keep-alive provider audit; measuring cold start on a phone before moving
+  `Supabase.initialize` after the first frame.
+- Tests added: `error_log_test.dart` (8), `copy_diagnostics_test.dart`,
+  backup history at the controller, dialog and HTTP levels (incl. an old
+  server and the error code read back; that one fails on the old mapping).
+- Gates: format, analyze, licences clean; `flutter test` **1,526 passed,
+  2 skipped**.
+
 **Test strategy, part 1, 2026-12-20.** Branch `test/strategy-2026-12-20`,
 PR 28, from `main` at `381f99f` (PR 27 merged). Not in any bundle yet.
 

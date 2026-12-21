@@ -20,9 +20,11 @@ least 12 testers from that date, so the earliest new application is about
 2026-12-06, and public availability follows Google's review after that. What is still open is tracked in `TODO.md`.
 The earlier 12-week plan is archived in `docs/archive/TODO-full-plan.md`.
 
-Latest check, 2026-12-20, on branch `test/strategy-2026-12-20` (PR 28: upgrade,
-fuzz, property and accessibility tests, and the fixes they led to): the same
-four gates, **1,510 passed, 2 skipped, 0 failed**. Earlier that day, on branch
+Latest check, 2026-12-21, on branch `arch/evolution-2026-12-21` (the
+architecture review's changes, stacked on PR 28): the same four gates,
+**1,526 passed, 2 skipped, 0 failed**. On 2026-12-20, on branch
+`test/strategy-2026-12-20` (PR 28: upgrade, fuzz, property and accessibility
+tests, and the fixes they led to): **1,510 passed, 2 skipped**. Earlier that day, on branch
 `fix/rest-alert-2026-12-20` (the rest
 alert on a locked phone, after PR 26): the same four gates, **1,435 passed,
 2 skipped, 0 failed**. Earlier that day, on `release/1.0.12-2026-12-20` (version

@@ -14,6 +14,15 @@ per language).
   the phone locked or another app open: a "Rest over" notification. It asks
   for notification permission the first time, and says so under the timer if
   notifications are off.
+- An interval timer no longer cancels a workout's rest alert.
+- Cloud backup keeps the backup before the latest too, and Restore lets you
+  choose it, so one bad backup doesn't lose the good one (once the server is
+  updated). The backup section says plainly that it doesn't sync between
+  phones.
+- Settings → About → Copy diagnostics: recent errors on this phone, to paste
+  into an email to us. Nothing is sent by itself.
+- Fixed: a cloud backup that isn't set up on the server said "Something went
+  wrong" instead of saying so.
 
 ## 1.0.12 (13) — built 2026-12-20, not uploaded yet
 
