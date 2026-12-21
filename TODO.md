@@ -10,6 +10,95 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**Test strategy, part 1, 2026-12-20.** Branch `test/strategy-2026-12-20`,
+PR 28, from `main` at `381f99f` (PR 27 merged). Not in any bundle yet.
+
+- **Upgrades from every schema** (`test/unit/schema_upgrade_test.dart`).
+  Snapshots of schemas 5, 7, 9, 11, 12, 13 in `drift_schemas/`, dumped
+  from the commit before each change; helpers generated into
+  `test/generated_migrations/`. Schemas 1-4, 6, 8, 10 never existed as a
+  commit. What shipped: 11 (1.0.0-1.0.5) and 13 (1.0.6 on). Each old
+  database is upgraded and must equal a fresh install (tables, columns,
+  indexes, foreign keys, integrity and foreign-key checks); 11 and 12 keep
+  a user's data, with the schema-13 volume recount. drift's snapshots
+  hold no raw-SQL index, so the test adds the 23 indexes a real install
+  of schema 7 on has (a frozen copy: a new index without an upgrade step
+  makes it fail). An "every index missing" result on the first run was
+  that, not a bug: checked against 1.0.0's code before believing it.
+- **Fuzzing the parsers of outside files** (`parser_fuzz_test.dart`):
+  backup JSON (parsed and applied to a database with data), cloud payload,
+  program CSV, workout XLSX. 400 cases each in CI, `FUZZ_ITERATIONS` and
+  `FUZZ_SEED` for long runs and replay. **Found two import defects**, both
+  shown as a bare "import failed", the data untouched (the transaction
+  rolled back each time): a row leaving out a defaulted column was
+  written with NULL (one column list per table) and refused by NOT NULL;
+  a wrongly typed value in an older backup made an upgrade step's cast
+  throw. Fixed in `DataExportService._applyImport` (each row with its own
+  columns; a merge no longer overwrites a column the row left out) and
+  `upgradeEnvelope` (a TypeError there is a damaged file). Regression
+  tests fail on the old code. Clean at 6,000 cases each afterwards.
+- **Export fixtures** for schema 11 (release 1.0.5, `a6c3305`) and 13
+  (release 1.0.12, `9d4149a`), written by those releases' own code.
+- **Property tests** (`property_test.dart`): Dart and SQL agree on set
+  volume and on the weekly bucket (any instant 2020-2031, week start,
+  offset -12:00 to +14:00); typed weights show back as typed; week and day
+  invariants; Epley; random user data survives export, import, export.
+  `WorkoutDao.weekBucketSql` is exposed for it. CI also runs it in its
+  three other zones (setting `TZ` does nothing on Windows).
+- **Accessibility** (`test/widget/accessibility_test.dart`): tap targets,
+  labels and contrast on six screens in both languages held. **Six
+  layouts overflowed**: in Arabic at ordinary size, the history row's PR
+  badge on a 390-wide screen; at twice the text size, the history row's
+  volume, the Timer preset's duration, the strength row's estimate, the
+  Body header's action, a share row's value, and the badge's Arabic label.
+  Fixed with `TrailingFit` (new) and a wrapping, shrinking badge; nothing
+  moves at ordinary sizes. **Not checked on a phone.**
+- **Colour contrast** (`test/unit/theme_contrast_test.dart`): the app's
+  text and background pairs in both themes, computed exactly. The selected
+  pill (and today's date tile) drew primary text at 4.37:1 in the light
+  theme, under WCAG AA's 4.5:1; the tint is now `AppColors.selectedTintAlpha`
+  0.12 (4.64:1). Found after CI's pixel-sampled contrast check failed an
+  Arabic pill at 3.11:1 whose real contrast is 9.00:1: the test font has no
+  Arabic glyphs, so pixel sampling now runs for English only. A failed
+  guideline left its semantics handle open and failed every later test;
+  it is released in a `finally` now (forced failure: one test fails).
+- **Nightly** (`.github/workflows/nightly.yaml`, `tool/ci/device_checks.sh`):
+  long fuzz; on an Android 12 (API 31) emulator the shrunk release APK
+  launched (it was only compiled), a fixed-seed monkey run on it, and the
+  24 journeys in `integration_test/` (they ran nowhere automatically). Also
+  runs on a PR that changes those files. **First run, on API 34:** the
+  release build stayed up with nothing logged, 3,000 monkey events found no
+  crash or ANR, and 6 timer journeys timed out: on Android 13+ starting a
+  timer opens the notification permission dialog, which a test cannot
+  answer (the journeys were written for Android 12, where it is granted at
+  install). Hence API 31. **Not covered:** the Android 13+ permission prompt;
+  check it by hand on a 13+ phone.
+  **Second run, on API 31:** release smoke and monkey clean again; 20 of
+  28 journeys passed. The 8 failures were journeys out of date with the
+  app (they had run nowhere since November) and one real bug.
+  Out of date, now matching the app, purpose kept: Finish asks about
+  unticked sets and refuses an empty workout (2026-12-17); the timer
+  queues alarms only while the app is away (2026-11-13; the journeys
+  expected them on screen and now drive the lifecycle and poll the queue,
+  which is filled asynchronously); timer field errors sit under the field
+  and a rest of 0 is allowed; saving a preset asks for a name.
+  Real: the exercise picker's "No exercises found" overflowed above the
+  keyboard (28 px on the emulator, 80 px on a 360x640 screen with a 280 px
+  keyboard). It now sits in a `SliverFillRemaining`, as on the Workouts
+  page: centred with room, scrolling without
+  (`test/widget/exercise_picker_sheet_test.dart`, fails on the old code).
+  A first fix inside `EmptyState` with a `LayoutBuilder` broke 45 tests:
+  `SliverFillRemaining` asks its child for an intrinsic height, which a
+  `LayoutBuilder` cannot give; reverted.
+- **Found, not changed:** the golden screen pictures are a review harness,
+  skipped in CI (`dart_test.yaml`), not an assertion.
+- **Still open from the strategy:** the server contract script in the repo
+  against a second Supabase project (the owner's to create); cold-start and
+  scroll timings on a real mid-range phone; moving tests that wait on real
+  time to a fake clock; changed-line coverage on PRs.
+- Gates: format, analyze, licences clean; `flutter test` **1,510 passed,
+  2 skipped**.
+
 **The workout rest now alerts a locked phone, and 1.0.12 seen from Play,
 2026-12-20.** Branch `fix/rest-alert-2026-12-20`, from `main` at `fc5baf1`
 (PR 26 merged). Not in any bundle yet; 1.0.12 (13) does not have it.

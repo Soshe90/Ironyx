@@ -19,6 +19,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/page_body.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/trailing_fit.dart';
 import '../domain/timer_controller.dart';
 import '../domain/timer_preset.dart';
 import 'timer_preset_labels.dart';
@@ -291,25 +292,28 @@ class _PresetCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  UnitFormatters.duration(total),
-                  style: AppTypography.cardMetric(
-                    scheme,
-                    size: AppTypography.metricSizeSm,
-                  ).copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w700,
+            TrailingFit(
+              maxWidthFraction: 0.3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    UnitFormatters.duration(total),
+                    style: AppTypography.cardMetric(
+                      scheme,
+                      size: AppTypography.metricSizeSm,
+                    ).copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                Text(
-                  context.l10n.intervalCount(preset.totalIntervals),
-                  style: AppTypography.caption(theme),
-                ),
-              ],
+                  Text(
+                    context.l10n.intervalCount(preset.totalIntervals),
+                    style: AppTypography.caption(theme),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: AppSpacing.xs),
             Icon(Icons.play_circle_rounded, color: scheme.primary, size: 28),

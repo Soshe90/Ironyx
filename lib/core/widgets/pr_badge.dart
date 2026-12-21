@@ -33,11 +33,19 @@ class PrBadge extends StatelessWidget {
         children: <Widget>[
           Icon(Icons.military_tech, size: 12, color: ink),
           const SizedBox(width: AppSpacing.xxs),
-          Text(
-            context.l10n.prBadge,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: ink,
-              fontWeight: FontWeight.w700,
+          // Shrinks only when the badge is given less room than its label
+          // needs: at twice the text size, "رقم قياسي" was wider than a
+          // history row's text column (accessibility_test.dart).
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                context.l10n.prBadge,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: ink,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
         ],

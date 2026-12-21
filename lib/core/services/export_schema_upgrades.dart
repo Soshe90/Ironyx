@@ -153,7 +153,22 @@ ImportEnvelope upgradeEnvelope(
         problem: ImportProblem.tooOld,
       );
     }
-    step(tables);
+    // The steps run before the rows are validated (they turn an old
+    // backup's rows into today's, and validation checks today's shape),
+    // so they meet the file's values as they are. A value of the wrong
+    // type ("12.5" where a number belongs) made a cast throw a TypeError,
+    // reported as "import failed" instead of a damaged file (found by
+    // `parser_fuzz_test.dart`, 2026-12-20). The steps only read and
+    // rewrite plain maps, so a TypeError here can only come from the
+    // file.
+    try {
+      step(tables);
+    } on TypeError catch (error) {
+      throw ImportValidationException(
+        'Invalid backup: a value has the wrong type while upgrading from '
+        'database schema $version ($error).',
+      );
+    }
   }
 
   return ImportEnvelope(

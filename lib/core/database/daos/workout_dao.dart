@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:meta/meta.dart' show visibleForTesting;
 
 import '../../formatters/date_formatters.dart';
 import '../../formatters/week_start.dart';
@@ -301,7 +302,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
     return customSelect(
       '''
       SELECT
-        ${_weekBucket('started_at', weekStart, utcOffset)} as week_start,
+        ${weekBucketSql('started_at', weekStart, utcOffset)} as week_start,
         SUM(total_volume_kg) as total_volume_kg
       FROM workouts_table
       WHERE ended_at IS NOT NULL
@@ -357,7 +358,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
     return customSelect(
       '''
       SELECT
-        ${_weekBucket('started_at', weekStart, utcOffset)} as week_start,
+        ${weekBucketSql('started_at', weekStart, utcOffset)} as week_start,
         COUNT(*) as workout_count
       FROM workouts_table
       WHERE ended_at IS NOT NULL
@@ -408,7 +409,8 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
   ///
   /// Both interpolated values are integers computed here, never text from
   /// outside, so building the expression as a string cannot inject SQL.
-  static String _weekBucket(
+  @visibleForTesting
+  static String weekBucketSql(
     String column,
     WeekStart weekStart,
     Duration utcOffset,
@@ -852,7 +854,7 @@ class WorkoutDao extends DatabaseAccessor<AppDatabase> with _$WorkoutDaoMixin {
     final whereSince = since == null ? '' : 'AND w.started_at >= ?';
     return customSelect(
         '''
-      SELECT ${_weekBucket('w.started_at', weekStart, utcOffset)} AS week_start,
+      SELECT ${weekBucketSql('w.started_at', weekStart, utcOffset)} AS week_start,
         m.id AS muscle_id, m.display_name AS muscle_name,
         SUM($kSqlSetVolume) AS total_volume_kg
       FROM workout_sets_table ws

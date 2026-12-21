@@ -21,6 +21,54 @@ void main() {
         () => FlutterLocalNotificationsPlugin().pendingNotificationRequests(),
       );
 
+  /// Polls Android's queue until [ok] holds or [within] runs out, and
+  /// returns the last look. Scheduling is asynchronous (it resolves the
+  /// language and the channel first), so one look straight after an event
+  /// can come too early.
+  Future<List<PendingNotificationRequest>> alarmsWhen(
+    WidgetTester tester,
+    bool Function(List<PendingNotificationRequest>) ok, {
+    Duration within = const Duration(seconds: 5),
+  }) async {
+    final Stopwatch clock = Stopwatch()..start();
+    List<PendingNotificationRequest> queued = await pendingAlarms(tester);
+    while (!ok(queued) && clock.elapsed < within) {
+      await pumpFor(tester, const Duration(milliseconds: 250));
+      queued = await pendingAlarms(tester);
+    }
+    return queued;
+  }
+
+  /// The app leaving the screen (locked, another app), as Android reports
+  /// it. Alarms are queued only while it is away (since 2026-11-13: on
+  /// screen the in-app sound and vibration mark each phase, and an alarm
+  /// as well rang twice).
+  void leaveScreen(WidgetTester tester) => tester.binding
+    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+
+  /// Back on screen from whatever state the app is in, along the steps
+  /// Android takes (Flutter refuses a jump, such as resumed to hidden).
+  /// Nothing to do when it is already on screen.
+  void returnToScreen(WidgetTester tester) {
+    final WidgetsBinding binding = tester.binding;
+    switch (binding.lifecycleState) {
+      case AppLifecycleState.resumed:
+        return;
+      case AppLifecycleState.paused:
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      case AppLifecycleState.hidden:
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+      case null:
+        break;
+    }
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
+
   Future<E2eApp> openTimerTab(WidgetTester tester) async {
     final E2eApp app = await E2eApp.install(prefs: {
       'onboarding_complete': true,
@@ -86,37 +134,65 @@ void main() {
       io(tester, () => app.db.select(app.db.timerSessionsTable).get());
 
   testWidgets(
-      'a short custom timer runs to completion in real time, schedules its '
-      'alarms with Android, and records the session', (tester) async {
+      'a short custom timer runs to completion in real time, queues its '
+      'alarms with Android only while away, and records the session',
+      (tester) async {
     final E2eApp app = await openTimerTab(tester);
-    // 2 s work, 1 s rest, 2 rounds: W R W R = 4 intervals, 6 s.
-    await setCustom(tester, work: '2', rest: '1', rounds: '2');
+    // 5 s work, 2 s rest, 2 rounds: W R W R = 4 intervals, 14 s. Long
+    // enough that no alarm fires while the queue is being looked at.
+    await setCustom(tester, work: '5', rest: '2', rounds: '2');
     final Stopwatch clock = Stopwatch()..start();
+    // ignore: avoid_print
+    print('[e2e] lifecycle before start: ${tester.binding.lifecycleState}');
     await startCustom(tester);
+    // ignore: avoid_print
+    print('[e2e] lifecycle after start: ${tester.binding.lifecycleState}, '
+        'queued: ${(await pendingAlarms(tester)).map((p) => p.id).toList()}');
+    returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 500));
+    // ignore: avoid_print
+    print('[e2e] lifecycle on screen: ${tester.binding.lifecycleState}, '
+        'queued: ${(await pendingAlarms(tester)).map((p) => p.id).toList()}');
 
     expect(find.text('INTERVAL 1 OF 4'), findsOneWidget);
     expect(find.text('Work'), findsOneWidget);
 
-    // Three phase boundaries plus the completion alert. On Android 12 the
-    // permission is granted at install, so all four should be queued.
-    final List<PendingNotificationRequest> queued = await pendingAlarms(tester);
+    // On screen: nothing queued.
+    expect(await alarmsWhen(tester, (q) => q.isEmpty), isEmpty);
+
+    // Away: three phase boundaries and the completion alert. On Android 12
+    // the permission is granted at install, so all four are queued.
+    leaveScreen(tester);
     // ignore: avoid_print
-    print('[e2e] pending alarms after start: '
+    print('[e2e] lifecycle away: ${tester.binding.lifecycleState}');
+    final List<PendingNotificationRequest> queued = await alarmsWhen(
+      tester,
+      (q) => q
+          .map((p) => p.id)
+          .toSet()
+          .containsAll(<int>[10000, 10001, 10002, 20000]),
+      within: const Duration(seconds: 8),
+    );
+    // ignore: avoid_print
+    print('[e2e] pending alarms while away: '
         '${queued.map((p) => '${p.id}:${p.title}').join(', ')}');
     expect(queued.map((p) => p.id), containsAll(<int>[10000, 10001, 10002]));
-    expect(queued.map((p) => p.id), contains(20000));
     expect(queued.where((p) => p.id == 20000).single.title, 'Timer complete');
+
+    // Back: cleared again.
+    returnToScreen(tester);
+    expect(await alarmsWhen(tester, (q) => q.isEmpty), isEmpty);
 
     await pumpUntilGone(
       tester,
       find.byType(ActiveTimerPage),
-      timeout: const Duration(seconds: 20),
+      timeout: const Duration(seconds: 25),
     );
     clock.stop();
     // ignore: avoid_print
-    print('[e2e] 6 s timer took ${clock.elapsedMilliseconds} ms end to end');
-    expect(clock.elapsed, greaterThanOrEqualTo(const Duration(seconds: 6)));
-    expect(clock.elapsed, lessThan(const Duration(seconds: 12)));
+    print('[e2e] 14 s timer took ${clock.elapsedMilliseconds} ms end to end');
+    expect(clock.elapsed, greaterThanOrEqualTo(const Duration(seconds: 14)));
+    expect(clock.elapsed, lessThan(const Duration(seconds: 22)));
 
     // Back on the Timer tab, the session recorded as complete, and nothing
     // left queued to go off later.
@@ -125,7 +201,7 @@ void main() {
     expect(rows, hasLength(1));
     expect(rows.single.totalIntervals, 4);
     expect(rows.single.intervalsCompleted, 4);
-    expect(rows.single.plannedDurationSeconds, 6);
+    expect(rows.single.plannedDurationSeconds, 14);
     expect(await pendingAlarms(tester), isEmpty);
   });
 
@@ -186,39 +262,39 @@ void main() {
     await startCustom(tester);
     final int before = _secondsLeft(tester);
 
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    leaveScreen(tester);
+    // Away, the alarms still ahead are queued.
+    expect(await alarmsWhen(tester, (q) => q.isNotEmpty), isNotEmpty);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 3)),
     );
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    returnToScreen(tester);
     await pumpFor(tester, const Duration(milliseconds: 400));
 
     // The engine measures from the wall clock, so time away counts.
     final int after = _secondsLeft(tester);
-    expect(before - after, inInclusiveRange(3, 5));
-    // Resuming re-queues the alarms still ahead.
-    expect(await pendingAlarms(tester), isNotEmpty);
+    expect(before - after, inInclusiveRange(3, 6));
+    // Back on screen the in-app cues take over, and the queue is cleared.
+    expect(await alarmsWhen(tester, (q) => q.isEmpty), isEmpty);
 
     await endTimer(tester);
   });
 
-  testWidgets('invalid custom values are refused with a message',
+  testWidgets('invalid custom values are refused under the field at fault',
       (tester) async {
     final E2eApp app = await openTimerTab(tester);
-    const String message = 'Work, rest and rounds must be positive.';
 
-    final List<Map<String, String>> invalid = <Map<String, String>>[
-      <String, String>{'work': '0'},
-      <String, String>{'rest': '0'},
-      <String, String>{'rounds': '0'},
-      <String, String>{'work': ''},
-      <String, String>{'rounds': ''},
+    // Since 2026-12-17 the error is shown under the field it is about, not
+    // as one message at the foot of the screen; a rest of 0 is allowed (a
+    // work-only timer).
+    final List<(String, Map<String, String>)> invalid =
+        <(String, Map<String, String>)>[
+      ('Work (s)', <String, String>{'work': '0'}),
+      ('Rounds', <String, String>{'rounds': '0'}),
+      ('Work (s)', <String, String>{'work': ''}),
+      ('Rounds', <String, String>{'rounds': ''}),
     ];
-    for (final Map<String, String> values in invalid) {
+    for (final (String label, Map<String, String> values) in invalid) {
       await setCustom(
         tester,
         work: values['work'] ?? '30',
@@ -226,11 +302,11 @@ void main() {
         rounds: values['rounds'] ?? '8',
       );
       await scrollToAndTap(tester, find.text('Start custom'));
-      await pumpUntilFound(tester, find.text(message));
+      await pumpUntilFound(
+        tester,
+        find.descendant(of: field(label), matching: find.text('At least 1')),
+      );
       expect(find.byType(ActiveTimerPage), findsNothing, reason: '$values');
-      ScaffoldMessenger.of(tester.element(find.text('Start custom')))
-          .removeCurrentSnackBar();
-      await tester.pump();
     }
 
     // Non-digits never get into a field.
@@ -238,10 +314,15 @@ void main() {
     await tester.pump();
     expect(tester.widget<TextField>(field('Rounds')).controller!.text, '3');
 
-    // Saving a preset validates the same way, and writes nothing.
+    // Saving a preset validates the same way: no name is asked for, and
+    // nothing is written.
     await setCustom(tester, work: '0');
     await scrollToAndTap(tester, find.text('Save preset'));
-    await pumpUntilFound(tester, find.text(message));
+    await pumpUntilFound(
+      tester,
+      find.descendant(of: field('Work (s)'), matching: find.text('At least 1')),
+    );
+    expect(find.text('Name this preset'), findsNothing);
     expect(
       await io(tester, () => app.db.select(app.db.timerPresetsTable).get()),
       isEmpty,
@@ -255,6 +336,9 @@ void main() {
     final E2eApp app = await openTimerTab(tester);
     await setCustom(tester, work: '45', rest: '15', rounds: '4');
     await scrollToAndTap(tester, find.text('Save preset'));
+    // A name is asked for first (since 2026-12-17); the formula is offered.
+    await pumpUntilFound(tester, find.text('Name this preset'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await pumpUntilFound(tester, find.text('Preset saved.'));
 
     await app.kill(tester);

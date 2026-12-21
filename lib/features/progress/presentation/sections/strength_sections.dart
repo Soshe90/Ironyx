@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/metric_explainer.dart';
 import '../../../../core/widgets/segmented_pills.dart';
+import '../../../../core/widgets/trailing_fit.dart';
 import '../../../../core/widgets/trend_badge.dart';
 import '../../../../core/widgets/value_row.dart';
 import '../../../library/domain/exercise_catalogue_l10n.dart';
@@ -297,17 +298,25 @@ class _StrengthRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
-                Text(
-                  currentEstimate,
-                  style: AppTypography.cardMetric(
-                    scheme,
-                    size: AppTypography.metricSizeSm,
+                TrailingFit(
+                  maxWidthFraction: 0.45,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        currentEstimate,
+                        style: AppTypography.cardMetric(
+                          scheme,
+                          size: AppTypography.metricSizeSm,
+                        ),
+                      ),
+                      if (trend != null) ...<Widget>[
+                        const SizedBox(width: AppSpacing.sm),
+                        TrendBadge(direction: trend, label: '$percent%'),
+                      ],
+                    ],
                   ),
                 ),
-                if (trend != null) ...<Widget>[
-                  const SizedBox(width: AppSpacing.sm),
-                  TrendBadge(direction: trend, label: '$percent%'),
-                ],
                 // Says the row leads somewhere, as list rows do elsewhere.
                 if (onTap != null) ...<Widget>[
                   const SizedBox(width: AppSpacing.xs),

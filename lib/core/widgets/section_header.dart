@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_spacing.dart';
 import 'metric_explainer.dart';
+import 'trailing_fit.dart';
 
 /// Titles a group of content, with an optional trailing action.
 ///
@@ -61,7 +62,9 @@ class SectionHeader extends StatelessWidget {
           if (explainer != null) MetricInfoButton(explainer: explainer!),
           if (actionLabel != null && onAction != null) ...<Widget>[
             const SizedBox(width: AppSpacing.sm),
-            TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            TrailingFit(
+              child: TextButton(onPressed: onAction, child: Text(actionLabel!)),
+            ),
           ],
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 
 /// One choice in a [SegmentedPills].
@@ -119,7 +120,8 @@ class _Pill extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               decoration: BoxDecoration(
                 color: selected
-                    ? scheme.primary.withValues(alpha: 0.16)
+                    ? scheme.primary
+                        .withValues(alpha: AppColors.selectedTintAlpha)
                     : scheme.primary.withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
