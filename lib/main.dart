@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/supabase_config.dart';
+import 'core/diagnostics/error_log.dart';
 import 'core/error_reporting.dart';
 import 'core/providers.dart';
 import 'core/widgets/uncaught_error_view.dart';
@@ -19,6 +20,9 @@ Future<void> main() async {
   // Resolved before the first frame so that the theme does not flash from
   // light to dark on launch.
   final SharedPreferences prefs = await SharedPreferences.getInstance();
+  // From here on every reported error is kept on the phone, for Settings,
+  // About, "Copy diagnostics".
+  ErrorLog.instance = ErrorLog(prefs);
 
   await _initSupabase();
 

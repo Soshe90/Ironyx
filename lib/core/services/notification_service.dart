@@ -6,6 +6,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../l10n/app_localizations.dart';
+import '../error_reporting.dart';
 import '../l10n/l10n_provider.dart';
 
 /// Local notifications for timer completion and background alerts (ADR-4).
@@ -168,7 +169,9 @@ class PlatformNotificationService implements NotificationService {
     try {
       await _plugin.initialize(settings);
       _initialized = true;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService._initialize');
       // A missing platform configuration (e.g. no Android drawable yet) must
       // not crash the timer. Permission and notifications simply stay off.
       _initialized = false;
@@ -215,7 +218,8 @@ class PlatformNotificationService implements NotificationService {
             );
         _channelNames[channel] = name;
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace, context: 'NotificationService._channel');
       // Only the name is at stake; the alert below still has to go out.
     }
     return AndroidNotificationDetails(
@@ -245,7 +249,9 @@ class PlatformNotificationService implements NotificationService {
         return await ios?.requestPermissions(alert: true, sound: true) ?? false;
       }
       return false;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService.requestPermission');
       return false;
     }
   }
@@ -271,7 +277,9 @@ class PlatformNotificationService implements NotificationService {
         return options?.isEnabled ?? false;
       }
       return false;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService.isPermissionGranted');
       return false;
     }
   }
@@ -299,7 +307,9 @@ class PlatformNotificationService implements NotificationService {
     );
     try {
       await _plugin.show(0, title, body, details);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService.showCompletion');
       // Notifications are best-effort; a failure must not fail the timer.
     }
   }
@@ -394,7 +404,9 @@ class PlatformNotificationService implements NotificationService {
     if (kIsWeb || !_initialized) return;
     try {
       await _plugin.cancel(_restEndNotificationId);
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService.cancelRestEnd');
       // Ignore.
     }
   }
@@ -417,7 +429,9 @@ class PlatformNotificationService implements NotificationService {
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
       );
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService._scheduleAt');
       // Notifications are best-effort; a failure must not fail the timer.
     }
   }
@@ -443,7 +457,9 @@ class PlatformNotificationService implements NotificationService {
       return exact
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace,
+          context: 'NotificationService._scheduleMode');
       return AndroidScheduleMode.inexactAllowWhileIdle;
     }
   }
@@ -454,7 +470,8 @@ class PlatformNotificationService implements NotificationService {
     if (kIsWeb || !_initialized) return;
     try {
       await _plugin.cancelAll();
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      reportError(error, stackTrace, context: 'NotificationService.cancelAll');
       // Ignore.
     }
   }
