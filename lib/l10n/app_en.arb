@@ -116,7 +116,7 @@
   "backupErrorUnknown": "Something went wrong. Try again.",
 
   "backupSectionTitle": "Account backup",
-  "backupSectionSubtitle": "One backup per account. Each new backup replaces the last one.",
+  "backupSectionSubtitle": "For this phone: your account keeps the latest backup and the one before it. It does not sync between phones.",
   "backupSignInTitle": "Sign in to back up",
   "backupSignInSubtitle": "A backup is stored with your account, so you can reinstall the app and sign in to get your data back.",
   "backupLastBackup": "Last backup",
