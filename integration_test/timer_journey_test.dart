@@ -162,6 +162,11 @@ void main() {
 
     // Away: three phase boundaries and the completion alert. On Android 12
     // the permission is granted at install, so all four are queued.
+    // Every lifecycle state the app is told about from here on, with its
+    // source: the test's own calls, or Android itself.
+    final _LifecycleLog seen = _LifecycleLog();
+    tester.binding.addObserver(seen);
+    addTearDown(() => tester.binding.removeObserver(seen));
     leaveScreen(tester);
     // ignore: avoid_print
     print('[e2e] lifecycle away: ${tester.binding.lifecycleState}');
@@ -173,6 +178,9 @@ void main() {
           .containsAll(<int>[10000, 10001, 10002, 20000]),
       within: const Duration(seconds: 8),
     );
+    // ignore: avoid_print
+    print('[e2e] lifecycle states seen while away: ${seen.states}; '
+        'now ${tester.binding.lifecycleState}');
     // ignore: avoid_print
     print('[e2e] pending alarms while away: '
         '${queued.map((p) => '${p.id}:${p.title}').join(', ')}');
@@ -370,4 +378,15 @@ String _countdownText(WidgetTester tester) {
 int _secondsLeft(WidgetTester tester) {
   final List<String> parts = _countdownText(tester).split(':');
   return int.parse(parts[0]) * 60 + int.parse(parts[1]);
+}
+
+/// Records each lifecycle state delivered to the app, with the time since
+/// it was attached.
+class _LifecycleLog with WidgetsBindingObserver {
+  final Stopwatch _clock = Stopwatch()..start();
+  final List<String> states = <String>[];
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) =>
+      states.add('${state.name}@${_clock.elapsedMilliseconds}ms');
 }
