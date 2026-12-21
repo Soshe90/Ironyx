@@ -10,6 +10,31 @@ Owner tags: **me** = you, the account holder (consoles, passwords, devices);
 
 ## Where the app really stands
 
+**1.0.13 (14) checked on the phone as installed from Play, 2026-12-21.**
+Uploaded by the owner to internal testing; the Play copy on the SM-N970F
+updated to versionCode 14, versionName 1.0.13, installer
+`com.android.vending`, at 16:33 (Google's signing key). Arabic, light, text
+size 1.1, phone on silent. Evidence in
+`ironyx-phone-audit/2026-12-21-play-1.0.13`. This is the signed, shrunk,
+obfuscated release build, the first time R8 has been exercised on these paths.
+
+- **Rest alert, screen locked:** alarm set; notification 30000 «انتهت
+  الراحة — حان وقت المجموعة التالية.» posted on time; cleared on return.
+- **Timer (Tabata), screen locked:** nothing queued on screen; 16 alarms on
+  lock; «مرحلة راحة» and «مرحلة عمل» posted; queue empty on return. Ended
+  early with "End timer": one partial Tabata session is in this copy's
+  timer history.
+- **Backups, read only:** the status line shows the account's latest
+  backup, and Restore lists the latest and the one before it from the
+  server; cancelled. Not repeated destructively: this copy holds 4 workouts
+  and the debug copy 13 on the same account, and two backups from here
+  would have pushed the 13-workout backup off the server.
+- **About:** 1.0.13, `support@enkivara.com`; Copy diagnostics confirms.
+- **Crash log:** nothing for the app.
+- Test workout started and discarded; last workout still 47 days ago.
+- **Release decision:** the candidate behaves on the device. Promote the
+  same bundle to production, staged, once the Play Console items are done.
+
 **Release 1.0.13+14, the production candidate, 2026-12-21.** Branch
 `release/1.0.13-2026-12-21` from `main` at `42af4be` (PR 31). Production
 access is granted (Play Console dashboard offers a production release, seen
