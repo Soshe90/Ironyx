@@ -15,8 +15,10 @@ import 'cloud_backup_service.dart';
 
 part 'cloud_backup_controller.g.dart';
 
-/// The backend seam. Overridden with a fake in every test — nothing in the
-/// suite may reach the network.
+/// The backend seam, and the one place in `domain` that names Supabase:
+/// the provider wires the implementation in `../data/` into the app.
+/// Overridden with a fake in every test — nothing in the suite may reach
+/// the network.
 @Riverpod(keepAlive: true)
 CloudBackupService cloudBackupService(Ref ref) {
   if (!SupabaseConfig.isConfigured) return const DisabledCloudBackupService();
