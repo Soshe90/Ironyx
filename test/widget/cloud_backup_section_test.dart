@@ -15,7 +15,14 @@ import '../helpers/pump_app.dart';
 
 /// A backend with a backup waiting whose download is supplied per test.
 class _FakeBackupService implements CloudBackupService {
-  _FakeBackupService(this._download, {this.headFailure});
+  _FakeBackupService(this._download,
+      {this.headFailure, this.withPrevious = false});
+
+  /// Whether the server holds the backup before the latest one too.
+  final bool withPrevious;
+
+  /// Which backup each download asked for.
+  final List<bool> requestedPrevious = <bool>[];
 
   /// Thrown by every status check, when set.
   final CloudBackupFailure? headFailure;
@@ -34,6 +41,14 @@ class _FakeBackupService implements CloudBackupService {
       sizeBytes: 2048,
       appVersion: '1.0.0',
       dbSchemaVersion: 1,
+      previous: withPrevious
+          ? CloudBackupInfo(
+              updatedAt: DateTime(2026, 8, 20),
+              sizeBytes: 1024,
+              appVersion: '1.0.0',
+              dbSchemaVersion: 1,
+            )
+          : null,
     );
   }
 
@@ -47,8 +62,9 @@ class _FakeBackupService implements CloudBackupService {
       throw UnimplementedError();
 
   @override
-  Future<String> download({required String forUserId}) {
+  Future<String> download({required String forUserId, bool previous = false}) {
     downloads++;
+    requestedPrevious.add(previous);
     return _download();
   }
 }
@@ -159,6 +175,31 @@ void main() {
 
     await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
+    await disposeApp(tester);
+  });
+
+  testWidgets('with an earlier backup kept, the user chooses which to restore',
+      (tester) async {
+    final _FakeBackupService cloud = _FakeBackupService(
+      () async => throw StateError('stops after the choice'),
+      withPrevious: true,
+    );
+    await pumpSettings(tester, cloud);
+
+    await tester.tap(find.text('Restore from my account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Which backup?'), findsOneWidget);
+    expect(find.textContaining('The latest: 1 Sep 2026'), findsOneWidget);
+    expect(
+        find.textContaining('The one before it: 20 Aug 2026'), findsOneWidget);
+    expect(find.textContaining('This restores the backup from'), findsNothing);
+
+    await tester.tap(find.textContaining('The one before it'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Restore'));
+    await tester.pumpAndSettle();
+    expect(cloud.requestedPrevious, <bool>[true]);
+
     await disposeApp(tester);
   });
 

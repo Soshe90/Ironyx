@@ -22,6 +22,9 @@ class FakeCloudBackupService implements CloudBackupService {
 
   String? payload;
   CloudBackupInfo? info;
+
+  /// What the server's trigger keeps: the backup the latest one replaced.
+  String? previousPayload;
   int uploads = 0;
   CloudBackupFailure? failWith;
 
@@ -72,20 +75,33 @@ class FakeCloudBackupService implements CloudBackupService {
     if (uploadDelay > Duration.zero) await Future<void>.delayed(uploadDelay);
     await _checkAccount(forUserId);
     uploads++;
+    final CloudBackupInfo? before = info;
+    previousPayload = this.payload;
     this.payload = payload;
     return info = CloudBackupInfo(
       updatedAt: DateTime.now(),
       sizeBytes: payload.length,
       appVersion: appVersion,
       dbSchemaVersion: dbSchemaVersion,
+      previous: before == null
+          ? null
+          : CloudBackupInfo(
+              updatedAt: before.updatedAt,
+              sizeBytes: before.sizeBytes,
+              appVersion: before.appVersion,
+              dbSchemaVersion: before.dbSchemaVersion,
+            ),
     );
   }
 
   @override
-  Future<String> download({required String forUserId}) async {
+  Future<String> download({
+    required String forUserId,
+    bool previous = false,
+  }) async {
     if (failWith != null) throw failWith!;
     await _checkAccount(forUserId);
-    final String? stored = payload;
+    final String? stored = previous ? previousPayload : payload;
     if (stored == null) {
       throw const CloudBackupFailure(CloudBackupFailureKind.noBackupYet);
     }
@@ -315,6 +331,37 @@ void main() {
 
       final restored = await WorkoutDao(fresh).watchAll().first;
       expect(restored.map((w) => w.id), containsAll(['w1', 'w2']));
+    });
+
+    test(
+        'the backup before the latest can be restored, so one bad backup '
+        'does not lose the good one', () async {
+      await seedWorkout(database, 'good', 100);
+      container = await containerFor(database);
+      await container.read(cloudBackupControllerProvider.notifier).backUpNow();
+      // The phone goes wrong (here: the workout is gone) and is backed up
+      // again, which used to overwrite the only copy.
+      await WorkoutDao(database).deleteWorkout('good');
+      await container.read(cloudBackupControllerProvider.notifier).backUpNow();
+      container.dispose();
+
+      final AppDatabase fresh = AppDatabase.forTesting();
+      addTearDown(fresh.close);
+      await seedCatalogue(fresh);
+      container = await containerFor(fresh);
+      await container
+          .read(cloudBackupControllerProvider.notifier)
+          .restoreFromCloud(previous: true);
+      expect(
+        (await WorkoutDao(fresh).watchAll().first).map((w) => w.id),
+        contains('good'),
+      );
+
+      await container
+          .read(cloudBackupControllerProvider.notifier)
+          .restoreFromCloud();
+      expect(await WorkoutDao(fresh).watchAll().first, isEmpty,
+          reason: 'the latest backup is the one without it');
     });
 
     test('restore replaces local data rather than merging it', () async {

@@ -107,6 +107,7 @@ class CloudBackupInfo {
     required this.sizeBytes,
     required this.appVersion,
     required this.dbSchemaVersion,
+    this.previous,
   });
 
   final DateTime updatedAt;
@@ -122,9 +123,16 @@ class CloudBackupInfo {
   /// schema is refused by `DataExportService.applyImport`, so surfacing it
   /// early lets the UI explain rather than throw.
   final int dbSchemaVersion;
+
+  /// The backup this one replaced, kept by the server so that backing up a
+  /// damaged or emptied phone does not destroy the last good copy (owner's
+  /// decision, 2026-12-21). Null when there is none yet, or when the server
+  /// has not been given the columns for it (`docs/cloud_backup_setup.sql`).
+  final CloudBackupInfo? previous;
 }
 
-/// Reads and writes one backup slot per signed-in account.
+/// Reads and writes one account's backup, and keeps the one before it.
+
 abstract interface class CloudBackupService {
   /// Whether this build can talk to a backup backend at all.
   bool get isAvailable;
@@ -133,7 +141,8 @@ abstract interface class CloudBackupService {
   /// Does not download the payload.
   Future<CloudBackupInfo?> head();
 
-  /// Uploads [payload] to [forUserId]'s slot, replacing whatever was stored.
+  /// Uploads [payload] to [forUserId]'s slot. What was stored becomes the
+  /// previous backup (the server does that, in the same write).
   ///
   /// [forUserId] is the account the caller checked before it started
   /// building the payload. If the live session belongs to anyone else by
@@ -147,10 +156,11 @@ abstract interface class CloudBackupService {
     required int dbSchemaVersion,
   });
 
-  /// Downloads [forUserId]'s stored export envelope; throws
-  /// [CloudBackupFailureKind.accountChanged] if the live session is no
-  /// longer that account.
-  Future<String> download({required String forUserId});
+  /// Downloads [forUserId]'s stored export envelope, or with [previous] the
+  /// one before it; throws [CloudBackupFailureKind.accountChanged] if the
+  /// live session is no longer that account, and
+  /// [CloudBackupFailureKind.noBackupYet] if there is no such backup.
+  Future<String> download({required String forUserId, bool previous = false});
 }
 
 /// Throws [CloudBackupFailureKind.accountChanged] unless the live session
@@ -193,6 +203,9 @@ class DisabledCloudBackupService implements CloudBackupService {
       throw const CloudBackupFailure(CloudBackupFailureKind.notConfigured);
 
   @override
-  Future<String> download({required String forUserId}) async =>
+  Future<String> download({
+    required String forUserId,
+    bool previous = false,
+  }) async =>
       throw const CloudBackupFailure(CloudBackupFailureKind.notConfigured);
 }

@@ -122,7 +122,9 @@ class CloudBackupController extends _$CloudBackupController {
   /// leave the seeded catalogue fighting the restored one. `applyImport`
   /// snapshots the current database first, so this stays undoable from
   /// Settings even though it overwrites.
-  Future<void> restoreFromCloud() async {
+  ///
+  /// With [previous], the backup before the latest is restored instead.
+  Future<void> restoreFromCloud({bool previous = false}) async {
     final database = ref.read(appDatabaseProvider);
     final CloudBackupService cloud = ref.read(cloudBackupServiceProvider);
     // Same guard as `backUpNow`, in the other direction: with the session
@@ -131,7 +133,8 @@ class CloudBackupController extends _$CloudBackupController {
     // ever asking. Checked before downloading anything.
     final String userId = await _accountForThisDevice();
     final String snapshotDir = await ref.read(snapshotDirectoryProvider.future);
-    final String payload = await cloud.download(forUserId: userId);
+    final String payload =
+        await cloud.download(forUserId: userId, previous: previous);
     const DataExportService service = DataExportService();
 
     try {
