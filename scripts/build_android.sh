@@ -14,6 +14,12 @@
 #   scripts/build_android.sh install        # release APK, then install on the device
 #   scripts/build_android.sh run            # flutter run in debug on the device
 #
+# Against the development Supabase project instead of production (its
+# credentials in supabase.dev.json, also gitignored), for testing accounts
+# without touching real users' (architecture review, 2026-12-21):
+#   SUPABASE_ENV=dev scripts/build_android.sh run
+# A Play bundle is never built against it.
+#
 # Extra arguments are forwarded to Flutter:
 #   scripts/build_android.sh apk --split-per-abi
 #   scripts/build_android.sh run -d <device-id>
@@ -23,7 +29,15 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-DEFINES_FILE="supabase.json"
+SUPABASE_ENV="${SUPABASE_ENV:-prod}"
+case "$SUPABASE_ENV" in
+  prod) DEFINES_FILE="supabase.json" ;;
+  dev) DEFINES_FILE="supabase.dev.json" ;;
+  *)
+    echo "error: SUPABASE_ENV must be prod or dev, not '$SUPABASE_ENV'." >&2
+    exit 1
+    ;;
+esac
 
 if [[ ! -f "$DEFINES_FILE" ]]; then
   cat >&2 <<EOF
@@ -107,6 +121,12 @@ require_release_signing() {
 
 TARGET="${1:-apk}"
 [[ $# -gt 0 ]] && shift
+
+if [[ "$SUPABASE_ENV" == dev && "$TARGET" =~ ^(bundle|aab|appbundle)$ ]]; then
+  echo "error: a Play bundle is never built against the development project." >&2
+  exit 1
+fi
+echo "Supabase: $SUPABASE_ENV ($DEFINES_FILE)"
 
 DEFINE_ARG="--dart-define-from-file=$DEFINES_FILE"
 

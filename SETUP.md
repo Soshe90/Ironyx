@@ -103,6 +103,24 @@ silently ships with accounts off.
    server-side, configure custom SMTP (the built-in sender is rate-limited),
    and check the free tier's pause-on-inactivity behaviour. See `TODO.md`,
    Week 2.
+4. After 2026-12-21, run `docs/cloud_backup_setup.sql` again: it adds the
+   columns and trigger that keep the backup before the latest. It is safe to
+   re-run, and apps already installed keep working either way.
+
+### A second project for development (recommended)
+
+Tests of sign-up, reset and deletion should not run against the project real
+users are on. Create a second, free Supabase project, run the same SQL in it
+and set the same redirect URL, then put its URL and key in
+`supabase.dev.json` (same shape as `supabase.json`, also gitignored) and
+build with:
+
+```bash
+SUPABASE_ENV=dev scripts/build_android.sh run
+```
+
+The script prints which project it is using, and refuses to build a Play
+bundle against the development one.
 
 ## 5. Release signing (Android)
 
