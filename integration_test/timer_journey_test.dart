@@ -142,8 +142,17 @@ void main() {
     // enough that no alarm fires while the queue is being looked at.
     await setCustom(tester, work: '5', rest: '2', rounds: '2');
     final Stopwatch clock = Stopwatch()..start();
+    // ignore: avoid_print
+    print('[e2e] lifecycle before start: ${tester.binding.lifecycleState}');
     await startCustom(tester);
+    // ignore: avoid_print
+    print('[e2e] lifecycle after start: ${tester.binding.lifecycleState}, '
+        'queued: ${(await pendingAlarms(tester)).map((p) => p.id).toList()}');
     returnToScreen(tester);
+    await pumpFor(tester, const Duration(milliseconds: 500));
+    // ignore: avoid_print
+    print('[e2e] lifecycle on screen: ${tester.binding.lifecycleState}, '
+        'queued: ${(await pendingAlarms(tester)).map((p) => p.id).toList()}');
 
     expect(find.text('INTERVAL 1 OF 4'), findsOneWidget);
     expect(find.text('Work'), findsOneWidget);
@@ -154,12 +163,15 @@ void main() {
     // Away: three phase boundaries and the completion alert. On Android 12
     // the permission is granted at install, so all four are queued.
     leaveScreen(tester);
+    // ignore: avoid_print
+    print('[e2e] lifecycle away: ${tester.binding.lifecycleState}');
     final List<PendingNotificationRequest> queued = await alarmsWhen(
       tester,
       (q) => q
           .map((p) => p.id)
           .toSet()
           .containsAll(<int>[10000, 10001, 10002, 20000]),
+      within: const Duration(seconds: 8),
     );
     // ignore: avoid_print
     print('[e2e] pending alarms while away: '
