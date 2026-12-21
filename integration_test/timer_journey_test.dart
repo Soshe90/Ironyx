@@ -48,10 +48,26 @@ void main() {
     ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
     ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
 
-  void returnToScreen(WidgetTester tester) => tester.binding
-    ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
-    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-    ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  /// Back on screen from whatever state the app is in, along the steps
+  /// Android takes (Flutter refuses a jump, such as resumed to hidden).
+  /// Nothing to do when it is already on screen.
+  void returnToScreen(WidgetTester tester) {
+    final WidgetsBinding binding = tester.binding;
+    switch (binding.lifecycleState) {
+      case AppLifecycleState.resumed:
+        return;
+      case AppLifecycleState.paused:
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      case AppLifecycleState.hidden:
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.detached:
+      case null:
+        break;
+    }
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
 
   Future<E2eApp> openTimerTab(WidgetTester tester) async {
     final E2eApp app = await E2eApp.install(prefs: {
