@@ -1,17 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import 'diagnostics/error_log.dart';
+
 /// The single place every otherwise-uncaught error in the app passes
 /// through, wired up in `main()` for [FlutterError.onError],
 /// [PlatformDispatcher.instance.onError] and [ErrorWidget.builder].
 ///
-/// Today this only logs, gated by [kDebugMode] the same way
-/// `SupabaseAuthService._log` already is — an auth error can carry an email
-/// address, and a release build must not write that anywhere. There is no
-/// crash reporter wired up yet (see TODO.md's "Crash reporting" item); when
-/// one is provisioned, it plugs in here and nowhere else needs to change,
-/// since every call site already funnels through this function instead of
-/// its own `debugPrint`.
+/// Every error is recorded in the on-device [ErrorLog] (scrubbed: no email
+/// address, no workout data), which the user can copy from Settings to send
+/// us; nothing is sent automatically (decided 2026-12-21). The full error
+/// and stack are printed in debug builds only, the same way
+/// `SupabaseAuthService._log` is: an auth error can carry an email address,
+/// and a release build must not write that to the system log.
 void reportError(Object error, StackTrace? stackTrace, {String? context}) {
+  ErrorLog.instance?.record(error, stackTrace, context: context);
   if (!kDebugMode) return;
   final String label = context == null ? '[error]' : '[error] [$context]';
   debugPrint('$label $error');

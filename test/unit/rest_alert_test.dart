@@ -282,7 +282,7 @@ class _Notifications implements NotificationService {
       throw UnimplementedError();
 
   @override
-  Future<void> cancelAll() => throw UnimplementedError();
+  Future<void> cancelTimerAlerts() => throw UnimplementedError();
 }
 
 class _Haptics implements HapticsService {

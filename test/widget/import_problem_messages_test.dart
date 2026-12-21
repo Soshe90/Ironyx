@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/features/settings/presentation/import_problem_messages.dart';
 import 'package:ironyx/l10n/app_localizations.dart';
 

@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../features/timer/domain/timer_preset.dart';
+import '../models/timer_preset.dart';
 import '../services/exercise_seeder.dart';
 import 'app_database.dart';
 import 'daos/body_metrics_dao.dart';

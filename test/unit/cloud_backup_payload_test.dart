@@ -5,10 +5,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
 import 'package:ironyx/features/backup/data/supabase_cloud_backup_service.dart';
 import 'package:ironyx/features/backup/domain/cloud_backup_service.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 
 Matcher _failsAs(CloudBackupFailureKind kind) => throwsA(
       isA<CloudBackupFailure>().having((f) => f.kind, 'kind', kind),

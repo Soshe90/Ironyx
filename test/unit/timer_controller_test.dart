@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/timer_dao.dart';
 import 'package:ironyx/core/l10n/l10n_provider.dart';
+import 'package:ironyx/core/models/timer_preset.dart';
 import 'package:ironyx/core/providers.dart';
 import 'package:ironyx/core/services/clock.dart';
 import 'package:ironyx/core/services/haptics_service.dart';
@@ -13,7 +14,6 @@ import 'package:ironyx/core/services/notification_service.dart';
 import 'package:ironyx/core/services/timer_audio_service.dart';
 import 'package:ironyx/core/services/wakelock_service.dart';
 import 'package:ironyx/features/timer/domain/timer_controller.dart';
-import 'package:ironyx/features/timer/domain/timer_preset.dart';
 import 'package:ironyx/features/timer/domain/timer_settings_controller.dart';
 import 'package:ironyx/l10n/app_localizations_en.dart';
 import 'package:mocktail/mocktail.dart';
@@ -56,7 +56,8 @@ void main() {
           const TimerSettings(soundEnabled: true, hapticsEnabled: true);
 
       // Default stubs
-      when(() => mockNotifications.cancelAll()).thenAnswer((_) async {});
+      when(() => mockNotifications.cancelTimerAlerts())
+          .thenAnswer((_) async {});
       when(() => mockNotifications.scheduleBoundary(
             id: any(named: 'id'),
             at: any(named: 'at'),
@@ -314,7 +315,7 @@ void main() {
         controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
         await Future<void>.delayed(const Duration(milliseconds: 50));
 
-        verify(() => mockNotifications.cancelAll()).called(1);
+        verify(() => mockNotifications.cancelTimerAlerts()).called(1);
         verifyNothingScheduled();
       });
 
@@ -407,13 +408,14 @@ void main() {
       test('alerts that cannot be cancelled do not fail a pause', () async {
         await controller.start(TimerPresets.tabata(),
             notificationGranted: true);
-        when(() => mockNotifications.cancelAll())
+        when(() => mockNotifications.cancelTimerAlerts())
             .thenThrow(StateError('alarm manager'));
 
         await controller.pause();
 
         expect(controller.state!.isRunning, isFalse);
-        when(() => mockNotifications.cancelAll()).thenAnswer((_) async {});
+        when(() => mockNotifications.cancelTimerAlerts())
+            .thenAnswer((_) async {});
       });
 
       test(
@@ -441,7 +443,8 @@ void main() {
         expect(timer.isActive, isFalse);
         expect(timer.state, isNull);
         verify(() => mockWakelock.disable()).called(1);
-        verify(() => mockNotifications.cancelAll()).called(greaterThan(0));
+        verify(() => mockNotifications.cancelTimerAlerts())
+            .called(greaterThan(0));
         expect(timer.takeSaveFailure(), isTrue);
         expect(timer.takeSaveFailure(), isFalse, reason: 'read once');
       });
@@ -461,7 +464,8 @@ void main() {
 
       await controller.pause();
 
-      verify(() => mockNotifications.cancelAll()).called(greaterThan(0));
+      verify(() => mockNotifications.cancelTimerAlerts())
+          .called(greaterThan(0));
     });
 
     test('resume reschedules boundaries', () async {

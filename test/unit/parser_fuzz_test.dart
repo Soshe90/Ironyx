@@ -8,12 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/tables/templates.dart' show kMaxTargetSets;
 import 'package:ironyx/core/formatters/unit_formatters.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
 import 'package:ironyx/core/services/program_import_service.dart';
 import 'package:ironyx/core/services/workout_xlsx_import_service.dart';
 import 'package:ironyx/features/backup/data/supabase_cloud_backup_service.dart';
 import 'package:ironyx/features/backup/domain/cloud_backup_service.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 
 /// Every file the app reads from outside (an export or backup, a program
 /// CSV, a workout workbook, a downloaded cloud payload) is untrusted

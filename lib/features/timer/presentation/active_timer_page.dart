@@ -6,13 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/formatters/unit_formatters.dart';
 import '../../../core/l10n/l10n_extension.dart';
+import '../../../core/models/timer_preset.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/page_body.dart';
 import '../domain/timer_controller.dart';
 import '../domain/timer_engine.dart';
-import '../domain/timer_preset.dart';
 import 'timer_preset_labels.dart';
 
 /// Full-screen running timer (root route, ADR-3). The bottom bar is hidden so

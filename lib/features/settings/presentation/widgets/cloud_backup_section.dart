@@ -181,55 +181,87 @@ class _CloudBackupSectionState extends ConsumerState<CloudBackupSection> {
     final AppLocalizations l10n = context.l10n;
     final DateFormatters dates = DateFormatters.of(context);
     final CloudBackupInfo? backup = ref.read(cloudBackupStatusProvider).value;
-    final bool? confirmed = await showDialog<bool>(
+    String describe(CloudBackupInfo info) => l10n.backupStatusLine(
+          dates.full(info.updatedAt),
+          dates.time(info.updatedAt),
+          _readableSize(context, info.sizeBytes),
+        );
+    final CloudBackupInfo? previous = backup?.previous;
+    // Null when cancelled; otherwise whether to restore the backup before
+    // the latest (kept since 2026-12-21, so a bad backup is not the only one).
+    bool usePrevious = false;
+    final bool? choice = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.backupRestoreConfirmTitle),
-        // Which backup replaces the data, before it does (ADR-7 asks for a
-        // preview before a replace). It said only that "your backup" would
-        // replace everything; a stale one looked the same as yesterday's.
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (backup != null) ...<Widget>[
-                Text(
-                  l10n.backupRestoreConfirmWhich(
-                    l10n.backupStatusLine(
-                      dates.full(backup.updatedAt),
-                      dates.time(backup.updatedAt),
-                      _readableSize(context, backup.sizeBytes),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(l10n.backupRestoreConfirmTitle),
+          // Which backup replaces the data, before it does (ADR-7 asks for a
+          // preview before a replace). It said only that "your backup" would
+          // replace everything; a stale one looked the same as yesterday's.
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (backup != null && previous == null) ...<Widget>[
+                  Text(l10n.backupRestoreConfirmWhich(describe(backup))),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
+                if (backup != null && previous != null) ...<Widget>[
+                  Text(l10n.backupRestoreChoose),
+                  RadioGroup<bool>(
+                    groupValue: usePrevious,
+                    onChanged: (bool? value) =>
+                        setDialogState(() => usePrevious = value ?? false),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        RadioListTile<bool>(
+                          value: false,
+                          contentPadding: EdgeInsets.zero,
+                          title:
+                              Text(l10n.backupRestoreLatest(describe(backup))),
+                        ),
+                        RadioListTile<bool>(
+                          value: true,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            l10n.backupRestorePrevious(describe(previous)),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                Text(l10n.backupRestoreConfirmBody),
               ],
-              Text(l10n.backupRestoreConfirmBody),
-            ],
+            ),
           ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.actionCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, usePrevious),
+              child: Text(l10n.backupRestoreAction),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.actionCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.backupRestoreAction),
-          ),
-        ],
       ),
     );
     // Re-checked after the dialog: a backup can have started while it was
     // open, and the tile's own guard only covers the tap that opened it.
-    if (confirmed != true || !context.mounted || _isBusy) return;
+    if (choice == null || !context.mounted || _isBusy) return;
 
     setState(() => _isRestoring = true);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupRestoring)));
     try {
-      await ref.read(cloudBackupControllerProvider.notifier).restoreFromCloud();
+      await ref
+          .read(cloudBackupControllerProvider.notifier)
+          .restoreFromCloud(previous: choice);
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(l10n.backupRestored)));

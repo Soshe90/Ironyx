@@ -6,17 +6,19 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../core/config/supabase_config.dart';
 import '../../../core/database/database_providers.dart';
+import '../../../core/models/export_envelope.dart';
 import '../../../core/services/data_export_service.dart';
 import '../../auth/domain/auth_controller.dart';
 import '../../auth/domain/auth_service.dart';
-import '../../settings/domain/export_envelope.dart';
 import '../data/supabase_cloud_backup_service.dart';
 import 'cloud_backup_service.dart';
 
 part 'cloud_backup_controller.g.dart';
 
-/// The backend seam. Overridden with a fake in every test — nothing in the
-/// suite may reach the network.
+/// The backend seam, and the one place in `domain` that names Supabase:
+/// the provider wires the implementation in `../data/` into the app.
+/// Overridden with a fake in every test — nothing in the suite may reach
+/// the network.
 @Riverpod(keepAlive: true)
 CloudBackupService cloudBackupService(Ref ref) {
   if (!SupabaseConfig.isConfigured) return const DisabledCloudBackupService();
@@ -120,7 +122,9 @@ class CloudBackupController extends _$CloudBackupController {
   /// leave the seeded catalogue fighting the restored one. `applyImport`
   /// snapshots the current database first, so this stays undoable from
   /// Settings even though it overwrites.
-  Future<void> restoreFromCloud() async {
+  ///
+  /// With [previous], the backup before the latest is restored instead.
+  Future<void> restoreFromCloud({bool previous = false}) async {
     final database = ref.read(appDatabaseProvider);
     final CloudBackupService cloud = ref.read(cloudBackupServiceProvider);
     // Same guard as `backUpNow`, in the other direction: with the session
@@ -129,7 +133,8 @@ class CloudBackupController extends _$CloudBackupController {
     // ever asking. Checked before downloading anything.
     final String userId = await _accountForThisDevice();
     final String snapshotDir = await ref.read(snapshotDirectoryProvider.future);
-    final String payload = await cloud.download(forUserId: userId);
+    final String payload =
+        await cloud.download(forUserId: userId, previous: previous);
     const DataExportService service = DataExportService();
 
     try {

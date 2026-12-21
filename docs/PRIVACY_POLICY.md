@@ -4,7 +4,7 @@ permalink: /privacy/
 ---
 # Privacy Policy — Liftanium
 
-**Last updated: December 20, 2026**
+**Last updated: December 21, 2026**
 
 Liftanium ("the app") is an offline-first workout and fitness log. This policy
 explains what data the app collects, where it goes, how it is used, and what
@@ -36,6 +36,11 @@ explicitly use the cloud backup feature described below:
 - Profile details you choose to enter, such as display name and weekly
   session target
 - App settings (units, sound, haptics, language)
+- A short list of recent app errors (the kind of error, where in the app it
+  happened, and when), kept to help fix problems. Email addresses are
+  removed from it and it holds none of your workout data. It is never sent
+  anywhere by the app: Settings → About → Copy diagnostics copies it, so
+  you can paste it into an email to us if you choose
 
 Liftanium does not connect to Google Fit, Health Connect, Apple Health, or other
 health platforms, and it does not collect location, heart rate, steps, or

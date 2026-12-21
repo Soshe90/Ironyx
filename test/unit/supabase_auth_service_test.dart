@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ironyx/features/auth/data/supabase_auth_service.dart';
 import 'package:ironyx/features/auth/domain/auth_service.dart';
-import 'package:ironyx/features/auth/domain/supabase_auth_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 /// Drives the real Supabase client against a local HTTP server, so the

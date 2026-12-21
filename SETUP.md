@@ -5,7 +5,7 @@ How to get from `git clone` to a running, testable, releasable Liftanium.
 `android/`, `ios/` and `web/` folders are now committed, so that is over.)
 
 Last verified end to end on Windows 11 with **Flutter 3.47.5 / Dart 3.13.4
-(stable)** on 2026-09-20. Re-checked on 2026-12-20 on `test/strategy-2026-12-20` (1,510 passed, 2 skipped), on `fix/rest-alert-2026-12-20` (1,435 passed, 2 skipped), and earlier that day on `release/1.0.12-2026-12-20` (version 1.0.12+13; same four results, 1,427 passed, 2 skipped), on 2026-12-19 on `release/1.0.11-2026-12-19`
+(stable)** on 2026-09-20. Re-checked on 2026-12-21 on `arch/evolution-2026-12-21` (1,526 passed, 2 skipped), on 2026-12-20 on `test/strategy-2026-12-20` (1,510 passed, 2 skipped), on `fix/rest-alert-2026-12-20` (1,435 passed, 2 skipped), and earlier that day on `release/1.0.12-2026-12-20` (version 1.0.12+13; same four results, 1,427 passed, 2 skipped), on 2026-12-19 on `release/1.0.11-2026-12-19`
 (version 1.0.11+12; same four results, 1,427 passed, 2 skipped), on 2026-12-17 on `fix/workouts-review-2026-12-17`
 (same four results, 1,427 passed, 2 skipped, after the Workouts review), the same day on `fix/home-review-2026-12-17`
 (same four results, 1,369 passed, 2 skipped, after the Home review), the same day on `fix/progress-review-2026-12-17`
@@ -103,6 +103,24 @@ silently ships with accounts off.
    server-side, configure custom SMTP (the built-in sender is rate-limited),
    and check the free tier's pause-on-inactivity behaviour. See `TODO.md`,
    Week 2.
+4. After 2026-12-21, run `docs/cloud_backup_setup.sql` again: it adds the
+   columns and trigger that keep the backup before the latest. It is safe to
+   re-run, and apps already installed keep working either way.
+
+### A second project for development (recommended)
+
+Tests of sign-up, reset and deletion should not run against the project real
+users are on. Create a second, free Supabase project, run the same SQL in it
+and set the same redirect URL, then put its URL and key in
+`supabase.dev.json` (same shape as `supabase.json`, also gitignored) and
+build with:
+
+```bash
+SUPABASE_ENV=dev scripts/build_android.sh run
+```
+
+The script prints which project it is using, and refuses to build a Play
+bundle against the development one.
 
 ## 5. Release signing (Android)
 

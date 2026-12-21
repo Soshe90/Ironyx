@@ -1,7 +1,8 @@
 name: Nightly
 
-# What is too slow for every pull request: the journeys and the release
-# build on an Android emulator, and a long fuzz run (docs: TODO.md, test
+# What is too slow or too costly for every pull request: the journeys and
+# the release build on an Android emulator, a long fuzz run, and the iOS
+# compile (docs: TODO.md, test
 # strategy of 2026-12-20). It also runs on a pull request that changes this
 # file, the device script or the journeys, so a change to them is seen
 # working before it merges.
@@ -85,3 +86,62 @@ jobs:
           name: monkey-log
           path: monkey.log
           if-no-files-found: ignore
+
+  ios:
+    # Moved here from ci.yaml on 2026-12-21 (ADR-6, amended: Android first).
+    # The app ships on Android and has never run on an iPhone; this proves
+    # it still compiles for iOS once a night, without spending macOS
+    # minutes (ten times Linux ones) on every pull request.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # Pinned: an unpinned stable picked up Flutter 3.50.0 on
+          # 2026-11-12, which deprecates package:flutter/material.dart (now
+          # the separate material_ui package), so --fatal-infos failed on
+          # every file. Moving to 3.50 is its own task (TODO.md).
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate code
+        run: dart run build_runner build
+
+      # supabase.json is gitignored (see .gitignore's comment on why: the
+      # anon key is public by design, but the project URL still isn't
+      # committed) and so does not exist on a fresh runner checkout. Writing
+      # it from repository secrets is what lets this build carry real
+      # credentials the way `scripts/build_android.sh` does locally — see
+      # ADR-8 and `SupabaseConfig`. If the two secrets referenced below are
+      # not yet set on this repository (Settings -> Secrets and variables ->
+      # Actions), this degrades to an empty file and the build still
+      # succeeds with accounts compiled out, exactly like the Android debug
+      # build above already does — it will not fail CI either way.
+      - name: Write Supabase credentials
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          cat > supabase.json <<EOF
+          {
+            "SUPABASE_URL": "$SUPABASE_URL",
+            "SUPABASE_ANON_KEY": "$SUPABASE_ANON_KEY"
+          }
+          EOF
+
+      # `--no-codesign`: this proves the app compiles for iOS, which is what
+      # CI is for. Signing (a real Apple Developer certificate and
+      # provisioning profile) is a separate, later step for an actual
+      # TestFlight/App Store upload — see TODO.md Roadmap Phase 4's build-host
+      # decision (GitHub Actions vs Codemagic) for that, once the $99/year
+      # program is enrolled.
+      - name: Build iOS (no codesign)
+        run: |
+          flutter build ios --release --no-codesign \
+            --dart-define-from-file=supabase.json

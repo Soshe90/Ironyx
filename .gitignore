@@ -98,6 +98,7 @@ coverage/
 # Supabase credentials for --dart-define-from-file (ADR-8).
 # The anon key is public by design, but the project URL still stays out of git.
 supabase.json
+supabase.dev.json
 
 # Local secrets, databases, and user exports. Never commit personal workout
 # history, account tokens, or credentials produced during local testing.
