@@ -38,9 +38,8 @@ typedef RestCountdown = ({int seconds, bool running});
 /// so under the countdown: a refused permission must not fail silently
 /// (ADR-4).
 ///
-/// Known limit: the Timer tab clears every pending alert when it
-/// reschedules, so an interval timer running at the same time as a rest
-/// takes the rest's alert with it.
+/// An interval timer running at the same time leaves this alert alone: it
+/// clears only its own (`cancelTimerAlerts`, 2026-12-21).
 @Riverpod(keepAlive: true)
 class RestCountdownController extends _$RestCountdownController
     with WidgetsBindingObserver {

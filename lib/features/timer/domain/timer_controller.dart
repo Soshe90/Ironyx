@@ -85,7 +85,8 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
       // Back in front: the in-app cues take over, and pending alerts would
       // sound on top of them.
       unawaited(
-        _bestEffort('notifications.cancelAll', _notifications.cancelAll),
+        _bestEffort('notifications.cancelTimerAlerts',
+            _notifications.cancelTimerAlerts),
       );
       if (!_disposed) _tick();
     } else {
@@ -148,7 +149,8 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
 
   Future<void> pause() async {
     _engine?.pause();
-    await _bestEffort('notifications.cancelAll', _notifications.cancelAll);
+    await _bestEffort(
+        'notifications.cancelTimerAlerts', _notifications.cancelTimerAlerts);
     if (!_disposed) _tick();
   }
 
@@ -241,7 +243,8 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
     }
 
     await _bestEffort('wakelock.disable', _wakelock.disable);
-    await _bestEffort('notifications.cancelAll', _notifications.cancelAll);
+    await _bestEffort(
+        'notifications.cancelTimerAlerts', _notifications.cancelTimerAlerts);
 
     // `ref.mounted`, not `_disposed`: this flag is set from an `onDispose`
     // callback and is not guaranteed to have landed yet at this exact point
@@ -348,7 +351,7 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
     final AppLocalizations l10n = await ref.read(
       appLocalizationsProvider.future,
     );
-    await notifications.cancelAll();
+    await notifications.cancelTimerAlerts();
     if (_disposed) return;
     final TimerSnapshot snapshot = engine.snapshot();
     var boundary = Duration.zero;
@@ -392,7 +395,8 @@ class TimerController extends _$TimerController with WidgetsBindingObserver {
     _ticker?.cancel();
     _ticker = null;
     _engine = null;
-    unawaited(_bestEffort('notifications.cancelAll', _notifications.cancelAll));
+    unawaited(_bestEffort(
+        'notifications.cancelTimerAlerts', _notifications.cancelTimerAlerts));
     unawaited(_bestEffort('wakelock.disable', _wakelock.disable));
     unawaited(_bestEffort('audio.dispose', _audio.dispose));
   }

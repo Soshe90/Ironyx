@@ -57,9 +57,11 @@ abstract interface class NotificationService {
   /// an interval timer may have its own alerts scheduled at the same time.
   Future<void> cancelRestEnd();
 
-  /// Cancels any pending timer notifications (called when a session ends or
-  /// the app returns to the foreground). This includes the rest alert.
-  Future<void> cancelAll();
+  /// Cancels the interval timer's alerts, pending or shown (called when a
+  /// session ends or the app returns to the foreground), and leaves the
+  /// workout's rest alert alone. It was `cancelAll`, which took the rest
+  /// alert with it when both ran (architecture review, 2026-12-21).
+  Future<void> cancelTimerAlerts();
 }
 
 /// No-op implementation for web and tests.
@@ -102,7 +104,7 @@ class NoopNotificationService implements NotificationService {
   Future<void> cancelRestEnd() async {}
 
   @override
-  Future<void> cancelAll() async {}
+  Future<void> cancelTimerAlerts() async {}
 }
 
 /// The two Android channels. The ids are permanent: a user's own settings
@@ -465,14 +467,37 @@ class PlatformNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> cancelAll() async {
+  Future<void> cancelTimerAlerts() async {
     await _initialization;
     if (kIsWeb || !_initialized) return;
     try {
-      await _plugin.cancelAll();
+      // What Android holds for this app, pending and shown, rather than a
+      // guess at the ids: a boundary's id depends on the preset's length.
+      final Set<int> ids = <int>{0, _completionNotificationId};
+      for (final PendingNotificationRequest pending
+          in await _plugin.pendingNotificationRequests()) {
+        ids.add(pending.id);
+      }
+      final AndroidFlutterLocalNotificationsPlugin? android =
+          _plugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null) {
+        for (final ActiveNotification shown
+            in await android.getActiveNotifications()) {
+          final int? id = shown.id;
+          if (id != null) ids.add(id);
+        }
+      }
+      ids.remove(_restEndNotificationId);
+      for (final int id in ids) {
+        await _plugin.cancel(id);
+      }
     } on Object catch (error, stackTrace) {
-      reportError(error, stackTrace, context: 'NotificationService.cancelAll');
-      // Ignore.
+      reportError(
+        error,
+        stackTrace,
+        context: 'NotificationService.cancelTimerAlerts',
+      );
     }
   }
 }

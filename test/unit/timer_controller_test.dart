@@ -56,7 +56,8 @@ void main() {
           const TimerSettings(soundEnabled: true, hapticsEnabled: true);
 
       // Default stubs
-      when(() => mockNotifications.cancelAll()).thenAnswer((_) async {});
+      when(() => mockNotifications.cancelTimerAlerts())
+          .thenAnswer((_) async {});
       when(() => mockNotifications.scheduleBoundary(
             id: any(named: 'id'),
             at: any(named: 'at'),
@@ -314,7 +315,7 @@ void main() {
         controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
         await Future<void>.delayed(const Duration(milliseconds: 50));
 
-        verify(() => mockNotifications.cancelAll()).called(1);
+        verify(() => mockNotifications.cancelTimerAlerts()).called(1);
         verifyNothingScheduled();
       });
 
@@ -407,13 +408,14 @@ void main() {
       test('alerts that cannot be cancelled do not fail a pause', () async {
         await controller.start(TimerPresets.tabata(),
             notificationGranted: true);
-        when(() => mockNotifications.cancelAll())
+        when(() => mockNotifications.cancelTimerAlerts())
             .thenThrow(StateError('alarm manager'));
 
         await controller.pause();
 
         expect(controller.state!.isRunning, isFalse);
-        when(() => mockNotifications.cancelAll()).thenAnswer((_) async {});
+        when(() => mockNotifications.cancelTimerAlerts())
+            .thenAnswer((_) async {});
       });
 
       test(
@@ -441,7 +443,8 @@ void main() {
         expect(timer.isActive, isFalse);
         expect(timer.state, isNull);
         verify(() => mockWakelock.disable()).called(1);
-        verify(() => mockNotifications.cancelAll()).called(greaterThan(0));
+        verify(() => mockNotifications.cancelTimerAlerts())
+            .called(greaterThan(0));
         expect(timer.takeSaveFailure(), isTrue);
         expect(timer.takeSaveFailure(), isFalse, reason: 'read once');
       });
@@ -461,7 +464,8 @@ void main() {
 
       await controller.pause();
 
-      verify(() => mockNotifications.cancelAll()).called(greaterThan(0));
+      verify(() => mockNotifications.cancelTimerAlerts())
+          .called(greaterThan(0));
     });
 
     test('resume reschedules boundaries', () async {
