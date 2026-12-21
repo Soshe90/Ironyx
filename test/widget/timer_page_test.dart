@@ -5,10 +5,10 @@ import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/timer_preset_dao.dart';
 import 'package:ironyx/core/database/database_providers.dart';
 import 'package:ironyx/core/formatters/number_input.dart';
+import 'package:ironyx/core/models/timer_preset.dart';
 import 'package:ironyx/core/services/notification_service.dart';
 import 'package:ironyx/features/timer/domain/timer_controller.dart';
 import 'package:ironyx/features/timer/domain/timer_engine.dart';
-import 'package:ironyx/features/timer/domain/timer_preset.dart';
 import 'package:ironyx/features/timer/presentation/active_timer_page.dart';
 
 import '../helpers/pump_app.dart';

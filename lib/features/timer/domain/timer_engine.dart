@@ -1,4 +1,4 @@
-import 'timer_preset.dart';
+import '../../../core/models/timer_preset.dart';
 
 /// A point-in-time view of the timer's state, recomputed from wall clock.
 class TimerSnapshot {

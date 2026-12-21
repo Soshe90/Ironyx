@@ -16,7 +16,7 @@ library;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
-import '../../features/settings/domain/export_envelope.dart';
+import '../models/export_envelope.dart';
 import '../set_volume.dart';
 
 /// The oldest schema any build of the app has exported. Every version this

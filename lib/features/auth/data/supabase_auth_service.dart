@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../core/server_status.dart';
-import 'auth_service.dart';
+import '../domain/auth_service.dart';
 
 /// The only file in the app allowed to reference `supabase_flutter`.
 ///

@@ -4,13 +4,15 @@ import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
 import '../../../core/config/deep_links.dart';
 import '../../../core/config/supabase_config.dart';
+import '../data/supabase_auth_service.dart';
 import 'auth_service.dart';
-import 'supabase_auth_service.dart';
 
 part 'auth_controller.g.dart';
 
-/// The backend seam. Overridden with a fake in every test — nothing in the
-/// suite may reach the network.
+/// The backend seam, and the one place in `domain` that names Supabase:
+/// the provider wires the implementation in `../data/` into the app.
+/// Overridden with a fake in every test — nothing in the suite may reach
+/// the network.
 ///
 /// Resolves to [DisabledAuthService] when the build carries no credentials,
 /// which is the default for a plain `flutter run` and for CI.

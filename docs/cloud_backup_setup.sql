@@ -1,9 +1,8 @@
 -- Account backup — one-time Supabase setup.
 --
--- TEMPORARY, while the app is in testing. This is backup/restore, not the
--- cloud sync in TODO.md Roadmap Phase 5: one slot per account, last write wins,
--- and restoring replaces the device. Phase 5 replaces it with real
--- per-table sync and amends ADR-8 properly.
+-- Backup and restore, not sync (ADR-8, amended 2026-12-21: one phone per
+-- account). One row per account holds the latest backup and the one before
+-- it; restoring replaces the data on the phone.
 --
 -- Run once, in the Supabase dashboard: SQL Editor -> New query -> paste ->
 -- Run. Safe to re-run; every statement is idempotent.
@@ -97,6 +96,62 @@ $$;
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
+-- The backup before the latest (added 2026-12-21). Each new backup used to
+-- overwrite the only copy, so backing up a damaged or emptied phone lost the
+-- last good one. The trigger below moves the stored backup into these
+-- columns in the same statement that writes the new one, so it cannot be
+-- skipped or half-done, and clients need no change: apps that predate it
+-- keep writing as before. Apps from 1.0.13 read these columns when they
+-- exist and offer "the one before it" in Restore; without them they behave
+-- as before.
+alter table public.backups add column if not exists previous_payload text;
+alter table public.backups add column if not exists previous_size_bytes integer;
+alter table public.backups add column if not exists previous_app_version text;
+alter table public.backups
+  add column if not exists previous_db_schema_version integer;
+alter table public.backups
+  add column if not exists previous_updated_at timestamptz;
+
+-- The same 5 MiB cap as the latest one, so the row stays bounded.
+alter table public.backups
+  drop constraint if exists backups_previous_payload_size;
+alter table public.backups
+  add constraint backups_previous_payload_size
+  check (previous_payload is null or octet_length(previous_payload) <= 5242880);
+
+-- Security invoker (the default): it runs as the user writing their own row,
+-- under the same row-level security. Only a changed payload moves: an
+-- update that rewrites the same backup does not push the real previous one
+-- out.
+create or replace function public.backups_keep_previous()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.payload is distinct from old.payload then
+    new.previous_payload := old.payload;
+    new.previous_size_bytes := old.size_bytes;
+    new.previous_app_version := old.app_version;
+    new.previous_db_schema_version := old.db_schema_version;
+    new.previous_updated_at := old.updated_at;
+  else
+    -- A client cannot set the previous backup itself.
+    new.previous_payload := old.previous_payload;
+    new.previous_size_bytes := old.previous_size_bytes;
+    new.previous_app_version := old.previous_app_version;
+    new.previous_db_schema_version := old.previous_db_schema_version;
+    new.previous_updated_at := old.previous_updated_at;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists backups_keep_previous on public.backups;
+create trigger backups_keep_previous
+  before update on public.backups
+  for each row execute function public.backups_keep_previous();
+
 -- The statements above are DDL, so a successful run reports
 -- "Success. No rows returned". That is what you want, but it looks
 -- identical to a no-op — run this to actually confirm the table exists and
@@ -119,5 +174,10 @@ grant execute on function public.delete_my_account() to authenticated;
 -- Once testers start backing up, this lists what is stored. Run it as the
 -- dashboard owner; a signed-in user would only ever see their own row.
 --
---   select user_id, size_bytes, app_version, db_schema_version, updated_at
+--   select user_id, size_bytes, app_version, db_schema_version, updated_at,
+--          previous_updated_at
 --     from public.backups order by updated_at desc;
+--
+-- And that the trigger is in place (expect one row):
+--
+--   select tgname from pg_trigger where tgname = 'backups_keep_previous';

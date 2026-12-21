@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../features/timer/domain/timer_preset.dart';
+import '../../models/timer_preset.dart';
 import '../app_database.dart';
 import '../tables/timer_presets.dart';
 

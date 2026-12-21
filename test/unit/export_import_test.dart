@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/exercise_dao.dart';
 import 'package:ironyx/core/database/daos/workout_dao.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 
 /// The M6 exit criterion, verbatim: "Export → wipe → import produces
 /// byte-identical data." Verified here as deep-equal table contents (the

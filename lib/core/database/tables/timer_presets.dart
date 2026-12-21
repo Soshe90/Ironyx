@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-import '../../../features/timer/domain/timer_preset.dart';
+import '../../models/timer_preset.dart';
 
 /// User-created interval timer presets.
 ///

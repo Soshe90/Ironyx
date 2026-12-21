@@ -1,8 +1,13 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter/services.dart'
+    show Clipboard, ClipboardData, PlatformException;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/config/support_links.dart';
+import '../../../../core/diagnostics/error_log.dart';
 import '../../../../core/l10n/l10n_extension.dart';
 import '../../../../core/services/data_export_service.dart' show kAppVersion;
 
@@ -57,6 +62,14 @@ class AboutSection extends StatelessWidget {
             failure: l10n.settingsContactOpenFailed(SupportLinks.email),
           ),
         ),
+        // The on-device error log (decided 2026-12-21): copied, never sent,
+        // so the user chooses whether we see it.
+        ListTile(
+          leading: const Icon(Icons.bug_report_outlined),
+          title: Text(l10n.settingsDiagnosticsTitle),
+          subtitle: Text(l10n.settingsDiagnosticsSubtitle),
+          onTap: () => _copyDiagnostics(context),
+        ),
         ListTile(
           leading: const Icon(Icons.fitness_center_outlined),
           title: Text(l10n.settingsExerciseCreditsTitle),
@@ -75,6 +88,24 @@ class AboutSection extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _copyDiagnostics(BuildContext context) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final String copied = context.l10n.settingsDiagnosticsCopied;
+    final String header = <String>[
+      'Liftanium $kAppVersion',
+      'System: ${kIsWeb ? 'web' : '${Platform.operatingSystem} '
+          '${Platform.operatingSystemVersion}'}',
+      'Language: ${Localizations.localeOf(context).languageCode}',
+      'Copied: ${DateTime.now().toUtc().toIso8601String()}',
+    ].join('\n');
+    final ErrorLog? log = ErrorLog.instance;
+    final String text = log == null
+        ? '$header\nNo error log in this build.\n'
+        : log.report(header: header);
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger.showSnackBar(SnackBar(content: Text(copied)));
   }
 
   Future<void> _showExerciseCredits(BuildContext context) async {

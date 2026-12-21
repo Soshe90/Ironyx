@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
 import 'package:ironyx/core/database/daos/workout_dao.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 import 'package:ironyx/features/settings/presentation/settings_page.dart';
 import 'package:uuid/uuid.dart';
 

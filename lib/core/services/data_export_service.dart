@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
-import '../../features/settings/domain/export_envelope.dart';
 import '../database/app_database.dart';
 import '../error_reporting.dart';
+import '../models/export_envelope.dart';
 import 'export_schema_upgrades.dart';
 
 /// App version written into every export envelope (ADR-7). Kept as a plain

@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ironyx/core/database/app_database.dart';
+import 'package:ironyx/core/models/export_envelope.dart';
 import 'package:ironyx/core/services/data_export_service.dart';
-import 'package:ironyx/features/settings/domain/export_envelope.dart';
 import 'package:ironyx/features/settings/presentation/widgets/data_management_section.dart';
 
 /// A picked file with given contents and reported size, counting reads.

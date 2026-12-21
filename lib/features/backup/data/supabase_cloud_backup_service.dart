@@ -101,6 +101,30 @@ class SupabaseCloudBackupService implements CloudBackupService {
   static const String _table = 'backups';
   static const Duration _operationTimeout = Duration(seconds: 45);
 
+  static const String _columns =
+      'updated_at, size_bytes, app_version, db_schema_version';
+
+  /// With the previous backup's details. Its columns come from the trigger
+  /// added to `docs/cloud_backup_setup.sql` on 2026-12-21.
+  static const String _columnsWithPrevious = '$_columns, previous_updated_at, '
+      'previous_size_bytes, previous_app_version, previous_db_schema_version';
+
+  /// "Undefined column": the server has not been given the previous-backup
+  /// columns yet. Everything else works as before, without a previous one.
+  static bool _lacksPreviousColumns(sb.PostgrestException error) =>
+      <String?>{'42703', 'PGRST204'}.contains(databaseCode(error));
+
+  /// [query] with the previous backup's columns, or without them when the
+  /// server does not have them yet.
+  Future<T> _withPrevious<T>(Future<T> Function(String columns) query) async {
+    try {
+      return await query(_columnsWithPrevious);
+    } on sb.PostgrestException catch (error) {
+      if (!_lacksPreviousColumns(error)) rethrow;
+      return query(_columns);
+    }
+  }
+
   @override
   bool get isAvailable => true;
 
@@ -114,12 +138,15 @@ class SupabaseCloudBackupService implements CloudBackupService {
 
   @override
   Future<CloudBackupInfo?> head() => _guard(() async {
-        final Map<String, dynamic>? row = await _client
-            .from(_table)
-            .select('updated_at, size_bytes, app_version, db_schema_version')
-            .eq('user_id', _userId)
-            .maybeSingle()
-            .timeout(_operationTimeout);
+        final String userId = _userId;
+        final Map<String, dynamic>? row = await _withPrevious(
+          (String columns) => _client
+              .from(_table)
+              .select(columns)
+              .eq('user_id', userId)
+              .maybeSingle()
+              .timeout(_operationTimeout),
+        );
         return row == null ? null : _toInfo(row);
       });
 
@@ -145,38 +172,49 @@ class SupabaseCloudBackupService implements CloudBackupService {
           currentUserId: _client.auth.currentUser?.id,
           expectedUserId: forUserId,
         );
-        final Map<String, dynamic> row = await _client
-            .from(_table)
-            .upsert(<String, dynamic>{
-              'user_id': forUserId,
-              'payload': encoded,
-              'size_bytes': encoded.length,
-              'app_version': appVersion,
-              'db_schema_version': dbSchemaVersion,
-              'updated_at': DateTime.now().toUtc().toIso8601String(),
-            })
-            .select('updated_at, size_bytes, app_version, db_schema_version')
-            .single()
-            .timeout(_operationTimeout);
+        final Map<String, dynamic> written = <String, dynamic>{
+          'user_id': forUserId,
+          'payload': encoded,
+          'size_bytes': encoded.length,
+          'app_version': appVersion,
+          'db_schema_version': dbSchemaVersion,
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        };
+        // The write and the read-back are one request, so a server without
+        // the previous columns refuses the read-back before writing: the
+        // retry without them is a first write, not a second.
+        final Map<String, dynamic> row = await _withPrevious(
+          (String columns) => _client
+              .from(_table)
+              .upsert(written)
+              .select(columns)
+              .single()
+              .timeout(_operationTimeout),
+        );
         return _toInfo(row);
       });
 
   @override
-  Future<String> download({required String forUserId}) => _guard(() async {
+  Future<String> download({
+    required String forUserId,
+    bool previous = false,
+  }) =>
+      _guard(() async {
         ensureSameAccount(
           currentUserId: _client.auth.currentUser?.id,
           expectedUserId: forUserId,
         );
+        final String column = previous ? 'previous_payload' : 'payload';
         final Map<String, dynamic>? row = await _client
             .from(_table)
-            .select('payload')
+            .select(column)
             .eq('user_id', forUserId)
             .maybeSingle()
             .timeout(_operationTimeout);
         if (row == null) {
           throw const CloudBackupFailure(CloudBackupFailureKind.noBackupYet);
         }
-        final String? encoded = row['payload'] as String?;
+        final String? encoded = row[column] as String?;
         if (encoded == null || encoded.isEmpty) {
           throw const CloudBackupFailure(CloudBackupFailureKind.noBackupYet);
         }
@@ -184,12 +222,24 @@ class SupabaseCloudBackupService implements CloudBackupService {
         return compute(decodeBackupPayload, encoded);
       });
 
-  CloudBackupInfo _toInfo(Map<String, dynamic> row) => CloudBackupInfo(
-        updatedAt: DateTime.parse(row['updated_at'] as String).toLocal(),
-        sizeBytes: (row['size_bytes'] as num?)?.toInt() ?? 0,
-        appVersion: row['app_version'] as String? ?? 'unknown',
-        dbSchemaVersion: (row['db_schema_version'] as num?)?.toInt() ?? 0,
-      );
+  CloudBackupInfo _toInfo(Map<String, dynamic> row) {
+    final String? previousAt = row['previous_updated_at'] as String?;
+    return CloudBackupInfo(
+      updatedAt: DateTime.parse(row['updated_at'] as String).toLocal(),
+      sizeBytes: (row['size_bytes'] as num?)?.toInt() ?? 0,
+      appVersion: row['app_version'] as String? ?? 'unknown',
+      dbSchemaVersion: (row['db_schema_version'] as num?)?.toInt() ?? 0,
+      previous: previousAt == null
+          ? null
+          : CloudBackupInfo(
+              updatedAt: DateTime.parse(previousAt).toLocal(),
+              sizeBytes: (row['previous_size_bytes'] as num?)?.toInt() ?? 0,
+              appVersion: row['previous_app_version'] as String? ?? 'unknown',
+              dbSchemaVersion:
+                  (row['previous_db_schema_version'] as num?)?.toInt() ?? 0,
+            ),
+    );
+  }
 
   /// Translates every vendor and transport error into [CloudBackupFailure].
   /// An unmapped exception reaching the UI is a bug, same rule as ADR-8
@@ -247,8 +297,29 @@ class SupabaseCloudBackupService implements CloudBackupService {
         : CloudBackupFailureKind.offline;
   }
 
+  /// The database's own error code. Under `.maybeSingle()` the client
+  /// rebuilds every error other than "no rows" from scratch: its code is
+  /// then the HTTP status ("400") and the database's code survives only in
+  /// the message, which is the response body. So `head()` and `download()`
+  /// read a refused or missing table as "unknown" (found 2026-12-21 by
+  /// supabase_cloud_backup_service_test). The body is read back here.
+  @visibleForTesting
+  static String? databaseCode(sb.PostgrestException error) {
+    final String? code = error.code;
+    if (code != null && int.tryParse(code) == null) return code;
+    try {
+      final Object? body = jsonDecode(error.message);
+      if (body is Map<String, dynamic> && body['code'] is String) {
+        return body['code'] as String;
+      }
+    } on FormatException {
+      // Not a JSON body: the status is all there is.
+    }
+    return code;
+  }
+
   CloudBackupFailureKind _kindOf(sb.PostgrestException error) {
-    return switch (error.code) {
+    return switch (databaseCode(error)) {
       '23514' => CloudBackupFailureKind.tooLarge,
       '42P01' ||
       '42501' ||
